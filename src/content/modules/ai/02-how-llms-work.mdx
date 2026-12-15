@@ -1,0 +1,174 @@
+---
+title: "How LLMs work"
+part: ai
+order: 2
+summary: "Tokens, next-token prediction, embeddings and attention, with interactive models you can play with right here."
+status: draft
+lastVerified: 2026-12-15
+minutes: 17
+skipIfKnows: ["llm-basics"]
+productTypes: []
+story:
+  title: "The model that spent most of its words thinking"
+  product: "The Strix Halo"
+agentPrompt: |
+  I'm learning how LLMs work. Using the model you run on, please:
+  1. Count roughly how many tokens this message is, and explain what a token is in one sentence.
+  2. Tell me your knowledge cutoff date and what that means for questions about recent events.
+  3. Explain what happens to this conversation when I start a new session tomorrow.
+  4. Give me one example where I should not trust your answer without checking it.
+  Keep each answer to two or three sentences, in plain words.
+videos:
+  - title: "Large Language Models explained briefly"
+    url: "https://www.youtube.com/watch?v=LPZh9BOjkQs"
+    creator: "3Blue1Brown"
+    minutes: 8
+    why: "The best short, visual explanation of what an LLM is. Start here."
+  - title: "Transformers, the tech behind LLMs"
+    url: "https://www.youtube.com/watch?v=wjZofJX0v4M"
+    creator: "3Blue1Brown"
+    minutes: 27
+    why: "Tokens, embeddings and next-word prediction, beautifully animated."
+  - title: "Attention in transformers, step-by-step"
+    url: "https://www.youtube.com/watch?v=eMlx5fFNoYc"
+    creator: "3Blue1Brown"
+    minutes: 26
+    why: "How words look at each other to build meaning. Watch after the one above."
+  - title: "Intro to Large Language Models"
+    url: "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+    creator: "Andrej Karpathy"
+    minutes: 60
+    why: "A calm one-hour talk from one of the field's best teachers: how models are trained and where they are heading."
+  - title: "Deep Dive into LLMs like ChatGPT"
+    url: "https://www.youtube.com/watch?v=7xTGNNLPyMI"
+    creator: "Andrej Karpathy"
+    minutes: 211
+    why: "The full story, from internet text to a chat assistant. For a weekend."
+links:
+  - title: "Transformer Explainer"
+    url: "https://poloclub.github.io/transformer-explainer/"
+    why: "An interactive GPT-2 running in your browser. Type text and watch every step."
+  - title: "LLM Visualization"
+    url: "https://bbycroft.net/llm"
+    why: "A 3D walk through every calculation inside a small model."
+  - title: "The Illustrated Transformer"
+    url: "https://jalammar.github.io/illustrated-transformer/"
+    why: "The classic picture-by-picture explanation."
+  - title: "Tiktokenizer"
+    url: "https://tiktokenizer.vercel.app/"
+    why: "Compare how different models' tokenizers split the same text."
+  - title: "Hugging Face LLM Course"
+    url: "https://huggingface.co/learn/llm-course"
+    why: "A free hands-on course when you want to start writing code."
+quiz:
+  - q: "What does an LLM actually do, one step at a time?"
+    options: ["Looks up the answer in a database", "Predicts the next token, adds it, and repeats", "Searches the internet", "Copies the closest sentence it has seen"]
+    answer: 1
+    explain: "Everything an LLM writes comes from predicting one token at a time. Longer answers are just many predictions in a row."
+  - q: "Your app translates the same text into English and Kannada. Which costs more?"
+    options: ["English", "Kannada, usually", "They cost the same", "It depends only on the number of words"]
+    answer: 1
+    explain: "You pay per token, and languages the tokenizer saw less of split into many more tokens for the same meaning."
+  - q: "You need the same answer every time, for example extracting a date from an invoice. What temperature?"
+    options: ["Low, close to 0", "High, around 1.5", "It doesn't matter", "Change it on every request"]
+    answer: 0
+    explain: "Low temperature makes the most likely token win almost every time. High temperature is for variety, not reliability."
+  - q: "Why do two sentences with no words in common still match in a meaning search?"
+    options: ["The model guesses", "Their embeddings are close because their meanings are similar", "Search ignores words", "They have the same number of tokens"]
+    answer: 1
+    explain: "Embeddings place text by meaning. 'Can I get my money back?' lands near 'What is your refund policy?'"
+  - q: "You told your agent your company name yesterday. Today, in a new session, it doesn't know it. Why?"
+    options: ["It's broken", "Models don't remember between sessions unless the harness saves notes and feeds them back", "It forgot on purpose", "The model was retrained overnight"]
+    answer: 1
+    explain: "The model itself has no memory. Anything it 'remembers' is text the harness puts back into the context window."
+---
+
+import Tokenizer from '../../../components/interactives/Tokenizer.tsx';
+import NextToken from '../../../components/interactives/NextToken.tsx';
+import EmbeddingMap from '../../../components/interactives/EmbeddingMap.tsx';
+
+## The story: the model that spent most of its words thinking
+
+We run open models on our own AI server, the Strix Halo (our home AI server, a small mini PC). One night we set a 27-billion-parameter coding model loose on a real bug and came back hours later to almost nothing: no fix, barely any edits.
+
+When we read the logs, the answer was in the **tokens**. A setting in the model's chat template quietly turned its "thinking" up to the maximum, so 72 to 83 percent of everything it wrote was private reasoning, not code. Its working memory kept filling up, the tool summarized and started over, and the clock ran out. One line of configuration fixed it.
+
+The lesson: tokens are the unit of everything. Cost, speed, memory and limits are all counted in tokens. Once you understand them, most "the AI is being weird" problems start to make sense.
+
+## Tokens: how text becomes numbers
+
+A model never sees letters or words. First, a **tokenizer** cuts text into pieces called **tokens** (often a word, part of a word, or a symbol) and turns each piece into a number.
+
+Why you care:
+
+- **You pay per token**, both for what you send and for what the model writes back.
+- **Limits are in tokens.** The context window (below) is measured in tokens, not pages.
+- **Not all text is equal.** Common English words are often one token each. Rare words, code and many non-English languages split into far more tokens for the same meaning, so they cost more and fill the context faster.
+
+<Video id="LPZh9BOjkQs" title="Large Language Models explained briefly" creator="3Blue1Brown" minutes={8} why="The best short, visual explanation of what an LLM is. Start here." />
+
+<Tokenizer client:visible />
+
+## One token at a time
+
+An LLM (large language model) does one thing, over and over: given all the text so far, it scores every possible next token, picks one, adds it to the text, and repeats. A three-paragraph answer is a few hundred of these steps.
+
+<Flow title="One step of writing" direction="across">
+
+1. **Read**: the model takes all the text so far.
+2. **Score**: it rates every possible next token.
+3. **Pick**: one token is chosen and added to the text.
+4. **Repeat**: back to step 1 until the answer is done.
+
+</Flow>
+
+Two settings control the pick:
+
+<Cards title="Two settings for the pick">
+
+- **Temperature**: sharpens or flattens the scores. Low means "almost always take the top choice"; high means "give unlikely tokens a real chance."
+- **Top-p**: throws away the long tail of unlikely tokens before picking.
+
+</Cards>
+
+<NextToken client:visible />
+
+This is also why models **hallucinate**: they produce the most plausible next token, and a plausible-sounding wrong answer can outscore "I don't know."
+
+## Embeddings: meaning as position
+
+Inside the model, each token becomes a long list of numbers called an **embedding**. Separately, **embedding models** do the same for a whole sentence or paragraph. Texts with similar meanings get similar numbers, even when they share no words.
+
+That makes meaning searchable: to find the paragraphs in your documents that answer a question, you compare their embeddings. This is the heart of **RAG** (retrieval-augmented generation), covered in its own lesson, and of the worked example, Ask my docs.
+
+<EmbeddingMap client:visible />
+
+## Attention and the context window
+
+The breakthrough behind modern LLMs is **attention**: for every token, the model looks back at all the earlier tokens and decides which ones matter for what comes next. In "the bank of the river," attention is how "bank" picks up "river" and not "money."
+
+<Video id="wjZofJX0v4M" title="Transformers, the tech behind LLMs" creator="3Blue1Brown" minutes={27} why="Tokens, embeddings and next-word prediction, beautifully animated." />
+
+Everything the model can look at in one go is its **context window**: your instructions, the conversation so far, any files or search results the tool added, and its own answer so far. When it fills up, something has to go. Coding agents summarize old parts of the conversation, which is why very long sessions can start to "forget" early details.
+
+## What a model knows, and what it can't
+
+A model learned from a huge snapshot of text up to its **knowledge cutoff**. After training, it is frozen. So:
+
+- **It doesn't know recent events** or anything after its cutoff.
+- **It doesn't know your business**: your documents, customers or code. It only knows what is in the context window right now.
+- **It has no memory between sessions.** When a tool seems to remember you, the harness is saving notes and putting them back into the context.
+- **It can't check its own facts.** To use fresh or private information, you give it tools (search, your database, your files). That is what the next lessons are about: harnesses, tools and RAG.
+
+<Callout type="key" title="The model only knows what is in front of it">
+
+Its knowledge is frozen at the cutoff, it has no memory between sessions, and it can't check its own facts.
+
+</Callout>
+
+None of this makes LLMs less useful. It tells you where to put the work: give the model the right context, check the answers that matter, and measure quality with evals.
+
+## In the real world
+
+- **Tokenizers treat languages unequally** ([Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425)): researchers found the same text can take up to 15 times more tokens in one language than in another. If your product serves many languages, that gap shows up directly in your cost and speed.
+- **Looking inside a model** ([Anthropic: Tracing the thoughts of a large language model](https://www.anthropic.com/research/tracing-thoughts-language-model)): Anthropic's researchers found that Claude plans a rhyming word before it writes the line that ends in it, and uses shared concepts across languages. "One token at a time" is how the text comes out, not the whole story of what happens inside.

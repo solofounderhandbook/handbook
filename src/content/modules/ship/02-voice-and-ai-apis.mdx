@@ -1,0 +1,175 @@
+---
+title: Voice and specialized AI APIs
+part: ship
+order: 2
+summary: "Speech-to-text, text-to-speech and model APIs as services: ElevenLabs, Deepgram, AssemblyAI, Gladia and others, and how to route between them with a fallback."
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Deepgram for English speed, ElevenLabs for everything else"
+  product: "ChatterCAT"
+outline:
+  - "The story: Deepgram for English speed, ElevenLabs for everything else"
+  - "AI as a service"
+  - "Comparing providers"
+  - "Streaming vs batch"
+  - "Routing and fallback"
+  - "Startup programs from these providers"
+  - "In the real world"
+  - "Try it: transcribe one clip with two providers"
+agentPrompt: |
+  Help me compare speech-to-text providers for my product. Ask me before creating any account or spending money; I will do sign-ups myself.
+  1. Ask me which languages my users speak, whether I need live (streaming) or after-the-fact (batch) transcription, and any special words (product names, jargon).
+  2. Shortlist two or three providers that fit, with a one-line reason each. Link their pricing pages; don't quote prices from memory.
+  3. Write a small script that sends the same audio clip to each provider and saves each transcript plus how long it took. Keep API keys in a .env file that Git ignores.
+  4. Compare the transcripts with a correct version I give you: count the wrong words for each provider and show the results in a small table.
+  5. Recommend which provider to use for which language or job, and suggest a fallback order if the first one fails. Record the decision and the numbers in DECISIONS.md.
+videos:
+  - title: What is Speech Recognition?
+    url: https://www.youtube.com/watch?v=uSNUmJffK4c
+    creator: Deepgram
+    why: A plain intro to how speech to text works.
+  - title: Deepgram vs Whisper vs AssemblyAI for Voice Agents (Full Comparison)
+    url: https://www.youtube.com/watch?v=ZU0ALgnaYhQ
+    creator: MIA My Intelligent Assistant
+    why: Side by side comparison of popular speech providers.
+links:
+  - title: ElevenLabs pricing
+    url: https://elevenlabs.io/pricing
+    why: Voice and speech plans. Prices change; check before you plan a budget.
+  - title: Deepgram pricing
+    url: https://deepgram.com/pricing
+    why: Per-minute speech prices. Prices change; check before you plan a budget.
+  - title: AssemblyAI pricing
+    url: https://www.assemblyai.com/pricing
+    why: Transcription prices. Prices change; check before you plan a budget.
+  - title: Gladia pricing
+    url: https://gladia.io/pricing
+    why: Another speech to text option.
+  - title: OpenRouter docs
+    url: https://openrouter.ai/docs
+    why: One API in front of many model providers, with fallback between them.
+  - title: LiteLLM docs
+    url: https://docs.litellm.ai/docs/
+    why: An open-source router you run yourself, with retries and fallbacks across providers.
+  - title: Deepgram startup program
+    url: https://deepgram.com/startup-program
+    why: Credits for startups building with speech.
+  - title: ElevenLabs startup grants
+    url: https://elevenlabs.io/startup-grants
+    why: ElevenLabs' program for startups.
+  - title: AssemblyAI for startups
+    url: https://www.assemblyai.com/startups
+    why: AssemblyAI's program for startups.
+quiz:
+  - q: "One speech provider makes half the errors of another, but the other is twice as fast. Which do you use?"
+    options: ["Always the most accurate", "Always the fastest", "It depends on the job: measure both on your own audio and route each job to the one that wins where it matters", "Whichever is cheaper this month"]
+    answer: 2
+    explain: "Live voice commands may need speed; transcripts of meetings need accuracy. Measure on your audio, then route."
+  - q: "Your app uses one speech provider, and it goes down. What should happen?"
+    options: ["The app stops until it's back", "Your router sends the request to a second provider automatically and logs the switch", "Users are told to try tomorrow", "You switch providers by hand at midnight"]
+    answer: 1
+    explain: "A fallback means one provider's outage, or running out of credits, doesn't become your outage."
+  - q: "What's the difference between streaming and batch transcription?"
+    options: ["Streaming is cheaper", "Streaming returns words while the person is still talking; batch processes a finished recording", "Batch only works in English", "There is no difference"]
+    answer: 1
+    explain: "Voice assistants and live captions need streaming. Transcribing a recorded meeting can use batch, which is often simpler and cheaper."
+  - q: "How should you pick between speech providers?"
+    options: ["Read their marketing pages", "Pick the one with the best-looking demo", "Run the same clips from your real users through each and count errors and speed", "Ask on social media"]
+    answer: 2
+    explain: "Providers are strong in different languages and accents. Your own audio is the only test that counts."
+---
+
+## The story: Deepgram for English speed, ElevenLabs for everything else
+
+ChatterCAT, our voice-driven translation app, takes spoken commands in about 40 languages, so speech-to-text had to be both fast and accurate. We ran a bake-off on a public multilingual test set. **ElevenLabs Scribe made about half the errors of Deepgram Nova-3 in all 7 languages we tested.** But Nova-3 was faster: 0.2 to 0.5 seconds against 0.6 to 0.8.
+
+So we didn't pick one. ChatterCAT **routes English to Deepgram for speed and other languages to ElevenLabs** for accuracy, both behind one router, with **automatic fallback** when one fails or runs out of credits. For you: measure on real audio, route each job to the provider that wins it, and always keep a second option.
+
+## AI as a service
+
+You don't have to build or host AI models. Companies sell them as **APIs**: you send data, they send back a result, and you pay per use. The three kinds you'll meet most:
+
+<Video id="uSNUmJffK4c" title="What is Speech Recognition?" creator="Deepgram" why="A plain intro to how speech to text works." />
+
+- **Speech-to-text (STT)**, also called transcription: audio in, text out. Used for voice commands, meeting notes and captions. Providers include Deepgram, ElevenLabs, AssemblyAI, Gladia and Speechmatics, plus OpenAI and Google.
+- **Text-to-speech (TTS)**: text in, a spoken voice out. Used for voice assistants, audiobooks and accessibility. ElevenLabs is the best known; Deepgram, OpenAI, Google and others offer it too.
+- **Model APIs**: the big language models (Claude, GPT, Gemini and open models) for writing, reasoning and tool use.
+
+Each is billed differently: speech usually by the minute or hour of audio, voices by characters, language models by tokens. Your agent can turn any pricing page into "what does one request cost me."
+
+## Comparing providers
+
+No provider is best at everything. Compare on four things:
+
+<Cards title="Four things to compare">
+
+- **Quality**: wrong words break commands and annoy users. Count errors on your own audio (this is called **word error rate**).
+- **Speed**: voice feels broken if replies lag. Time each request from send to answer.
+- **Languages**: quality varies a lot between languages and accents. Test every language you support, not just English.
+- **Price**: speech minutes add up fast. Link the pricing page and recompute monthly; prices change often.
+
+</Cards>
+
+<Video id="ZU0ALgnaYhQ" title="Deepgram vs Whisper vs AssemblyAI for Voice Agents (Full Comparison)" creator="MIA My Intelligent Assistant" why="Side by side comparison of popular speech providers." />
+
+Also check the boring parts: where the data is processed, whether they keep your audio, and whether they let you add **custom vocabulary** (product names and jargon the model wouldn't know). We link each provider's pricing page in **Links** below rather than quoting numbers, because they change too often.
+
+<Callout type="warn" title="Sensitive data comes first">
+
+For health or other sensitive data, ask two questions before you compare anything else: will the provider sign a **business associate agreement (BAA)** or a similar data agreement, and does it keep your audio or train on it? A provider that says no to the first is out, however good its transcripts are. See the health data step in [Security for vibe coders](/learn/security-basics).
+
+</Callout>
+
+## Streaming vs batch
+
+Speech APIs come in two modes:
+
+- **Streaming**: you send audio as the person talks and get words back within a fraction of a second. Needed for voice assistants, live captions and voice commands. More complex to build.
+- **Batch**: you upload a finished recording and get the full transcript back later. Fine for meetings, podcasts and voicemail. Simpler, and often cheaper.
+
+Pick the mode by asking: does a person wait for the answer while they talk? If yes, streaming. If not, batch. The *Voice agents* lesson goes deeper into live voice.
+
+## Routing and fallback
+
+<Flow title="How ChatterCAT routes speech" direction="across">
+
+1. **Request**: a spoken command arrives.
+2. **Route**: English goes to Deepgram for speed; other languages go to ElevenLabs for accuracy.
+3. **Fall back**: if a provider errors, times out or runs out of credits, try the next one.
+4. **Log**: record every switch so quiet failures show up.
+
+</Flow>
+
+A **router** is a small piece of your code (or a service) that decides which provider handles each request. It lets you:
+
+- **Route by job**: English to the fastest provider, other languages to the most accurate, long files to the cheapest.
+- **Fall back**: if a provider errors, times out or runs out of credits, try the next one automatically.
+- **Switch without rewriting**: change a setting, not your whole app, when a better provider appears.
+
+For language models, you don't have to build this yourself. **OpenRouter** is a hosted service that puts many model providers behind one API, and **LiteLLM** is an open-source router you run yourself; both support fallbacks. For speech, a small router written by your agent is usually enough. Whatever you use, **log every switch**, so a provider that quietly fails half the time shows up in your traces, and keep retries limited (see *Kill switches*).
+
+## Startup programs from these providers
+
+Many AI and speech providers give startups free credits. In one weekend we applied to five speech API startup programs: **Deepgram, Speechmatics, ElevenLabs, AssemblyAI and Gladia**. Programs open, close and change their terms, so read each one's current page. The *Startup credits and programs* lesson covers what they ask for and why some say no.
+
+## In the real world
+
+- **[Open ASR Leaderboard](https://github.com/huggingface/open_asr_leaderboard)** (Hugging Face): a public, open-source benchmark that ranks speech-to-text models on word error rate and on speed, including a multilingual track. It shows the two numbers you should compare, and that the ranking can change by language.
+- **[Whisper](https://github.com/openai/whisper)** (OpenAI, open source): its README says plainly that quality varies widely by language and shows the error rate for each one. It is a reminder to test every language you support, and an open model you can run yourself as a fallback.
+- **[Common Voice datasets](https://commonvoice.mozilla.org/en/datasets)** (Mozilla): free, public recordings in many languages, read by volunteers. Clips like these let you run a fair first comparison before you have recordings from real users.
+
+## Try it: transcribe one clip with two providers
+
+<Checklist id="voice-and-ai-apis-try" title="Try it">
+
+- Record a 30-second clip of yourself saying something typical for your product, including a few unusual words. Write down exactly what you said.
+- Sign up for two providers' free tiers or trial credits yourself.
+- Give your agent the prompt in **Tell your agent** below.
+- Look at the comparison: which one got more words right, and which was faster?
+- If you support more than one language, repeat with a clip in each. You may end up routing, like we did.
+
+</Checklist>

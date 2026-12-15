@@ -1,0 +1,11 @@
+---
+// A short highlighted note. type: key (the one thing to remember), warn, tip, money.
+interface Props { type?: 'key' | 'warn' | 'tip' | 'money'; title?: string }
+const { type = 'key', title } = Astro.props;
+const label = { key: 'Remember', warn: 'Watch out', tip: 'Tip', money: 'Cost' }[type];
+const icon = { key: '★', warn: '⚠', tip: '💡', money: '$' }[type];
+---
+<aside class={`callout callout-${type}`}>
+  <p class="callout-label"><span aria-hidden="true">{icon}</span> {title ?? label}</p>
+  <div class="callout-body"><slot /></div>
+</aside>

@@ -1,0 +1,206 @@
+---
+title: "Traces: the record of what your AI did"
+part: ai
+order: 9
+summary: What a trace is, how to build one into your product, keep it useful and small, and use it later for debugging, evals and RAG.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+story:
+  title: "The LLM ledger"
+  product: "Localization OS"
+outline:
+  - "The story: the LLM ledger"
+  - "What a trace is: every step, tool call and result, in order"
+  - Why you want one from day one
+  - What to record, and what to leave out so it stays small
+  - "Privacy: what not to store"
+  - Reading a trace to find out why something went wrong
+  - "Traces as data: evals, cost tracking and future RAG"
+  - In the real world
+  - "Try it: turn on tracing in a small agent and read one run"
+agentPrompt: |
+  I want every AI call in my project to leave a trace I can read later. Please:
+  1. Find every place in my code that calls an AI model (an LLM, embeddings, speech) and list them for me.
+  2. Propose a simple trace format: one record per run with an ID, time, which feature, model name and settings, prompt version, the input and output, each tool call with its result, tokens used, cost estimate, time taken, and whether it succeeded or failed.
+  3. Start simple: store traces in a local SQLite file or a JSON-lines file, not an outside service. If I want a dashboard later, suggest an open-source, self-hostable option and wait for my OK.
+  4. Remove or mask secrets and personal data (API keys, passwords, payment details, email addresses, phone numbers) before anything is saved, and add a setting for how many days traces are kept.
+  5. Run one AI feature once, then show me its trace and explain each step in plain words.
+  Ask me before adding any paid service, creating accounts, or sending data outside my computer.
+videos:
+  - title: "What Is MLflow? Tracing AI Agents & LLM Workflows"
+    url: https://www.youtube.com/watch?v=iZX6d0OdZys
+    creator: "IBM Technology"
+    minutes: 10
+    why: "What a recorded agent run looks like, step by step."
+  - title: "Observability and Evals for AI Agents: A Simple Breakdown"
+    url: https://www.youtube.com/watch?v=FDVdLrloFOw
+    creator: "LangChain"
+    minutes: 15
+    why: "How traces feed the evals that tell you if your agent is improving."
+links:
+  - title: "OpenAI Agents SDK: tracing"
+    url: https://openai.github.io/openai-agents-python/tracing/
+    why: An agent framework with tracing built in, and a clear picture of traces and spans.
+  - title: "Langfuse: observability overview"
+    url: https://langfuse.com/docs/observability/overview
+    why: An open-source tool for recording and browsing LLM traces, which you can host yourself.
+  - title: Arize Phoenix
+    url: https://docs.arize.com/phoenix
+    why: Another open-source tool for tracing and evaluating AI apps.
+  - title: "OpenTelemetry: semantic conventions for generative AI"
+    url: https://opentelemetry.io/docs/specs/semconv/gen-ai/
+    why: The emerging shared standard for naming AI trace data, still marked as in development.
+  - title: "Claude Code: how it works (sessions)"
+    url: https://code.claude.com/docs/en/how-claude-code-works
+    why: Shows where a coding agent saves each session's messages and tool calls on your computer.
+quiz:
+  - q: "A customer says your AI gave them a wrong answer yesterday. Without traces, what can you do?"
+    options: ["Replay it exactly", "Mostly guess, because you can't see what the model was given or what it did", "Ask the model what it said", "Check the model's memory"]
+    answer: 1
+    explain: "Without a record of the input, context, tool calls and output, you can't see why it happened or prove a fix works."
+  - q: "What is the most useful first question when reading a trace of a bad answer?"
+    options: ["Which model was it?", "What was actually in the context when it answered?", "What time was it?", "How long was the answer?"]
+    answer: 1
+    explain: "Most bad answers come from missing, wrong or buried context. The trace shows exactly what the model saw."
+  - q: "Your traces include customers' full credit card numbers from pasted messages. What should you do?"
+    options: ["Nothing, traces are private", "Mask or remove sensitive data before saving, limit who can read traces, and delete them after a set time", "Email them to yourself for safety", "Store them in a public bucket"]
+    answer: 1
+    explain: "Traces are a copy of your users' data. Store the least you need, mask the sensitive parts, and don't keep them forever."
+  - q: "Your traces are huge because every run saves full 50-page documents. What's a better approach?"
+    options: ["Stop tracing", "Save a reference (document ID and version) plus the parts that were actually used", "Save only the final answer", "Print traces instead of saving them"]
+    answer: 1
+    explain: "Record enough to understand and replay the run. A pointer to a document you already keep is enough; copying it every time is not."
+  - q: "How can old traces help you build evals?"
+    options: ["They can't", "Real inputs from traces, especially failures, make the best test cases", "Traces replace evals", "Only for speed tests"]
+    answer: 1
+    explain: "Your traces are a collection of what real users actually asked. Failures you've fixed become tests that stop them coming back."
+---
+
+## The story: the LLM ledger
+
+Our products send a lot of text to AI models, translation above all. When an AI result comes back wrong, the bad output alone rarely tells you *why*.
+
+So our products record **every prompt and every answer** in what we call an **LLM ledger**. When a translation goes wrong, we can find that exact call, see what the model was given, and **replay** it to test a fix. The same records feed our **Evaluations Lab**, which compares candidate models and settings on real data before we promote a winner.
+
+The lesson: you can't fix what you can't see. Build the record in from the first AI feature.
+
+## What a trace is: every step, tool call and result, in order
+
+A **trace** is the full record of one AI run, step by step, in order. For a simple feature, it's one call: what went in, what came out. For an agent, it's the whole loop (see *Harnesses and agentic loops*):
+
+<Flow title="One agent run as a trace" direction="down">
+
+1. **Request**: the user's request comes in.
+2. **Context**: what the harness put in the context: instructions, retrieved documents, memory.
+3. **Model reply**: each model reply, including each tool call it asked for.
+4. **Tool result**: each result that went back to the model.
+5. **Final answer**: the answer, plus tokens, cost, time taken and whether it succeeded.
+
+</Flow>
+
+Each step inside a trace is often called a **span**. Many tools show a trace as a timeline of spans, which makes slow or failing steps easy to spot.
+
+A trace is not the same as a normal **log** (lines of text your app prints as it runs). Logs are scattered notes. A trace keeps one run's whole story together.
+
+<Video id="iZX6d0OdZys" title="What Is MLflow? Tracing AI Agents & LLM Workflows" creator="IBM Technology" minutes={10} why="What a recorded agent run looks like, step by step." />
+
+## Why you want one from day one
+
+AI features fail in quiet ways. Nothing crashes; the answer is just wrong. Without traces:
+
+- A user reports a bad answer and you **can't reproduce it**.
+- You change a prompt and **can't tell what broke**.
+- Your bill jumps and you **don't know which feature** did it.
+
+With traces, each of those is a search. And adding tracing later is harder: the runs you most wanted to see are already gone. Some agent frameworks, such as OpenAI's Agents SDK, turn tracing on by default for exactly this reason.
+
+<Callout type="key" title="Build the record in from the first AI feature">
+
+You can't fix what you can't see, and the runs you most wanted to see are the ones you can't get back later.
+
+</Callout>
+
+## What to record, and what to leave out so it stays small
+
+Record enough to **understand and replay** a run:
+
+<Cards title="What to record">
+
+- **Who and what**: a run ID, time, which feature, which user or account (as an ID).
+- **Setup**: model name, settings like temperature, and a **prompt version** (so you know which prompt was live).
+- **Inputs and outputs**: the user's request, the final answer, each tool call and its result.
+- **Numbers**: tokens in and out, cost, time taken, success or failure, any error.
+
+</Cards>
+
+<Cards title="What to leave out or shrink">
+
+- **Big documents**: store a reference (document ID and version) and the parts actually used, not a fresh copy every run.
+- **Huge tool results**: keep the first part and a note of the full size.
+- **Anything you'd never look at**: if no one would ever search for it, don't store it.
+
+</Cards>
+
+Start with a local file or a small database table. If you want a dashboard later, open-source tools like Langfuse and Arize Phoenix can be hosted yourself. A shared standard for naming AI trace fields is emerging through OpenTelemetry, but it is still marked as in development.
+
+## Privacy: what not to store
+
+<Callout type="warn" title="A trace is customer data">
+
+A trace is a copy of what your users typed and what your system knew about them. Treat it like customer data, because it is.
+
+</Callout>
+
+The rules:
+
+- **Never store secrets**: API keys, passwords, tokens. Strip them before saving.
+- **Mask sensitive personal data**: payment details, government ID numbers, health details. Often you can replace them with a placeholder and lose nothing for debugging.
+- **Limit access**: only the people (and agents) who need traces can read them.
+- **Set a retention period**: delete traces after a fixed time unless you've saved one on purpose as a test case.
+- **Say so in your privacy policy** if you keep users' inputs. Rules differ by country and industry; this is not legal advice, so check what applies to you.
+- **Check your outside tools**: if traces go to a hosted service, that service now holds your users' data too.
+
+## Reading a trace to find out why something went wrong
+
+When an answer is wrong, open its trace and walk through it with three questions:
+
+<Flow title="Three questions for a bad answer" direction="across">
+
+1. **Context**: what was in it? Was the needed fact there, buried, stale or wrong? (See *Context*.)
+2. **Model**: what did it do with it? Right tool, right inputs? Did it ignore an error?
+3. **First wrong step**: find it. Everything after it is usually a consequence.
+
+</Flow>
+
+Most causes fall into a few buckets: missing context, a bad search result (see *RAG*), a confusing tool description (see *Tools, tool calling and MCP*), or an unclear prompt (see *Prompting that works*). You can also hand the trace to your coding agent and ask it to find the first wrong step: an agent with the whole record usually finds it faster than one given a summary.
+
+## Traces as data: evals, cost tracking and future RAG
+
+Once you have traces, they become one of your most valuable data sets:
+
+- **Evals**: real user inputs make the best test cases. Every failure you fix becomes a test that keeps it fixed (see *Evals from day one*).
+- **Replays**: rerun old inputs with a new prompt or model and compare before switching.
+- **Cost tracking**: add up tokens and cost by feature, by customer, by day. Spot the one feature or loop that eats your budget (see *Protecting your API bill*).
+- **Future RAG**: past runs are searchable history. "How did we answer this kind of question before?" becomes a retrieval problem.
+
+<Video id="FDVdLrloFOw" title="Observability and Evals for AI Agents: A Simple Breakdown" creator="LangChain" minutes={15} why="How traces feed the evals that tell you if your agent is improving." />
+
+## In the real world
+
+- **Anthropic's research agents** ([How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)): Anthropic writes that adding full production tracing let them find why agents failed and fix problems systematically, and that they watch patterns of agent decisions rather than the content of users' conversations, to protect privacy. Debugging and privacy, handled together, as in this lesson.
+- **Langfuse** ([GitHub](https://github.com/langfuse/langfuse)): a popular open-source tool for recording, browsing and scoring LLM traces, which you can run on your own server. Look at its screenshots to see what a trace timeline of spans looks like before you build your own.
+
+## Try it: turn on tracing in a small agent and read one run
+
+<Checklist id="traces-try" title="Try it">
+
+- **Read a trace you already have.** Coding agents keep one: Claude Code saves each session's messages and tool calls as a file on your computer (its docs list the folder). Ask your agent to open your most recent session file and walk you through the steps.
+- Now do it in your own project. Give your coding agent the prompt below. It will find every AI call and add a simple, local trace for each.
+- Run one AI feature once, then read its trace with the three questions above.
+- Check the trace for anything private that shouldn't be there, and fix the masking.
+- Mark one interesting run (a good one or a bad one) as a test case in `EVALS.md`.
+
+</Checklist>

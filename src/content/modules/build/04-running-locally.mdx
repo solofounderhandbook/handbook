@@ -1,0 +1,170 @@
+---
+title: Running it locally
+part: build
+order: 4
+summary: Local servers, ports, environment variables and keeping secrets out of Git.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows:
+  - deployed
+productTypes: []
+outline:
+  - "The story: a product on a laptop first"
+  - Localhost means this device
+  - Ports tell requests where to go
+  - Start and stop the local server
+  - Environment variables keep settings separate
+  - Keep secrets out of Git and the browser
+  - In the real world
+  - "Try it: make local startup repeatable"
+story:
+  title: A product on a laptop first
+  product: Patois Labs
+agentPrompt: |
+  Help me run this project locally without exposing it publicly.
+  1. Read the README, existing scripts and configuration. Explain the correct start and stop commands for my system.
+  2. Identify required settings by name, separating public configuration from server-only secrets. Never print secret values or ask me to paste them into chat.
+  3. Prepare a placeholder-only .env.example and appropriate ignore rules. Help me set real values privately using the project's supported method.
+  4. Verify that real local settings files are ignored and not already tracked. If a credential was committed, explain how to revoke it before proposing cleanup.
+  5. Start on the loopback interface, inspect any port conflict without stopping unrelated processes, and test one harmless flow.
+  6. Stop and restart the app, then document the routine. Ask before spending money, creating accounts or publishing, including creating a tunnel.
+quiz:
+  - q: You send a localhost link to a friend. What does localhost mean on their phone?
+    options: [Your laptop, Their phone, Your cloud account, The nearest server]
+    answer: 1
+    explain: Localhost refers to the device opening the address. Sharing the text does not publish your app.
+  - q: Your start command reports that a port is busy. What should you do?
+    options: [Stop every running program, Delete the project, Identify the process and decide whether to reuse it or choose another port, Disable the firewall]
+    answer: 2
+    explain: Another process may already be serving your app or doing unrelated work. Identify it before stopping anything.
+  - q: A private API key is stored in a variable sent to browser code. Is it secret?
+    options: [No because visitors can inspect client-side code, Yes because it came from .env, Yes if the variable name says secret, Yes if the page is small]
+    answer: 0
+    explain: A .env file does not make browser-delivered values private. Keep secret keys on the server.
+  - q: A credential was committed before you added .env to .gitignore. What comes first?
+    options: [Rename the file, Hide the terminal, Assume the ignore rule removed history, Revoke or rotate the credential]
+    answer: 3
+    explain: Ignore rules do not erase tracked history. Make the exposed credential unusable before coordinating repository cleanup.
+videos:
+  - title: Localhost, Port, Host & Server Explained for Beginners | Web Basics
+    url: https://www.youtube.com/watch?v=ojObljINkY0
+    creator: Duo Blocks Edx
+    why: Plain explanation of localhost and ports.
+  - title: What are Environment Variables, and how do I use them? (get,set)
+    url: https://www.youtube.com/watch?v=ADh_OFBfdEE
+    creator: Jacob Sorber
+    why: A calm intro to environment variables.
+  - title: .ENV Files Explained in 7 Minutes (for beginners)
+    url: https://www.youtube.com/watch?v=TbwFOvLTAp4
+    creator: corbin
+    why: Shows what a .env file is and how apps read it.
+links:
+  - title: "GitHub: about secret scanning"
+    url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
+    why: How GitHub catches leaked keys, and why you should not rely on it.
+  - title: "Vite: env variables and modes"
+    url: https://vite.dev/guide/env-and-mode
+    why: A real example of how a web tool handles .env files.
+  - title: "The Twelve-Factor App: config"
+    url: https://12factor.net/config
+    why: Why settings and secrets live outside the code.
+---
+
+## The story: a product on a laptop first
+
+Running locally means running the product on your own computer while you build it. At Patois Labs, the whole product ran on a laptop before there was a single cloud hosting bill. That kept the first question in the right place: can the product do its job?
+
+A local setup lets you inspect changes and try again without making each experiment a public release. For you, the useful first milestone is a repeatable way to start, use and stop your product on your own machine.
+
+## Localhost means this device
+
+A **server** is a program that waits for requests and responds to them. The word does not necessarily mean a computer in a data center. Your laptop can run a server that sends a page to the browser on that same laptop.
+
+**Localhost** means the device making the request. If your browser opens a localhost address, it is asking your own computer. If you send that address to a friend, their browser tries their device. The text of the link does not connect their computer to yours.
+
+A development server often watches your project files and refreshes the app when you save. That makes editing convenient. It is not automatically suitable for public use: it may expose debugging information or lack protections needed for customers.
+
+Ask the agent to bind the server to the **loopback interface**, the network path restricted to the same device. Some tools can listen on every network interface instead. That may make the app reachable by other devices, depending on network and firewall settings. Be deliberate about changing it.
+
+Local does not mean completely offline. Your local app may still contact a hosted database, send email or call a paid AI service. Before a test, identify which parts stay on the computer and which requests leave it.
+
+<Video id="ojObljINkY0" title="Localhost, Port, Host &amp; Server Explained for Beginners | Web Basics" creator="Duo Blocks Edx" why="Plain explanation of localhost and ports." />
+
+## Ports tell requests where to go
+
+A **port** is a numbered endpoint that helps a computer direct network traffic to the right program. Several local services can run together because they listen on different ports. Your frontend, backend and database may each have their own endpoint.
+
+Use the exact address printed by your start command. If the tool chooses a different available port, an old browser tab may still point to the earlier one. This can make you think your edits disappeared when you are simply looking at the wrong process.
+
+“Address already in use” usually means another program is listening at the requested endpoint. Ask the agent to identify that program. It may be a copy of your app you left running, or something unrelated that should stay open.
+
+Do not approve a command that kills every process of a language just to solve one conflict. Stop the specific process you own or choose another port. If services connect to each other, update their configuration together rather than changing one address and hoping the rest find it.
+
+## Start and stop the local server
+
+Start from the project's README and scripts. A script is a named command that performs a repeatable task. Many JavaScript projects use `npm run dev`, but that is a convention, not a universal instruction. A Python project may use a different command entirely.
+
+Ask the agent to explain what the command starts and how success looks. Keep its terminal visible so you can read startup failures. A page that cannot connect often means the process stopped, a dependency is missing, or the address is wrong. Read the first useful error before reinstalling everything.
+
+A terminal-based server usually runs until you stop it, often with Ctrl+C in that terminal. Closing the browser tab does not normally stop the server. If the agent starts a background process, it should record how to find and stop that specific process.
+
+Try a restart after the first successful run. A setup that only works because an old process or hidden setting is still present is hard to reproduce. Record the start command, stop method and any required supporting service in the README.
+
+## Environment variables keep settings separate
+
+An **environment variable** is a named value given to a running program. It can tell the app which mode to use, where a service lives or which credential to use. Keeping settings outside the code lets the same code run with different local and production values.
+
+A `.env` file is one common way to store those names and values during development. It is plain text, not an encrypted vault. Your framework or a helper library must load it; the filename alone does not make every program read it.
+
+A safe example file might contain:
+
+```dotenv
+APP_MODE=development
+USE_MOCK_AI=true
+AI_API_KEY=
+```
+
+These are illustrative names, not settings guaranteed to exist in your project. Ask the agent to list the names your actual app expects. Do not copy guessed variables and assume they change behavior.
+
+Commit a `.env.example` with empty values or obvious placeholders so another setup knows what is needed. Keep real values in an ignored local file or the tool's supported secret settings. After changing configuration, restart the server if your framework requires it. Some public settings are read during a build and need a rebuild instead.
+
+<Video id="ADh_OFBfdEE" title="What are Environment Variables, and how do I use them? (get,set)" creator="Jacob Sorber" why="A calm intro to environment variables." />
+
+## Keep secrets out of Git and the browser
+
+An API key is a credential, like a password for a service. Do not paste it into chat, commit it, or include it in screenshots. Have the agent explain where you should enter it privately. It can verify whether a setting is present without printing its value.
+
+`.gitignore` tells Git which untracked files to leave out. It does not remove files already tracked, and it does not erase earlier commits. Have the agent check both the ignore rules and the tracked file list. If a real credential entered history, revoke or rotate it first, then coordinate cleanup.
+
+A second boundary is the browser. Any secret included in frontend code can be inspected by visitors. Storing it in `.env` does not protect it if the build tool copies it into the delivered app. For example, Vite exposes variables with its public prefix to client code; see [Vite's environment-variable documentation](https://vite.dev/guide/env-and-mode).
+
+<Flow title="Where the private key belongs" direction="across">
+
+1. **Browser**: asks your backend to perform an allowed action.
+2. **Backend**: uses the private provider key.
+3. **Provider**: receives the service request.
+
+</Flow>
+
+Also avoid logging credentials in error reports. Secret-scanning tools can catch some leaks, but they are a backup check rather than a storage strategy.
+
+## In the real world
+
+- **[State of Secrets Sprawl 2025](https://www.gitguardian.com/state-of-secrets-sprawl-report-2025)** (GitGuardian): the security company found about 23.8 million new secrets, such as passwords and API keys, in public GitHub commits during 2024, and most secrets leaked in 2022 were still valid years later. Leaked keys are common, and people rarely revoke them, so treat any key that reached Git as stolen.
+- **[FTC on Uber's undisclosed data breach](https://www.ftc.gov/business-guidance/blog/2018/04/ftc-addresses-ubers-undisclosed-data-breach-new-proposed-order)** (US Federal Trade Commission, April 2018): intruders used a cloud access key that had been posted in a GitHub repository, a private one in the 2016 case, to reach data on millions of riders and drivers. A private repository is not a safe place for a secret either.
+
+## Try it: make local startup repeatable
+
+<Checklist id="running-locally-try" title="Make startup repeatable">
+
+- Ask the agent to read the project and identify its real startup command.
+- List required settings by name, separating public values from secrets.
+- Prepare `.env.example`, then enter real values privately and verify the local file is ignored and untracked.
+- Start the app on the loopback interface and open the exact address it reports.
+- Try one harmless flow with test data, then stop and restart the app.
+- Save the routine in the README, including which outside services the test uses.
+
+</Checklist>
+
+You are done when you can repeat the routine from a fresh terminal. Publishing the app is a later step with its own access, configuration and release decisions.

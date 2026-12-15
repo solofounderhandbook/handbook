@@ -1,0 +1,201 @@
+---
+title: Pricing an AI product
+part: business
+order: 3
+summary: One-time, subscription, usage-based or bring-your-own-key, and making sure AI costs never exceed revenue.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: the allowance was part of the product"
+  - "Find the cost of a completed task"
+  - "Price for a range of customers"
+  - "Choose a model that fits ongoing costs"
+  - "Make allowances and overage understandable"
+  - "Put limits around flat fees and trials"
+  - "In the real world"
+  - "Try it: price one plan on paper"
+videos:
+  - title: Kevin Hale - Startup Pricing 101
+    url: https://www.youtube.com/watch?v=jwXlo9gy_k4
+    creator: Y Combinator
+    why: Classic talk on how to set prices.
+  - title: Startup Business Models and Pricing | Startup School
+    url: https://www.youtube.com/watch?v=oWZbWzAyHAE
+    creator: Y Combinator
+    why: Picking a model that fits your product.
+links:
+  - title: "YC: Startup Pricing 101"
+    url: https://www.ycombinator.com/library/6h-startup-pricing-101
+    why: Written version of the pricing talk.
+  - title: Stripe pricing
+    url: https://stripe.com/pricing
+    why: What payments cost you per sale. (checked 2026-12-15)
+  - title: OpenAI API pricing
+    url: https://openai.com/api/pricing/
+    why: Example of per-token costs. (checked 2026-12-15)
+  - title: Anthropic pricing
+    url: https://www.anthropic.com/pricing
+    why: Another example of model costs. (checked 2026-12-15)
+story:
+  title: "The allowance was part of the product"
+  product: "ChatterCAT"
+agentPrompt: |
+  1. Ask which customer task I am pricing and which services it calls.
+  2. Read available usage records without exposing secrets. Build light, typical and heavy scenarios with labeled assumptions and official pricing links.
+  3. Draft one plan with an allowance, hard cap, overage consent and cancellation behavior.
+  4. Include payment processing, hosting, failed work and support in the calculation.
+  5. Simulate the limits with mocks, including concurrent jobs and repeated trial signups.
+  6. Save a private pricing decision and unresolved questions. Do not enable paid calls or change live billing.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "Your average customer is profitable, but heavy users lose money. What should you examine?"
+    options: ["Only the logo","Usage distribution, allowances and overage controls","Whether all users have the same name","Only the subscription interval"]
+    answer: 1
+    explain: "An average hides expensive usage patterns. The plan must survive plausible heavy use."
+  - q: "What does BYOK remove automatically?"
+    options: ["Every operating cost","All support work","The need to secure credentials","Your payment for the model usage billed to the customer's key"]
+    answer: 3
+    explain: "You still have hosting, security and support responsibilities, and possibly other paid services."
+  - q: "The pricing page promises a hard cap. Where should enforcement happen?"
+    options: ["On the server before work starts, with accounting for concurrent jobs","Only in the button label","Only in the terms","Only after the monthly invoice"]
+    answer: 0
+    explain: "The server must prevent unaffordable work, including simultaneous requests that race against the same balance."
+  - q: "A trial is costing more each day because people create new accounts. What helps?"
+    options: ["A longer trial","Removing usage records","Account checks plus per-account and overall spending controls","Calling it unlimited"]
+    answer: 2
+    explain: "Per-account limits alone do not bound the total cost of many trial accounts."
+---
+import PricingCalc from '../../../components/interactives/PricingCalc.tsx';
+
+## The story: the allowance was part of the product
+
+ChatterCAT, our voice-driven translation app, calls paid AI and speech services every time someone uses it. That changes pricing: a customer who uses the product more also costs more.
+
+So we designed the limits together with the price. The plans include an **AI allowance at cost**, and AI stops at the allowance unless the user turns on "keep going at cost." A cheaper plan is for people who bring their own API keys. During the beta, each workspace also had monthly caps on AI and speech spend.
+
+<Callout type="key" title="Design the boundary with the price">
+
+Design the usage boundary at the same time as the price, before you invite anyone to use it heavily.
+
+</Callout>
+
+## Find the cost of a completed task
+
+This is educational guidance, not financial, tax or legal advice. Your business needs its own assumptions, records and review.
+
+Start with one useful outcome, such as answering a document question. An **API call** is a request your software sends to another service. A single customer action might trigger document search, several model calls and a spoken answer. Counting only the last response misses much of the bill.
+
+<Flow title="One customer action, many costs" direction="down">
+
+1. **Action**: the customer asks a question about a document.
+2. **Search**: your software searches the document.
+3. **Model calls**: one or several, each billed on input and output.
+4. **Spoken answer**: speech recognition and generated audio, if the feature uses voice.
+
+</Flow>
+
+Record the costs of the whole task:
+
+- Model input and output, including any billed reasoning or cached input.
+- Document processing, search, storage and file delivery.
+- Speech recognition and generated audio if the feature uses voice.
+- Retries, failed attempts and background jobs.
+
+A **token** is a piece of text a language model processes. Providers can charge differently for different kinds of tokens and tools. Read current [OpenAI API pricing](https://openai.com/api/pricing/) or your own provider's page before estimating. Do not apply one headline token rate to everything.
+
+Keep a usage record for each account and job. Compare that record with the provider's bill. An estimate that never meets a real bill can stay wrong for months.
+
+## Price for a range of customers
+
+Your average user is not your most expensive user. Measure a light user, a typical user and a heavy user doing plausible work. Include someone who uploads long documents, retries often or leaves an automation running.
+
+**Gross margin** is the share of revenue left after the direct cost of delivering the service. You still need to pay other business expenses from what remains. Money collected for tax is not money available to fund model calls.
+
+Write the relationship in plain words:
+
+<Callout type="money" title="Money left from a plan">
+
+Plan revenue minus AI, hosting, payment processing and other direct service costs.
+
+</Callout>
+
+<PricingCalc client:visible />
+
+<Video id="jwXlo9gy_k4" title="Kevin Hale - Startup Pricing 101" creator="Y Combinator" why="Classic talk on how to set prices." />
+
+For a target gross margin, the corresponding price is direct cost divided by one minus that margin, expressed as a fraction. This is arithmetic, not proof that customers will pay the result. Check willingness to pay through conversations and small offers.
+
+If you pass AI through “at cost,” define what that means. Does it include speech, search and payment processing? Provider rates can change. Charging exactly the model invoice may still leave costs for you to absorb. Your platform fee has to fund the rest of the service.
+
+## Choose a model that fits ongoing costs
+
+<Cards title="Five pricing models">
+
+- **One-time purchase**: useful when the product mainly runs on the customer's computer. Make clear which hosted services and updates are included.
+- **Subscription with allowance**: useful when customers want predictable recurring spending. Make clear the included usage and what happens at the boundary.
+- **Usage-based billing**: useful when workload varies widely. Make clear the meter, rates, budget controls and invoice timing.
+- **Bring your own key**: useful when customers can manage their own model account. Make clear which services their key pays for.
+- **Enterprise plan**: useful when a customer needs negotiated service and support. Make clear committed usage, support scope and additional charges.
+
+</Cards>
+
+<Video id="oWZbWzAyHAE" title="Startup Business Models and Pricing | Startup School" creator="Y Combinator" why="Picking a model that fits your product." />
+
+**Bring your own key**, or BYOK, means the customer supplies credentials for their model provider. Their provider charges their model usage. You may still pay for hosting, search, storage and support.
+
+Handle those keys as secrets. Avoid putting them in logs, error messages or browser storage without a considered security design. Tell users how to revoke or replace them. BYOK also creates support work when a customer's provider account runs out of credit or lacks model access.
+
+Start with the fewest plans that explain your offer. A complicated pricing page does not fix uncertain costs.
+
+## Make allowances and overage understandable
+
+An **allowance** is the usage included in a plan. A **hard cap** stops further spending at a boundary. **Overage** is usage beyond what the plan includes.
+
+Pick a unit customers understand, such as processed pages or speech minutes, then check how well it tracks your actual costs. A short page and a huge page may cost very different amounts. If you use credits, explain what consumes them and show an estimate before expensive work.
+
+Show remaining usage where the work happens. Warn before the allowance runs out. Let customers choose whether to stop, wait for a reset, upgrade or explicitly enable overage with a spending limit.
+
+<Callout type="warn" title="Enforce limits on the server">
+
+Enforce the boundary on the server, not only by disabling a button.
+
+</Callout>
+
+Concurrent jobs can all start before the final bill arrives. Concurrent jobs can all start before the final bill arrives. Reserve an estimated amount before starting work, then reconcile it with actual usage. If a job exceeds its estimate, have a documented stop or approval behavior.
+
+Decide how failed jobs, refunds, cancellations and allowance resets work. Test those cases before collecting money. Customers should not need a support ticket to understand a charge.
+
+## Put limits around flat fees and trials
+
+“Unlimited AI” for a fixed payment can attract automated bulk use, shared accounts and people reselling your service. Even a well-intentioned customer can create a costly loop. An acceptable-use paragraph is not a spending control.
+
+Use limits on job size, simultaneous work and request frequency alongside spending caps. A **rate limit** restricts how quickly requests can arrive. It protects a different boundary from a monthly budget.
+
+A trial needs a finite budget and a clear end. Verify accounts where appropriate, watch repeated signup patterns and keep an overall trial-spending limit. Do not let individually small trials add up to an uncontrolled company bill.
+
+These controls should support the promise you make. If ordinary customers constantly hit invisible limits, the offer needs redesign. Describe meaningful restrictions before purchase and give people an understandable way to buy more capacity.
+
+Payment processing also reduces what you keep. Check [Stripe's pricing](https://stripe.com/pricing) or your chosen processor's official page for your country and payment methods rather than copying a fee from a tutorial.
+
+## In the real world
+
+- **[Requests in GitHub Copilot](https://docs.github.com/en/copilot/concepts/billing/copilot-requests)** (GitHub): each paid plan includes a monthly allowance of "premium requests." When it runs out, you keep the included models, buy more at a published per-request price, or upgrade, and a budget you set caps the extra spend. It is a clear public example of allowance, overage and a customer-controlled limit.
+- **[Clarifying our pricing](https://cursor.com/blog/june-2025-pricing)** (Cursor (Grok Build), July 2025): after moving its Pro plan from a request count to a monthly pool of model usage, Cursor apologized because users were surprised by charges, and offered refunds. It shows what happens when customers can't predict their bill, even at a well-loved product.
+
+## Try it: price one plan on paper
+
+<Checklist id="pricing-ai-products-try" title="Try it">
+
+- Choose one valuable task and list every paid service it touches.
+- Use recent usage records or a small controlled test to estimate light, typical and heavy workloads.
+- Draft one plan with an allowance, a stop rule and an optional overage policy.
+- Include hosting, payments and support in the business calculation. Label estimates and link current provider rates.
+- Simulate a normal month, a failed job and many simultaneous jobs. Use mock responses so the simulation does not create an AI bill.
+- Ask a potential customer to explain the offer back to you.
+
+</Checklist>
+
+If they cannot predict what they will pay, simplify the offer. If heavy use would lose money, change the price or boundary before launch.

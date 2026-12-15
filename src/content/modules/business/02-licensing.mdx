@@ -1,0 +1,193 @@
+---
+title: Open source and licenses
+part: business
+order: 2
+summary: "MIT, Apache 2.0, GPL, AGPL, source-available and Creative Commons: what each lets people do."
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: code and words had different licenses"
+  - "Decide what you want people to do"
+  - "Compare the main code licenses"
+  - "Match source-available and content terms to your goal"
+  - "Separate permission from how you charge"
+  - "Check what is actually in your release"
+  - "In the real world"
+  - "Try it: write a license decision"
+videos:
+  - title: Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)
+    url: https://www.youtube.com/watch?v=SX1VtT2rKs8
+    creator: Dots and Arrows
+    why: Covers all the main licenses in one sitting.
+  - title: Free and Open Source software licenses explained
+    url: https://www.youtube.com/watch?v=UMIG4KnM8xw
+    creator: The Linux Experiment
+    why: A calm overview of permissive vs copyleft.
+links:
+  - title: "MIT license"
+    url: https://opensource.org/license/mit
+    why: "Read the permission and notice requirements."
+  - title: "GNU GPL v3"
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+    why: "Read the actual distribution and source obligations."
+  - title: "GNU AGPL v3"
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+    why: "Includes the remote network interaction provision."
+  - title: "Creative Commons Attribution 4.0"
+    url: https://creativecommons.org/licenses/by/4.0/
+    why: "A content license that allows adaptations and commercial reuse with attribution."
+  - title: Choose a License
+    url: https://choosealicense.com/
+    why: Simple picker for your own project.
+  - title: Open Source Initiative licenses
+    url: https://opensource.org/licenses
+    why: The official list of approved open source licenses.
+  - title: Creative Commons licenses
+    url: https://creativecommons.org/share-your-work/cclicenses/
+    why: What each CC license allows.
+  - title: Apache License 2.0 text
+    url: https://www.apache.org/licenses/LICENSE-2.0
+    why: The full license text, including patent and notice provisions.
+story:
+  title: "Code and words had different licenses"
+  product: "Localization OS"
+agentPrompt: |
+  1. Ask what I want others to be able to do with my code, documentation and assets.
+  2. Compare two suitable code licenses using official license texts. Explain permissions and obligations in plain words.
+  3. Inventory dependency and asset licenses, including unknowns. Do not declare legal compatibility when uncertain.
+  4. Draft a private license decision with separate content terms, my charging model and questions for counsel.
+  5. Show the proposal before adding license files, changing notices or publishing anything.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "You want others to sell modified versions with few sharing obligations. Which family should you investigate?"
+    options: ["Permissive licenses such as MIT or Apache 2.0","No license at all","A no-commercial-use restriction","Only an enterprise contract"]
+    answer: 0
+    explain: "Permissive licenses allow broad commercial reuse subject to their conditions."
+  - q: "You modify AGPL software and offer it over a network. What must you investigate?"
+    options: ["Only its logo","A corresponding-source offer to users of the modified version","Whether your company is large","Whether you charge monthly"]
+    answer: 1
+    explain: "AGPL includes an obligation for remote users of modified versions. Review the exact license and your integration."
+  - q: "You want readers to translate and commercially reuse your documentation with credit. What is a candidate?"
+    options: ["NoDerivatives terms","No license","CC BY 4.0","A ban on redistribution"]
+    answer: 2
+    explain: "CC BY allows adaptations and commercial reuse when its conditions are followed."
+  - q: "An open-source project charges for hosting. Is that automatically a contradiction?"
+    options: ["Yes, all open source must be unpaid","Yes, subscriptions require secret code","Yes, charging voids the license","No, software permissions and service pricing are separate"]
+    answer: 3
+    explain: "Open-source permissions can coexist with a paid hosting or support service."
+---
+
+## The story: code and words had different licenses
+
+When Patois Labs open-sourced Localization OS in October 2026, the code and the documentation got different licenses: **Apache 2.0** for the code and **Creative Commons Attribution 4.0** (CC BY 4.0) for the docs. Code and words do different jobs, so they don't need the same terms.
+
+Getting there took one surprise. A PDF library the code depended on had a license that didn't fit our plans, so we replaced it before we could release. Since then, a test in Localization OS fails the build if any dependency has a GPL-family license. That is our project's rule, not a claim that those licenses are bad.
+
+A **license** is the permission you give people to use your work, and the conditions that come with it. For your product: decide what you want people to be able to do, then check that everything you depend on allows it too.
+
+## Decide what you want people to do
+
+This lesson is educational guidance, not legal advice. A short summary cannot resolve every question about combining or distributing software. Get qualified help when the answer affects your business.
+
+Start with questions about your own work. May someone sell a modified version? Must they share their changes? May they run a competing hosted service? Can readers translate and reuse your documentation?
+
+<Video id="UMIG4KnM8xw" title="Free and Open Source software licenses explained" creator="The Linux Experiment" why="A calm overview of permissive vs copyleft." />
+
+**Open source** means more than putting code where people can read it. The license must grant rights to use, modify and redistribute it under open-source terms. The [Open Source Initiative's license list](https://opensource.org/licenses) is a useful reference.
+
+**Source-available** means the source can be inspected, but the terms may restrict production use, competition or other activities.
+
+<Callout type="warn" title="No license is not a free-for-all">
+
+A public repository without a license is not a general invitation to reuse everything in it. Decide deliberately, and describe the permissions accurately on your website.
+
+</Callout>
+
+You can also keep your software proprietary, meaning you reserve rights and grant customers only the permissions in your contract. That is a business choice, not a technical failure.
+
+## Compare the main code licenses
+
+A **permissive license** allows broad reuse with relatively few conditions. A **copyleft license** requires covered work to remain available under specified sharing terms when its obligations are triggered.
+
+<Cards title="Four common code licenses">
+
+- **MIT**: broad reuse, including commercial and proprietary products. Keep its copyright and permission notices.
+- **Apache 2.0**: broad reuse with more explicit terms. Includes an express contributor patent grant, conditions and notice requirements.
+- **GPL**: share covered source when distributing covered software. Distribution and the relationship between combined pieces matter.
+- **AGPL**: copyleft that also addresses network use of modified software. A modified version used over a network must offer its corresponding source to those users.
+
+</Cards>
+
+<Video id="SX1VtT2rKs8" title="Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)" creator="Dots and Arrows" why="Covers all the main licenses in one sitting." />
+
+Read the actual [MIT](https://opensource.org/license/mit), [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), [GPL](https://www.gnu.org/licenses/gpl-3.0.html) and [AGPL](https://www.gnu.org/licenses/agpl-3.0.html) texts before choosing.
+
+A **patent** protects certain inventions; it is different from copyright in code. Apache's patent terms are one reason people consider it for shared infrastructure. They are not blanket permission to use every patent in the world.
+
+GPL does not mean “you cannot charge money.” AGPL does not mean “publish every file your company owns.” The obligations concern covered software and the ways you modify, combine and provide it. Do not ask an agent to settle a difficult boundary with a slogan.
+
+## Match source-available and content terms to your goal
+
+If your goal is to let people inspect the code while restricting a competing service, examine source-available terms with counsel. Names such as BSL and FSL refer to particular license approaches, not a universal set of permissions. Read the exact version, parameters, restrictions and any later license change.
+
+Do not label a restricted license open source just because users can download the files. Likewise, changing a license for future releases does not simply cancel rights already granted for earlier releases.
+
+For writing, diagrams and other content, look at [Creative Commons](https://creativecommons.org/share-your-work/cclicenses/). 
+
+<Cards title="Creative Commons building blocks">
+
+- **CC BY**: requires attribution, meaning appropriate credit.
+- **SA (ShareAlike)**: adds conditions for sharing adaptations.
+- **NC (NonCommercial)**: restricts commercial uses.
+- **ND (NoDerivatives)**: restricts sharing adaptations.
+
+</Cards>
+
+For example, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permits commercial reuse and adaptations with its attribution conditions. That can suit documentation you want others to translate. It does not grant rights you do not own, such as a third party's photo or a person's likeness. Use a software license for code and state clearly which content a CC license covers.
+
+## Separate permission from how you charge
+
+The license answers “What may the customer do?” Your pricing model answers “What do they pay for, and when?” They are related decisions, but they are not the same thing.
+
+- **One-time purchase:** useful for a defined downloadable product or version. Explain what future updates and support are included.
+- **Subscription:** recurring payment for continuing service, updates or access. State what happens when it ends.
+- **Enterprise agreement:** a negotiated arrangement that may include support, security reviews, deployment terms or additional permissions.
+
+You can charge for hosting open-source software, supporting it or building a useful service around it. **Open core** means a shared open-source core with some separately licensed paid features. If you choose that approach, make the boundary clear.
+
+**Dual licensing** offers the same work under alternative licenses. It requires the rights to make those offers. Accepting contributions from others can complicate that. Decide how contributions will be handled before promising a commercial license for the entire project.
+
+For an AI product, ongoing model costs also matter. A one-time software payment does not fund unlimited hosted AI forever. The next lesson connects those costs to your plans.
+
+## Check what is actually in your release
+
+Ask your agent for an inventory of dependencies, copied snippets, fonts, icons, models and documentation assets. A **dependency** is another package your software uses. Each item may carry its own obligations.
+
+Record the exact version, license text, where it is used and whether it ships to customers. A name in a package catalog is a starting point, not a completed legal review. Missing or conflicting information deserves investigation.
+
+For your own files, explain which license covers code, docs and assets. Keep required notices. Do not add a blanket license over third-party work that you cannot relicense.
+
+Before publishing, review the release contents and history for secrets and private material as well. A license cannot repair an accidental disclosure. Ask your agent to prepare the proposal and notices, then approve the actual publication yourself.
+
+## In the real world
+
+- **[The OpenTofu manifesto](https://opentofu.org/manifesto/)** (OpenTofu): in August 2023 HashiCorp moved Terraform from an open-source license (MPL) to the source-available Business Source License. Because the earlier versions stayed under the open-source license, users forked the last one into OpenTofu, now run under the Linux Foundation. It shows that a later license change can split your community, and can't take back rights you already granted.
+- **[Elasticsearch is open source, again](https://www.elastic.co/blog/elasticsearch-is-open-source-again)** (Elastic, 2024): about three years after moving Elasticsearch to source-available licenses, Elastic added the AGPL as a third option, so the software could be called open source again. It shows that license choices are business decisions a company can revisit, and that the AGPL is one way to stay open source while running a hosted business.
+- **[Introducing the Functional Source License](https://blog.sentry.io/introducing-the-functional-source-license-freedom-without-free-riding/)** (Sentry): a source-available license that forbids only competing commercial use, and turns each version into Apache 2.0 or MIT after two years. It is a worked example of the "let people read it, but not resell it" goal.
+
+## Try it: write a license decision
+
+<Checklist id="licensing-try" title="Try it">
+
+- Describe what you want users and competitors to be allowed to do.
+- Ask your agent to compare two plausible code licenses against those goals, using their actual texts.
+- Choose separate terms to investigate for documentation and assets.
+- Inventory the project's existing dependencies and flag conflicts or unknowns.
+- Write a short decision note explaining the proposal, charging model and questions for counsel.
+
+</Checklist>
+
+Do not let the agent publish the repository or add a license just to finish the exercise. A useful result is a decision you understand well enough to review.

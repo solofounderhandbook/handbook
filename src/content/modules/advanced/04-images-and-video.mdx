@@ -1,0 +1,192 @@
+---
+title: Images, graphics and video with AI
+part: advanced
+order: 4
+summary: "Two ways to make visuals: diffusion models that generate them, and agents that use real tools like GIMP, Photoshop or Blender to build and edit them."
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "Choose between generating and building"
+  - "Use generation where variation helps"
+  - "Let an agent use real editing tools"
+  - "Combine the approaches in an editable project"
+  - "Apply the same distinction to video"
+  - "Check rights before publishing"
+  - "In the real world"
+  - "Try it: make one graphic two ways"
+
+agentPrompt: |
+  1. Ask what one graphic should communicate, its audience, dimensions and required text.
+  2. Inspect the available generation and editing tools and explain which I can already use.
+  3. Prepare a generated version and an editor-based version with separate text and shape layers, using only permitted assets.
+  4. Ask me to change the headline and move one element, then compare revision effort, readability and accuracy.
+  5. Save editable sources, exports and an asset-permission record. Inspect the previews at their intended display size.
+  6. Do not depict real people, customer endorsements or nonexistent product features as authentic evidence.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "You must translate the headline later. What should you preserve?"
+    options: ["Only a flattened image","Only the prompt","An editable text layer and the source project","A screenshot of the editor"]
+    answer: 2
+    explain: "Real text layers make wording changes possible without regenerating the whole image."
+  - q: "An agent says it can use Photoshop. What should you check?"
+    options: ["Whether it likes your colors","Whether an actual supported tool connection exists","Whether the prompt names Photoshop twice","Whether the image is large"]
+    answer: 1
+    explain: "Tool use requires a working integration or interface access, not just knowledge of the application."
+  - q: "A generated clip looks good in its first frame. What next?"
+    options: ["Publish immediately","Check only the filename","Delete the editor project","Watch the whole clip for consistency, timing and misleading details"]
+    answer: 3
+    explain: "Video defects can appear over time even when an individual frame looks convincing."
+  - q: "A generation service allows commercial output. What remains to check?"
+    options: ["Input asset rights, likeness permissions and applicable output restrictions","Nothing else","Only the image dimensions","Whether the prompt was long"]
+    answer: 0
+    explain: "Service terms do not automatically grant all rights in input assets or depicted people."
+videos:
+  - title: "Diffusion Models for AI Image Generation"
+    url: https://www.youtube.com/watch?v=x2GRE-RzmD8
+    creator: "IBM Technology"
+    minutes: 12
+    why: "Why image generators make a different picture each time."
+  - title: "How do AI video generation models work?"
+    url: https://www.youtube.com/watch?v=Y5zHHoLrvAE
+    creator: "Google for Developers"
+    minutes: 12
+    why: "How video models extend the image idea over time, and why they are hard to control."
+  - title: "But how do AI images and videos actually work? | Guest video by Welch Labs"
+    url: https://www.youtube.com/watch?v=iv-5mZ_9CPY
+    creator: "3Blue1Brown"
+    minutes: 37
+    why: "An optional, beautifully drawn deep dive into what happens inside the generator."
+links:
+  - title: "Diffusers documentation"
+    url: https://huggingface.co/docs/diffusers/main/en/index
+    why: "Technical documentation for image and video generation workflows."
+  - title: "GIMP scripting and plug-ins"
+    url: https://docs.gimp.org/3.0/en/gimp-scripting.html
+    why: "Automation routes for editable image work."
+  - title: "Photoshop UXP"
+    url: https://developer.adobe.com/photoshop/uxp/
+    why: "Adobe's scripting and plug-in interface."
+  - title: "Blender Python quickstart"
+    url: https://docs.blender.org/api/current/info_quickstart.html
+    why: "Control scenes, objects and rendering through code."
+  - title: "US Copyright Office on AI"
+    url: https://www.copyright.gov/ai/
+    why: "Official resources on AI output, authorship and digital replicas."
+---
+
+## Choose between generating and building
+
+There are two useful ways an AI system can help you make a visual. A generative model can create pixels from a description or reference. An agent can operate editing software to assemble and change a design. You can use both in one project.
+
+A **diffusion model** learns to reverse a process that adds noise to images. During generation, it progressively turns noise into a result guided by your request. Some systems work in a compressed representation rather than directly on the final pixels. The [Hugging Face Diffusers documentation](https://huggingface.co/docs/diffusers/main/en/index) is one technical starting point.
+
+Not every image or video model uses exactly the same method. For a founder, the important distinction is the result you need: an attractive picture, an editable layout, an accurate diagram or a scene with reusable objects.
+
+Choose the method from the revision you expect. If you will need to change a headline, move a button and translate the labels tomorrow, a layered project is valuable. If you need a fictional background texture, generation may be a good first step.
+
+## Use generation where variation helps
+
+Generative images are useful for exploring mood, illustration ideas, textures and visual directions. Give the model a brief with the subject, composition, intended use, required dimensions and things that must remain readable.
+
+A **reference image** shows the system an existing visual to guide an edit or a new result. Only provide images you have permission to use. Explain which features matter, such as a color palette or arrangement, rather than assuming the model knows what to preserve.
+
+Inspect every result. Look for distorted objects, invented logos, inconsistent details and text that says something different from your request. A convincing image can still be unsuitable for a product page.
+
+<Callout type="warn" title="Use real product evidence">
+
+Product evidence should come from the product: do not generate a screenshot of features your product does not have and present it as a real screenshot. If you are making a concept mockup, label it as such.
+
+</Callout>
+
+Generation can also create many near-misses. Set a limit on attempts and decide when to switch to editing. Repeatedly asking for the same tiny correction may be slower and more expensive than moving an element in a real editor.
+
+<Video id="x2GRE-RzmD8" title="Diffusion Models for AI Image Generation" creator="IBM Technology" minutes={12} why="Why image generators make a different picture each time." />
+
+## Let an agent use real editing tools
+
+A **tool-using agent** sends commands to software or operates its interface. It can create layers, place text, transform objects and export files. It needs an actual connection to the application; mentioning a tool in a prompt does not grant access to it.
+
+Several applications provide automation routes:
+
+<Cards title="Editing tools and their connections">
+
+- **[GIMP](https://docs.gimp.org/3.0/en/gimp-scripting.html)**: supports scripts and plug-ins for image work.
+- **[Photoshop](https://developer.adobe.com/photoshop/uxp/)**: provides UXP scripting and plug-in interfaces.
+- **[Blender](https://docs.blender.org/api/current/info_quickstart.html)**: has a Python interface for scenes, objects and rendering.
+
+</Cards>
+
+Your coding agent can use these only after a connection to the application is set up. Ask it which tools are installed and which operations it can actually perform.
+
+A **layer** is a separate editable part of an image. In a three-dimensional scene, objects, lights and cameras are also distinct parts. An agent can change one part without asking a generator to recreate the entire picture.
+
+Automation still makes mistakes. Have it save the editable project, export a preview and inspect the result. Running a script successfully does not prove the layout is readable or the camera is pointing at the right object.
+
+## Combine the approaches in an editable project
+
+<Flow title="From generated asset to editable design" direction="across">
+
+1. **Generate**: create a background or illustration.
+2. **Build**: add real text and shapes, keeping the headline, logo, chart labels and action button on separate layers.
+3. **Save**: keep source assets, the editor project and the exported image.
+4. **Inspect**: check the final visual at the size readers will see.
+
+</Flow>
+
+For example, a product announcement could use a generated fictional landscape behind a real product screenshot. The screenshot, title and explanatory labels remain editable. Changing the launch date should not require regenerating the landscape.
+
+For a technical diagram, build the meaningful relationships explicitly: boxes, labels and arrows. A generator can help with decorative elements, but you should be able to check that an arrow points to the correct step. An attractive but incorrect diagram teaches the wrong idea.
+
+Save source assets and the editor's project file as well as the exported image. Record which assets were generated, where external assets came from and the permissions attached to them. Use clear filenames so someone can find the editable version later.
+
+Check the final visual at the size readers will actually see. Small labels, weak contrast and cropped content often appear only when a desktop design becomes a phone-sized image.
+
+## Apply the same distinction to video
+
+Generated video creates frames that suggest motion from a prompt or reference. A video editor arranges clips, audio, titles and timing. Blender can also build a scene and render an animation from controlled objects and camera movement.
+
+**Temporal consistency** means details stay coherent from frame to frame. Inspect generated clips for objects changing shape, labels shifting, hands moving strangely or an identity changing halfway through a shot.
+
+A hybrid workflow can generate a short atmospheric clip, then add precise titles and narration in an editor. For a product tutorial, recording the real interface is often more useful than generating an imitation.
+
+Plan with a **storyboard**, a simple sequence of shots and what each should communicate. Make a low-effort preview before producing polished versions. Check timing, captions and whether the story works without audio.
+
+Review the whole exported video, including the start, transitions and ending. Saving the editing project lets you fix one caption or replace one clip later. A final movie file alone is much harder to revise.
+
+<Video id="Y5zHHoLrvAE" title="How do AI video generation models work?" creator="Google for Developers" minutes={12} why="How video models extend the image idea over time, and why they are hard to control." />
+
+## Check rights before publishing
+
+This is educational guidance, not legal advice. The model's terms, the input assets and the output can raise different questions.
+
+Read the exact model or service terms for commercial use and restrictions. Check licenses for fonts, stock images, music, models and other assets separately. Permission to use an editor does not grant permission to reuse everything you load into it.
+
+A service allowing commercial output does not guarantee that every result is exclusive, copyrightable or free of third-party claims. The [US Copyright Office's AI resources](https://www.copyright.gov/ai/) address questions about generated material and human authorship.
+
+Be especially careful with a real person's face or voice. Get appropriate consent and do not imply an endorsement that does not exist. Avoid fake customer testimonials and misleading depictions of real events.
+
+Keep a simple asset record with source, license or terms link, permission evidence and intended use. If you cannot establish permission, choose a different asset before spending time polishing it.
+
+## In the real world
+
+- **[BlenderMCP](https://github.com/ahujasid/blender-mcp)** (open source): connects Claude and other assistants to a running copy of Blender through MCP, so the agent can create and change objects, apply materials and run Blender's Python. Its README warns that running arbitrary code can be dangerous and tells you to save your work first, which is the "real tools, real care" side of this lesson.
+- **[Zarya of the Dawn decision](https://www.copyright.gov/docs/zarya-of-the-dawn.pdf)** (US Copyright Office, February 2023): for a comic book made with Midjourney, the Office protected the author's own text and her selection and arrangement of the pages, but not the generated images themselves. It shows why the parts you build by hand can matter for ownership as well as for editing.
+- **[C2PA](https://c2pa.org/)** (Coalition for Content Provenance and Authenticity): an open standard, steered by companies including Adobe, Google, Microsoft, OpenAI and Sony, for attaching "Content Credentials" that record where a piece of digital content came from and how it was edited. It is one practical way to be open about how a visual was made.
+
+## Try it: make one graphic two ways
+
+<Checklist id="images-and-video-try" title="Make one graphic two ways">
+
+- Write a brief for a harmless product graphic with a headline, illustration and label.
+- Create a fully generated draft using a service you already have permission to use.
+- Create another version in an editor, using separate text and shape layers. Reuse a generated illustration if its terms permit.
+- Change the headline and move one element in both versions.
+- Compare readability, accuracy, revision effort and total time, including failed attempts.
+- Save the editable source, exported preview and asset-permission record.
+
+</Checklist>
+
+If generation would require a purchase or new account, prepare the brief and editor version first. You are learning which approach makes your real work easier to check and maintain.

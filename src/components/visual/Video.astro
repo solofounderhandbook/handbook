@@ -1,0 +1,30 @@
+---
+// A YouTube video that loads nothing from YouTube until the reader clicks play (privacy-enhanced mode).
+interface Props { id: string; title: string; creator?: string; minutes?: number; start?: number; why?: string }
+const { id, title, creator, minutes, start, why } = Astro.props;
+const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start ? `&start=${start}` : ''}`;
+const watch = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
+---
+<figure class="video" data-video={src}>
+  <button class="video-play" type="button" aria-label={`Play video: ${title}`}>
+    <span class="video-icon" aria-hidden="true">▶</span>
+    <span class="video-text">
+      <strong>{title}</strong>
+      <span class="muted">{[creator, minutes ? `${minutes} min` : null].filter(Boolean).join(' · ')}</span>
+      {why && <span class="video-why">{why}</span>}
+    </span>
+  </button>
+  <figcaption class="muted video-foot">Plays from YouTube when you click. <a href={watch} rel="noopener">Open on YouTube</a></figcaption>
+</figure>
+<script is:inline>
+  document.querySelectorAll('[data-video]:not([data-ready])').forEach((fig) => {
+    fig.dataset.ready = '1';
+    fig.querySelector('.video-play').addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = fig.dataset.video; f.title = fig.querySelector('strong').textContent;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy';
+      const wrap = document.createElement('div'); wrap.className = 'video-frame'; wrap.appendChild(f);
+      fig.querySelector('.video-play').replaceWith(wrap);
+    });
+  });
+</script>

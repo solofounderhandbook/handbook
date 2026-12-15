@@ -1,0 +1,188 @@
+---
+title: Google Play and the App Store
+part: ship
+order: 4
+summary: Developer accounts as a company, D-U-N-S numbers, testing rules, app review, and the devices you need.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes:
+  - mobile
+outline:
+  - Why you need a store account at all
+  - "Company or personal account, and the D-U-N-S number"
+  - "Google Play: organization account and testing rules"
+  - "Apple: the Developer Program"
+  - TestFlight and App Store review
+  - The phones, tablets and Mac you need
+  - "In the real world"
+  - "Try it: get your accounts started this week"
+agentPrompt: |
+  Help me get my app ready for the app stores. Ask me before creating any account, paying any fee, or accepting any agreement; I will do those myself.
+  1. Ask whether I have a company (like an LLC) with its own website and email on its domain. If not, explain the trade-offs of a personal account vs waiting for the company.
+  2. Make me a checklist for a Google Play organization account and an Apple Developer Program organization account: what each requires, the fee, and the official link. Check the current requirements on the official pages; don't rely on memory.
+  3. Help me look up whether my company already has a D-U-N-S number, and if not, walk me through requesting a free one. Make sure my company name and address match my legal documents exactly.
+  4. List the devices I need for testing based on my app (phones, tablets, a Mac for iOS builds) and which ones I can cover with emulators or simulators.
+  5. Draft a testing plan: internal testers first, then a closed test on Google Play and TestFlight on iOS. Note any minimum number of testers or days the stores require.
+  6. Read each store's review guidelines and flag anything in my app that could get it rejected (logins without account deletion, missing privacy policy, payments outside the store's rules).
+videos:
+  - title: "How to Create and Verify a Google Play Developer Account for Your Organization: A Detailed Guide"
+    url: https://www.youtube.com/watch?v=ZrSYYM8Cmqs
+    creator: Choicely
+    why: Step by step for a company Play account.
+  - title: "How to Create an Apple Developer Account for Your Organization: A Detailed Guide"
+    url: https://www.youtube.com/watch?v=IcBkwgDe1IY
+    creator: Choicely
+    why: Step by step for a company Apple account.
+  - title: What is TestFlight? iOS App Beta Testing for Beginners
+    url: https://www.youtube.com/watch?v=x4gIzrzzsvU
+    creator: Bitrig
+    why: What TestFlight is and why you use it.
+links:
+  - title: Apple Developer Program
+    url: https://developer.apple.com/programs/
+    why: "Membership fee and what it includes. (checked 2026-12-15)"
+  - title: Apple Developer Program enrollment
+    url: https://developer.apple.com/programs/enroll/
+    why: "What an organization needs to enroll. (checked 2026-12-15)"
+  - title: Apple D-U-N-S number help
+    url: https://developer.apple.com/support/D-U-N-S/
+    why: "How to look up or request your number for free, and how long it takes. (checked 2026-12-15)"
+  - title: Google Play Console registration
+    url: https://support.google.com/googleplay/android-developer/answer/6112435
+    why: "How to sign up, and the registration fee. (checked 2026-12-15)"
+  - title: Google Play Console account requirements
+    url: https://support.google.com/googleplay/android-developer/answer/13628312
+    why: "What an organization account needs. (checked 2026-12-15)"
+  - title: Google Play testing requirements
+    url: https://support.google.com/googleplay/android-developer/answer/14151465
+    why: "Closed test rules for new personal accounts. (checked 2026-12-15)"
+  - title: Get a D-U-N-S number (Dun & Bradstreet)
+    url: https://www.dnb.com/duns/get-a-duns.html
+    why: The company that issues D-U-N-S numbers.
+  - title: TestFlight
+    url: https://developer.apple.com/testflight/
+    why: "Apple's beta testing service and its tester limits. (checked 2026-12-15)"
+  - title: App Store Review Guidelines
+    url: https://developer.apple.com/app-store/review/guidelines/
+    why: The rules Apple reviews every app against.
+quiz:
+  - q: "You have an LLC and want your company name to show as the developer in both stores. What do you need first?"
+    options: ["A logo", "A D-U-N-S number for the LLC, plus a working website and an email on your company domain", "Ten thousand users", "A lawyer's letter"]
+    answer: 1
+    explain: "Both Apple and Google require a D-U-N-S number for organization accounts, and Apple also checks for a real website and a matching work email."
+  - q: "Your D-U-N-S request is in and your app is almost done. What's the smart move?"
+    options: ["Wait for the number before doing anything else", "Start the request early, and keep testing on your own devices and simulators while it processes", "Publish under a friend's account", "Request three numbers to speed it up"]
+    answer: 1
+    explain: "The paperwork takes days to weeks and can't be rushed. Start it first and build in parallel."
+  - q: "You opened a personal Google Play account recently. What must you do before releasing to everyone?"
+    options: ["Nothing", "Run a closed test with at least 12 testers opted in for at least 14 days in a row", "Pay a second fee", "Get Apple's approval"]
+    answer: 1
+    explain: "Google requires this for personal accounts created after November 13, 2023. Plan for it, or use an organization account if you have a company."
+  - q: "Do you need a Mac to ship an iPhone app?"
+    options: ["No, never", "In practice, yes: Apple's build tools run on macOS, though some cloud build services can do the build for you", "Only for games", "Only after the first year"]
+    answer: 1
+    explain: "Xcode, Apple's developer tool, runs only on Macs. Cloud build services exist, but you'll still want an iPhone to test on."
+---
+
+## Why you need a store account at all
+
+If you build a mobile app, people will expect to find it in **Google Play** (for Android) or the **App Store** (for iPhone and iPad). To publish there, you need a **developer account** with each company. It holds your apps, your listing, your payments and your legal agreements with the store.
+
+<Callout type="key" title="The paperwork takes longer than the code">
+
+Identity checks, company numbers and test periods can take weeks. Start them early, while your agent is still building.
+
+</Callout>
+
+If your product is a website, you may not need a store at all. A web app works on every phone without review. Go to the stores when you need what only a native app can do, or when your customers expect to find you there.
+
+## Company or personal account, and the D-U-N-S number
+
+Both stores let you sign up as an **individual** or as an **organization** (a company). The difference shows on your store listing: your personal name, or your company name.
+
+If you have a company (see *Forming a company*), sign up as the organization. For that you'll need a **D-U-N-S number**: a free nine-digit ID that Dun & Bradstreet (D&B), a business data company, gives to companies. Both stores use it to check that your company is real.
+
+- **Check first**: D&B may have already given your company one. Look it up before requesting.
+- **It's free**: you can request one at no cost through Apple's lookup tool or D&B ([source](https://developer.apple.com/support/D-U-N-S/), checked 2026-12-15). Ignore paid offers to speed it up.
+- **It takes time**: Apple says to allow up to 5 business days to get your number from D&B, and up to 2 more business days before Apple can see it. Paying to expedite doesn't shorten Apple's wait ([source](https://developer.apple.com/support/D-U-N-S/), checked 2026-12-15).
+- **Match exactly**: your company name and address must match your legal documents. A small mismatch is the most common reason for delays.
+
+<Flow title="The order to do it in" direction="down">
+
+1. **Company**: form your company first (see *Forming a company*).
+2. **D-U-N-S number**: look yours up, or request a free one. Allow several business days.
+3. **Website and email**: a live website and a work email on your company's domain.
+4. **Enroll**: sign up for Google Play and the Apple Developer Program yourself.
+5. **Test**: run a closed test with people you invite, then submit for review.
+
+</Flow>
+
+This isn't legal advice: whether to publish as yourself or as a company is a business decision worth a quick talk with your accountant or lawyer.
+
+## Google Play: organization account and testing rules
+
+<Video id="ZrSYYM8Cmqs" title="How to Create and Verify a Google Play Developer Account for Your Organization: A Detailed Guide" creator="Choicely" why="Step by step for a company Play account." />
+
+- **Fee**: a one-time US$25 registration fee ([source](https://support.google.com/googleplay/android-developer/answer/6112435), checked 2026-12-15).
+- **Organization accounts need**: a D-U-N-S number, the organization's name and address from your Google payments profile, an organization phone number and website, and contact details. Google says you can't create an organization account without a valid D-U-N-S number ([source](https://support.google.com/googleplay/android-developer/answer/13628312), checked 2026-12-15).
+- **Testing rule for new personal accounts**: personal accounts created after November 13, 2023 must run a closed test with at least 12 testers who stay opted in for at least 14 days in a row before releasing to everyone ([source](https://support.google.com/googleplay/android-developer/answer/14151465), checked 2026-12-15).
+
+Even if the rule doesn't apply to you, a **closed test** (a private release to a list of people you invite) is a good idea. Line up your testers before you need them: friends, early customers, a small community.
+
+## Apple: the Developer Program
+
+<Callout type="money" title="Apple: $99 a year">
+
+The Apple Developer Program fee is $99 a year ([source](https://developer.apple.com/programs/), checked 2026-12-15). Nonprofits, accredited schools and government bodies can ask for a fee waiver. Google Play's fee is a one-time US$25.
+
+</Callout>
+
+<Video id="IcBkwgDe1IY" title="How to Create an Apple Developer Account for Your Organization: A Detailed Guide" creator="Choicely" why="Step by step for a company Apple account." />
+
+- **Organizations need** ([source](https://developer.apple.com/programs/enroll/), checked 2026-12-15):
+  - A legal entity that can sign contracts. Apple doesn't accept DBAs (trade names) or branches; sole proprietors enroll as individuals.
+  - A D-U-N-S number.
+  - The person enrolling must have legal authority to bind the company, such as the owner or founder.
+  - A work email on your company's domain.
+  - A public, working website on that domain. A social media page or a placeholder page won't do (see *Domains, email and base monthly costs*).
+  - An Apple Account with two-factor sign-in turned on.
+
+## TestFlight and App Store review
+
+**TestFlight** is Apple's beta testing service. You can add up to 100 people from your own team as internal testers, and invite up to 10,000 external testers. Before external testers can use a build, your first build must pass a TestFlight review by Apple ([source](https://developer.apple.com/testflight/), checked 2026-12-15).
+
+**App Review** is Apple's check of every app and update before it goes public. Google reviews apps too. Common reasons for rejection:
+
+- Crashes, broken links or placeholder content.
+- A login with no way to delete the account from inside the app.
+- No privacy policy, or one that doesn't match what the app collects.
+- Selling digital content without using the store's own payment system, where the rules require it.
+- An app that is really just a website in a wrapper, with nothing extra.
+
+Read the **App Store Review Guidelines** once, and ask your agent to check your app against them before each submission. A rejection isn't a disaster: you fix the issue and resubmit.
+
+## The phones, tablets and Mac you need
+
+- **A Mac** for iPhone apps. Apple's build tool, Xcode, runs only on macOS. Cloud build services (like Expo's) can build for you, but a Mac makes life much easier.
+- **One real iPhone and one real Android phone.** **Emulators** and **simulators** (fake phones on your computer) catch most layout problems, but cameras, microphones, notifications and speed need a real device. An older, cheaper phone is a good test: if it runs well there, it runs well anywhere.
+- **A tablet**, only if you support tablets. If your app runs on iPad, Apple will test it there.
+- **Your testers' devices** cover the rest. Ask them which phones they use.
+
+## In the real world
+
+- **[Boosting trust and transparency in Google Play](https://android-developers.googleblog.com/2023/07/boosting-trust-and-transparency-in-google-play.html)** (Android Developers Blog, 2023): Google's own announcement that new organization accounts need a D-U-N-S number, and that verified developer details appear on the store listing. It shows why the stores ask for paperwork: users see who is behind the app.
+- **[App Review](https://developer.apple.com/distribute/app-review/)** (Apple): Apple lists the most common reasons apps get rejected and says over 40% of unresolved issues fall under one guideline, App Completeness (crashes, placeholder content, missing information). It shows that most rejections are about finish, not about rules you couldn't know.
+
+## Try it: get your accounts started this week
+
+<Checklist id="app-stores-try" title="Try it">
+
+- Give your agent the prompt in **Tell your agent** below and get your checklist.
+- Look up your company's D-U-N-S number today, and request one if you don't have one.
+- Make sure your website and a company email address are live.
+- When the number arrives, enroll in both programs yourself. Pay the fees and accept the agreements in person.
+- Write down 12 or more people who would test your app, before you need them.
+
+</Checklist>

@@ -1,0 +1,53 @@
+# Decision tree: which AI coding agent to start with.
+# Reuse intake answers (questions 9, 11, 12) and only ask what is missing.
+# Recommend the first matching option. In a "when", a list means "any of these". Show the default and its one-line reason, and let the founder choose.
+# Plans change: never promise a plan "covers" an agent. Say it is usually included, link the official page,
+# and ask the founder to confirm on their own account. Re-check if lastVerified is over 4 months old.
+id: coding-agent
+lesson: choosing-your-agent
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: existing_subscription
+    ask: "Reuse intake 11. Which AI plan do you already pay for?"
+    options: [claude, chatgpt, google, none]
+  - id: extra_budget
+    ask: "Reuse intake 12. How much more can you spend each month?"
+    options: ["0", "about 20", "about 50", "about 100 or more"]
+  - id: code_privacy
+    ask: "Must the code itself never leave your computer? (Real customer data is a separate question: see data-boundary.yaml.)"
+    options: [yes, no, unsure]
+  - id: machine
+    ask: "Only if code_privacy is yes, or the founder wants to avoid subscriptions: reuse intake 9. How much memory (RAM) does your computer have, and does it have a separate graphics card (GPU)? If so, how much video memory (VRAM)?"
+    options: ["16 GB or less, no big GPU", "32 GB, no big GPU", "64 GB or more", "GPU with 16 GB or more VRAM", unknown]
+recommend:
+  - when: { code_privacy: yes, machine: ["64 GB or more", "GPU with 16 GB or more VRAM"] }
+    pick: "An open-source agent (Cline or OpenCode) with a local model through Ollama or LM Studio"
+    why: "Code stays on your machine if you configure the tools that way. Slower and less capable, so start with small tasks."
+  - when: { code_privacy: yes }
+    pick: "Pending: a local setup needs a stronger computer. Talk through the Local AI lesson before choosing."
+    why: "Local models on a small laptop are too slow for a coding agent to be useful."
+  - when: { extra_budget: "0", machine: ["64 GB or more", "GPU with 16 GB or more VRAM"] }
+    pick: "An open-source agent with a local model on the machine they already own, after the Local AI lesson's model-fit calculator. Offer a free hosted tier as the fallback."
+    why: "They already own capable hardware and want no subscription, so local is a real option, not just a privacy choice. Local coding is slower and weaker: start with small tasks."
+  - when: { existing_subscription: claude }
+    pick: "Claude Code"
+    why: "Usually included with Claude's paid plans. Confirm on your plan's page before you count on it."
+    source: "https://code.claude.com/docs/en/overview"
+  - when: { existing_subscription: chatgpt }
+    pick: "Codex"
+    why: "Usually included with ChatGPT's paid plans. Confirm on your plan's page before you count on it."
+    source: "https://developers.openai.com/codex"
+  - when: { existing_subscription: google }
+    pick: "Antigravity"
+    why: "Works with a Google account and plan. Confirm the limits on your plan."
+    source: "https://antigravity.google/"
+  - when: { extra_budget: "0" }
+    pick: "A free tier: Codex with a free ChatGPT account, Antigravity's free tier, or an open-source agent with a free model"
+    why: "Gets you started at no cost; free limits are tight, so upgrade once you know you'll stick with it. Check the current free limits on each official page."
+  - default: true
+    pick: "Claude Code or Codex on the entry-level paid plan"
+    why: "The most capable starting point for the price."
+then:
+  - "Record the choice in DECISIONS.md as confirmed or pending."
+  - "Mention the optional 'try three' exercise from the Coding tools lesson: only with access the founder already has, and time-boxed to an hour."

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { getNews, fmtDate } from '../lib/content';
+import { SITE } from '../data/site';
+
+const issues = await getNews();
+const latest = issues[0];
+const kindLabel = { model: 'New model', tool: 'Tool', eval: 'Eval', company: 'Company', research: 'Research', other: 'Worth knowing' } as const;
+---
+<Base current="news">
+  <div class="wrap">
+    <section class="hero">
+      <p class="chip">Free · No account · For people and their coding agents</p>
+      <h1>{SITE.title}</h1>
+      <p class="lede">{SITE.tagline}. Real stories from building a company alone, then the technical step that makes each lesson stick.</p>
+      <div class="cta">
+        <a class="btn" href="/path/">Start: choose your path</a>
+        <a class="btn secondary" href="/learn/">See every lesson</a>
+        <a class="btn secondary" href="/for-agents/">Connect your coding agent</a>
+      </div>
+    </section>
+
+    <section class="read">
+      <h2>What's happening in AI</h2>
+      {latest ? (
+        <div class="card">
+          <p class="muted" style="margin:0">Week of {fmtDate(latest.data.date)}</p>
+          <h3 style="margin:.3rem 0 .6rem;font-size:1.3rem"><a href={`/news/${latest.id}/`}>{latest.data.title}</a></h3>
+          <p>{latest.data.summary}</p>
+          {latest.data.items.map((it) => (
+            <div class="news-item">
+              <span class="chip">{kindLabel[it.kind]}</span>
+              <h3><a href={it.url} rel="noopener">{it.title}</a></h3>
+              <p><strong>Why a founder should care:</strong> {it.why}</p>
+            </div>
+          ))}
+          <p style="margin-bottom:0"><a href="/news/">All weekly issues →</a></p>
+        </div>
+      ) : (
+        <p class="muted">The first weekly issue is on its way.</p>
+      )}
+    </section>
+  </div>
+</Base>

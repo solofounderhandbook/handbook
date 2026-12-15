@@ -1,0 +1,180 @@
+---
+title: "Local AI: your own AI server"
+part: setup
+order: 12
+summary: "What a home AI server like a Strix Halo or DGX Spark can do, what it costs, Windows vs Linux vs dual boot, and how to run one."
+status: draft
+lastVerified: 2026-12-15
+minutes: 16
+skipIfKnows: []
+productTypes: []
+story:
+  title: "One small box, a whole back office"
+  product: "The Strix Halo"
+agentPrompt: |
+  I'm thinking about running AI models on my own hardware. Ask me one question at a time:
+  1. What I want to run locally (chat, coding help, embeddings, speech, tests) and why (cost, privacy, unlimited use).
+  2. What hardware I already have: computer model, memory (RAM), and graphics card if any.
+  3. Roughly what I spend on AI each month today.
+  Then tell me which open models would fit my hardware, how fast to expect them to be, and whether buying a dedicated machine is worth it for me yet. If I already have a capable machine, walk me through installing Ollama or LM Studio and running one small model. Record the decision in DECISIONS.md.
+videos:
+  - title: "host ALL your AI locally"
+    url: "https://www.youtube.com/watch?v=Wjrdr0NU4Sk"
+    creator: "NetworkChuck"
+    minutes: 25
+    why: "An energetic, beginner-friendly walkthrough of running models and a chat interface at home. Some steps have changed since it was made; the ideas haven't."
+  - title: "Is STRIX Better than SPARK?"
+    url: "https://www.youtube.com/watch?v=Gz62bniDkpg"
+    creator: "Level1Techs"
+    why: "A hands-on look at AMD's Strix Halo developer workstation and how it compares with NVIDIA's DGX Spark."
+links:
+  - title: "AMD Strix Halo vs Nvidia DGX Spark (The Register)"
+    url: "https://www.theregister.com/2025/12/25/amd_strix_halo_nvidia_spark/"
+    why: "A readable head-to-head of the two 128 GB mini machines."
+  - title: "NVIDIA DGX Spark"
+    url: "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+    why: "NVIDIA's product page and specs."
+  - title: "Mac Studio tech specs (Apple)"
+    url: "https://support.apple.com/128107"
+    why: "Memory and bandwidth for the M5 Max and M5 Ultra models (checked 2026-12-15)."
+  - title: "Ollama"
+    url: "https://ollama.com/"
+    why: "The easiest way to download and run open models."
+  - title: "LM Studio"
+    url: "https://lmstudio.ai/"
+    why: "A friendly desktop app for finding and chatting with local models."
+  - title: "llama.cpp"
+    url: "https://github.com/ggml-org/llama.cpp"
+    why: "The engine under many local tools; what we run on our server."
+  - title: "Tailscale"
+    url: "https://tailscale.com/"
+    why: "A private network so you can reach your server from anywhere, free for personal use."
+quiz:
+  - q: "What mostly decides whether a model will run on your machine at all?"
+    options: ["The processor's speed", "How much memory is available for the model", "Your internet connection", "The operating system"]
+    answer: 1
+    explain: "The model's weights must fit in memory (plus room for the context). Too big, and it won't load or will crawl."
+  - q: "And what mostly decides how fast it writes?"
+    options: ["Memory bandwidth: how fast the machine can read the weights", "Screen size", "Disk space", "How many models you have downloaded"]
+    answer: 0
+    explain: "Each new token means reading the model's weights from memory. Faster memory, faster tokens."
+  - q: "Why can a 'mixture of experts' model be large and still fast?"
+    options: ["It skips the hard questions", "It only uses a small active part of itself for each token", "It runs in the cloud", "It's compressed to 1-bit"]
+    answer: 1
+    explain: "A model with 26 billion parameters but only 4 billion active reads far less per token, so it writes much faster."
+  - q: "You dual boot a machine that serves AI to your other computers. What's the catch?"
+    options: ["None", "While it's booted into Windows, the Linux server is off", "Linux can't use the graphics card while Windows is installed", "It doubles the electricity bill"]
+    answer: 1
+    explain: "Only one operating system runs at a time. A server that's sometimes in Windows is sometimes not a server."
+  - q: "When is a home AI server usually NOT worth buying yet?"
+    options: ["When you spend little on AI and just need the best model for building", "When you handle private data", "When you run many tests overnight", "When you want unlimited use"]
+    answer: 0
+    explain: "If your monthly AI bill is small and you need top quality, the cloud wins. Local pays off with heavy use, privacy needs, or lots of background work."
+---
+
+import ModelFit from '../../../components/interactives/ModelFit.tsx';
+import BreakEven from '../../../components/interactives/BreakEven.tsx';
+
+## The story: one small box, a whole back office
+
+Patois Labs runs on a mini PC about the size of a hardcover book: a **Strix Halo** machine with 128 GB of memory, plus an older RTX 3090 graphics card plugged in through an external cable. It sits on a shelf and does the work a small server room would have done a few years ago:
+
+- It **translates** for our product, using an open model running entirely on the box.
+- It runs a **coding model** that works through bug reports in the background.
+- It serves **embeddings** and **speech** (speech-to-text and text-to-speech) for our apps.
+- It runs our **test suites**: a full sweep that took about 90 minutes on a desktop PC takes 4 to 5 minutes there.
+- It hosts our **work tracker** and **uptime monitoring**.
+
+We reach it from anywhere over a private Tailscale network. It wasn't free, and it took real setup time. But it turned thousands of API calls a month into electricity, and it means some data never leaves the building.
+
+## Do you even need one?
+
+Probably not on day one. A home AI server makes sense when at least one of these is true:
+
+- **You use a lot of AI**, every day, for work that a good open model can do (bulk translation, summaries, classification, background coding, tests).
+- **Privacy matters**: customer data or documents that shouldn't go to an outside company.
+- **You want unlimited use** for experiments, evals and overnight jobs without watching a meter.
+
+It usually does *not* make sense when you spend little on AI, or when you need the very best model for building your product. The frontier models from the big labs are still ahead of anything you can run at home.
+
+<BreakEven client:visible />
+
+## The hardware options
+
+Two numbers matter most: **memory** (decides which models fit) and **memory bandwidth** (decides how fast they write).
+
+<Cards title="Compare local AI hardware">
+
+- **Strix Halo mini PC**: AMD Ryzen AI Max+ 395, in machines from several brands. Up to 128 GB shared memory. Big models in a small, quiet box; good value per GB. AMD software support is improving but behind NVIDIA's.
+- **NVIDIA DGX Spark**: 128 GB shared memory. Good for NVIDIA's CUDA software, which most AI tools are built for first, and image and video models. Similar text speed to Strix Halo for the money.
+- **Mac Studio**: M5 Max or M5 Ultra, with up to 512 GB shared memory. Very fast memory, silent, easy. Most expensive per GB; macOS-only tools.
+- **Desktop with a graphics card**: like an RTX 3090 or 5090, with 24 to 32 GB per card. Very fast on models that fit. Big models don't fit on one card; watch power and noise.
+
+</Cards>
+
+Prices for all of these have climbed; check current listings before you plan a budget.
+
+<ModelFit client:visible />
+
+<Video id="Gz62bniDkpg" title="Is STRIX Better than SPARK?" creator="Level1Techs" why="A hands-on look at AMD's Strix Halo developer workstation and how it compares with NVIDIA's DGX Spark." />
+
+## Windows, Linux or dual boot?
+
+- **Linux** (we use Ubuntu Server) is the natural home for an AI server. The model engines, containers and drivers are built for it first, it runs fine with no screen or keyboard attached, and services restart on their own after a power cut.
+- **Windows** is familiar and runs everything on the desktop side, but serving models to other computers takes more fiddling.
+- **Dual boot** means installing both and choosing at startup. We did this: a small Windows partition kept only for firmware updates and vendor support, and Linux for everything else. The catch: **while the box is in Windows, the server is off.** Fine for a machine that is a server 99 percent of the time; frustrating if you want it to be your desktop too.
+- **Alternatives:** keep your laptop as your desktop and make the AI box Linux-only, reached over the network. Or, on a Windows PC, use **WSL** to run Linux tools without rebooting.
+
+## What one box can run
+
+A single 128 GB machine can comfortably run several of these at once:
+
+- **Chat and coding models** through llama.cpp, Ollama or LM Studio, often with an OpenAI-compatible address so your apps and agents can use them like a cloud API.
+- **Embedding models** for RAG and search.
+- **Speech**: Whisper or Parakeet for speech-to-text, Kokoro or Piper for text-to-speech.
+- **Your CI and test suites**, overnight or on every change.
+- **Self-hosted tools**: a work tracker like Plane, uptime monitoring, Postgres, file storage.
+
+The honest limits we hit:
+
+- **Big dense models are slow.** Our 27-billion-parameter coding model writes about 7 tokens per second. A mixture-of-experts model with 4 billion active parameters writes about 72. That gap shapes what you run interactively and what you leave for overnight.
+- **One heavy job per graphics card.** Two big jobs sharing one card both get slow, or crash. We queue them.
+- **Memory is shared.** Every model you keep loaded takes memory away from the others.
+
+## Context on a home machine
+
+Cloud models can take a million tokens or more in one go. At home, expect far less. The context window costs memory (the yellow part of the bar in the calculator above), so even on a 128 GB machine, around 250,000 tokens is a practical ceiling for a mid-size model. That is enough for almost everything a solo founder does. Our coding model runs with a window of about 262,000 tokens.
+
+<Callout type="tip" title="Give small models small jobs">
+
+One clear task, a short report back, done. Classify this ticket, extract these fields, summarize this page: a small window is plenty for that.
+
+</Callout>
+
+Small models and small windows change how you use them:
+
+- **The agent compacts more often.** When the window fills, the tool summarizes and starts over, and each summary loses detail. A small window means more summaries and a weaker working memory.
+- **Test it, don't guess.** Run the same task with your local model and a cloud model, and compare with an eval (see *Evals from day one*). The numbers tell you which jobs can stay local.
+
+## Setting one up
+
+The path we followed, in plain steps (your agent can walk you through each one):
+
+<Flow title="Set up your local AI server" direction="down">
+
+1. **Choose the operating system**: install Linux, or keep Windows and use LM Studio to start.
+2. **Install a model engine**: Ollama or LM Studio to begin, llama.cpp when you want full control.
+3. **Download a model**: use the calculator above to find one that fits, and chat with it locally.
+4. **Start on boot**: make the model engine start automatically, so a restart doesn't take your AI offline.
+5. **Install Tailscale**: connect the server and laptop securely from anywhere without opening your home network to the internet.
+6. **Connect your tools**: open-source agents and your own apps can use its address instead of a cloud API.
+7. **Lock it down**: an API key on every service, updates turned on, and the disk encrypted if it holds private data.
+
+</Flow>
+
+<Video id="Wjrdr0NU4Sk" title="host ALL your AI locally" creator="NetworkChuck" minutes={25} why="An energetic, beginner-friendly walkthrough of running models and a chat interface at home. Some steps have changed since it was made; the ideas haven't." />
+
+## In the real world
+
+- **[I can now run a GPT-4 class model on my laptop (Simon Willison)](https://simonwillison.net/2024/Dec/9/llama-33-70b/)**: in December 2024, Simon Willison ran Meta's Llama 3.3 70B model on a 64 GB MacBook Pro with Ollama, and it built a working one-page web app. Plenty of memory, not a data center, is what a serious local model needs.
+- **[llama.cpp](https://github.com/ggml-org/llama.cpp)**: the open-source engine whose goal is running language models with minimal setup on a wide range of hardware. Many local AI apps, LM Studio among them, use it under the hood, so its progress is your progress.

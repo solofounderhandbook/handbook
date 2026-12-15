@@ -1,0 +1,31 @@
+{
+  "name": "solo-founder-handbook",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The Solo Founder Handbook: AI engineering for people who've never shipped software.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "node scripts/check-content.mjs",
+    "stale": "node scripts/staleness-report.mjs",
+    "embeddings": "node scripts/build-embeddings.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/preact": "^6.1.7",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.2",
+    "gpt-tokenizer": "^4.1.2",
+    "preact": "^10.27.0",
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  }
+}

@@ -1,0 +1,25 @@
+# Decision tree: language and stack. Walked in the Choosing a stack lesson, after app-type.
+id: stack
+lesson: choosing-a-stack
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: app_type
+    ask: "Reuse the app-type decision."
+  - id: existing_skills
+    ask: "Do you already know any programming language, even a little?"
+recommend:
+  - when: { app_type: "web" }
+    pick: "TypeScript with a mainstream web framework, plus Python only if you need AI or data libraries on the server"
+    why: "The most examples, the most help from agents, and one language from browser to server."
+  - when: { app_type: "local" }
+    pick: "Python"
+    why: "Short, readable, and the home of most AI tools."
+  - when: { app_type: "mobile" }
+    pick: "A cross-platform framework to start, unless you only need one platform"
+    why: "One codebase for iPhone and Android while you learn what users need."
+  - default: true
+    pick: "Python for AI and back-end work, TypeScript for anything in a browser"
+    why: "The two languages agents write best, with the most libraries."
+then:
+  - "Record it in DECISIONS.md with the reason. Add it to the agent rules file so the agent stays consistent."

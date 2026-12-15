@@ -1,0 +1,183 @@
+---
+title: Windows, Mac or Linux
+part: setup
+order: 4
+summary: What differs between the three for building software, and how to set up the one you have.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows:
+  - terminal
+productTypes: []
+story:
+  title: "The desktop that sat at 99 percent"
+  product: "Patois Labs"
+outline:
+  - "The story: the desktop that sat at 99 percent"
+  - "The terminal"
+  - "The few commands you really need"
+  - "Package managers"
+  - "Windows only: WSL"
+  - "Where projects live on disk"
+  - "In the real world"
+  - "Try it: install one tool from the terminal"
+agentPrompt: |
+  Help me set up my computer for building software. Please:
+  1. Tell me which operating system and version I'm on, how much memory (RAM) I have, and how many processor cores.
+  2. Tell me which terminal you are running in, and which package manager I have (winget, Homebrew or apt). If I have none, explain how to install the right one and wait for my yes.
+  3. Suggest one main folder for all my projects (not Downloads, Desktop or a synced folder like OneDrive or iCloud), and create it if I agree.
+  4. Use the package manager to install Git if it's missing. Show me the command first and wait for my yes.
+  5. If I'm on Windows, explain in three sentences whether I need WSL for what I'm building. Don't install it unless I ask.
+  6. Write what you found and what we set up to SETUP.md in that projects folder.
+  Do not change system settings, run anything as administrator or install anything without asking me first.
+videos:
+  - title: Linux in 100 Seconds
+    url: https://www.youtube.com/watch?v=rrB13utjYV4
+    creator: Fireship
+    why: A fast intro to what Linux and the shell are.
+  - title: 37 INSANE Linux Commands you NEED to Know in 2025
+    url: https://www.youtube.com/watch?v=6P-vjgPx9ww
+    creator: NetworkChuck
+    why: Friendly walk through everyday terminal commands.
+  - title: "Installing Linux on Windows with WSL: A Step-by-Step Guide"
+    url: https://www.youtube.com/watch?v=4_CYpjcHqCI
+    creator: Sriw World of Coding
+    why: Follow-along WSL setup for Windows users.
+links:
+  - title: Install WSL
+    url: https://learn.microsoft.com/en-us/windows/wsl/install
+    why: "Microsoft's official one-command WSL install guide. (checked 2026-12-15)"
+  - title: winget
+    url: https://learn.microsoft.com/en-us/windows/package-manager/winget/
+    why: "Windows' built-in package manager. (checked 2026-12-15)"
+  - title: Homebrew
+    url: https://brew.sh
+    why: The package manager most Mac developers use.
+  - title: Windows Terminal
+    url: https://learn.microsoft.com/en-us/windows/terminal/
+    why: "Microsoft's modern terminal app, with tabs for PowerShell, Command Prompt and WSL."
+  - title: Terminal User Guide (Apple)
+    url: https://support.apple.com/guide/terminal/welcome/mac
+    why: "Apple's guide to the Mac's built-in Terminal app."
+  - title: "Claude Code: set up on Windows"
+    url: https://code.claude.com/docs/en/setup
+    why: "An example of an agent that runs natively on Windows or inside WSL, with the trade-offs. (checked 2026-12-15)"
+quiz:
+  - q: "Where should you keep your projects?"
+    options: ["In Downloads, so they're easy to find", "On the Desktop", "In one main folder like 'code' in your home folder, outside synced folders like OneDrive or iCloud", "Inside OneDrive, for backup"]
+    answer: 2
+    explain: "Sync tools fight with Git and with the thousands of small files projects create. Git plus an online host like GitHub is your backup."
+  - q: "What is a package manager?"
+    options: ["A shipping company", "A tool that installs, updates and removes software by name from the terminal", "A folder for zip files", "A paid app store"]
+    answer: 1
+    explain: "winget on Windows, Homebrew on Mac and apt on Ubuntu Linux all let you or your agent install tools with one command, and update them later."
+  - q: "You're on Windows and your agent's guide says some tool works best on Linux. What's the easiest option?"
+    options: ["Buy a new computer", "Install WSL, which runs a real Linux inside Windows", "Ignore the tool", "Reinstall your computer with Linux"]
+    answer: 1
+    explain: "WSL gives you Linux in a terminal window, with one install command. Many agents run natively on Windows too, so you may not even need it."
+  - q: "Your agent shows you a command and asks to run it. You don't understand it. What do you do?"
+    options: ["Approve it anyway", "Ask: 'What does this do, in one sentence, and can it be undone?'", "Close the agent", "Run it as administrator to be safe"]
+    answer: 1
+    explain: "You don't need to read commands fluently. You need to know what they do and whether they're reversible before you say yes."
+  - q: "Several agents and your test suite make your laptop crawl. What does that tell you?"
+    options: ["Your laptop is broken", "Your own machine has become the bottleneck; it may be time to run heavy work somewhere else", "You need a bigger screen", "Agents don't work on laptops"]
+    answer: 1
+    explain: "Agents and tests use real processor time. When your desktop sits near 100 percent, a cloud runner or a dedicated machine can pay off."
+---
+
+## The story: the desktop that sat at 99 percent
+
+Our office desktop is a normal PC with a 6-core processor. With several agents running at once, plus our test suites, its processor sat at 99 percent. Everything slowed down, including us.
+
+A full test sweep took about **90 minutes** on that desktop. When we moved the heavy work to the Strix Halo, our home AI server, the same sweep took **4 to 5 minutes**.
+
+You don't need a server to start: any recent Windows, Mac or Linux computer can build a real product. The lesson is to **know what your computer is doing**, and notice when it becomes the bottleneck.
+
+## The terminal
+
+The **terminal** is a text window where you type instructions to your computer instead of clicking. It looks old-fashioned, but it is how developers and coding agents install tools, run apps and run tests.
+
+Every system has one built in:
+
+| System | Terminal app | The language it speaks |
+|---|---|---|
+| **Windows** | Windows Terminal, with PowerShell inside | PowerShell (and the older Command Prompt) |
+| **Mac** | Terminal (in Applications, Utilities) | zsh, a Unix shell |
+| **Linux** | Terminal (name varies) | bash, a Unix shell |
+
+The **shell** is the program inside the terminal that reads your commands. Mac and Linux shells are close cousins, so most tutorials work on both. Windows PowerShell is different, which is why Windows sometimes needs a little extra (see WSL below).
+
+The good news: **your agent types most of the commands.** You mostly read what it plans to run and say yes or no.
+
+<Video id="rrB13utjYV4" title="Linux in 100 Seconds" creator="Fireship" why="A fast intro to what Linux and the shell are." />
+
+## The few commands you really need
+
+You can get far with six. They work in PowerShell, on Mac and on Linux:
+
+- `pwd`: show which folder you're in ("print working directory").
+- `ls`: list what's in this folder.
+- `cd foldername`: move into a folder. `cd ..` moves up one level.
+- `mkdir name`: make a new folder.
+- **Arrow up**: bring back the last command, so you don't retype it.
+- **Ctrl+C**: stop whatever is running. (On a Mac this is also Ctrl, not Cmd.)
+
+<Callout type="key" title="The one habit">
+
+When your agent shows you a command you don't understand, ask: "What does this do, in one sentence, and can it be undone?" That question is worth more than memorizing commands.
+
+</Callout>
+
+## Package managers
+
+A **package manager** installs software by name, from the terminal. It's like an app store you type into, and it can update everything later with one command too.
+
+<Cards title="One package manager per system">
+
+- **Windows: winget**: built into Windows 11 and modern Windows 10 as part of App Installer ([Microsoft](https://learn.microsoft.com/en-us/windows/package-manager/winget/), checked 2026-12-15). Example: `winget install Git.Git`.
+- **Mac: Homebrew**: not built in; you install it once with the command on [brew.sh](https://brew.sh). Then: `brew install git`.
+- **Linux (Ubuntu and Debian): apt**: built in. Example: `sudo apt install git` (`sudo` means "as administrator", so it asks for your password).
+
+</Cards>
+
+Why it matters: installing through a package manager means your agent can install, check and update tools reliably, and you avoid random download sites. If your agent offers to install something, ask it to use the package manager.
+
+## Windows only: WSL
+
+Much developer tooling is built for Mac and Linux first. Windows has an answer: **WSL** (Windows Subsystem for Linux), a real Linux running inside Windows, in a terminal window, with no reboot.
+
+- **Install:** open PowerShell as administrator, run `wsl --install`, and restart. It installs Ubuntu Linux by default. It needs Windows 10 version 2004 or later, or Windows 11 ([Microsoft](https://learn.microsoft.com/en-us/windows/wsl/install), checked 2026-12-15).
+- **Do you need it?** Not always. Many agents now run natively on Windows; Claude Code, for example, runs in PowerShell or inside WSL, and its docs explain the trade-offs. You'll want WSL when a tool or tutorial only supports Linux, or when your server will run Linux and you want to match it.
+- **One tip:** if you work inside WSL, keep that project's files inside the Linux side (your Linux home folder), not on the Windows `C:` drive. Microsoft's docs recommend this, because working across the two is much slower.
+
+<Video id="4_CYpjcHqCI" title="Installing Linux on Windows with WSL: A Step-by-Step Guide" creator="Sriw World of Coding" why="Follow-along WSL setup for Windows users." />
+
+Mac and Linux users can skip this step.
+
+## Where projects live on disk
+
+Pick **one main folder** for all your projects and never scatter them:
+
+- **Good:** a folder named `code` (or `projects`) in your home folder. On Windows that's something like `C:\Users\you\code`; on Mac and Linux, `~/code`. (`~` is shorthand for your home folder.)
+- **Not Downloads or Desktop:** they fill up with clutter, and things get deleted.
+- **Not inside OneDrive, iCloud Drive, Dropbox or Google Drive:** sync tools fight with Git and with the thousands of small files a project creates, and can corrupt them. Git plus an online host like GitHub is your backup instead (see *Git without fear*).
+- **Avoid spaces and special characters** in folder names. `ask-my-docs` is safer than `Ask My Docs!`.
+
+Inside that main folder: one folder per project, each its own Git repository.
+
+## In the real world
+
+- **[The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/)**: a free MIT course on the tools regular classes skip: the shell, a text editor and Git. Even computer science students have to learn the terminal on purpose, so you are not behind.
+- **[winget-pkgs](https://github.com/microsoft/winget-pkgs)**: the public, community-maintained list of app descriptions behind Windows' package manager. "Install by name" works because people wrote down where each app comes from, in the open, where anyone can check.
+
+## Try it: install one tool from the terminal
+
+<Checklist id="your-computer-try" title="Install one tool from the terminal">
+
+- Open your terminal (Windows Terminal, Mac Terminal, or your Linux terminal).
+- Type `pwd` and press Enter. That's where you are. Type `ls` to see what's there.
+- Open your coding agent and paste the **Tell your agent** prompt below. It will check your system, find your package manager and suggest a projects folder.
+- When it shows you the command to install Git, read it, ask what it does if you're not sure, and say yes.
+- Type `git --version` yourself. A version number means it worked: you just installed a developer tool from the terminal.
+
+</Checklist>

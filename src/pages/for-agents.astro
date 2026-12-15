@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import AgentPrompt from '../components/AgentPrompt.astro';
+import { SITE } from '../data/site';
+const starter = `Read ${SITE.url}/llms.txt and follow its instructions. You are helping me, a non-technical solo founder, plan and build my first product using The Solo Founder Handbook. Start with the founder intake interview, one question at a time, and write my answers to FOUNDER-BRIEF.md in this folder.`;
+---
+<Base title="For coding agents" description="Connect Claude Code, Codex, Antigravity or any coding agent to the handbook." current="agents">
+  <div class="wrap read">
+    <section class="hero">
+      <h1>Connect your coding agent</h1>
+      <p class="lede">The whole handbook is also written for AI coding agents. Point yours at it and it will interview you, help you make the setup decisions, and write them down in your project so you don't have to rebuild later.</p>
+    </section>
+
+    <h2>The quickest way</h2>
+    <p>Open your coding agent (Claude Code, Codex, Antigravity, Cursor or similar) inside a new, empty project folder and paste this:</p>
+    <AgentPrompt prompt={starter} />
+
+    <h2>What your agent gets</h2>
+    <ul>
+      <li><a href="/llms.txt"><code>/llms.txt</code></a>: where to start and how to use the handbook.</li>
+      <li><a href="/llms-full.txt"><code>/llms-full.txt</code></a>: every lesson as plain Markdown in one file.</li>
+      <li>The <a href={SITE.repo}>GitHub repo</a>: the intake interview, decision trees, skills and templates in <code>agent/</code>.</li>
+    </ul>
+
+    <h2>What it will write in your project</h2>
+    <ul>
+      <li><code>FOUNDER-BRIEF.md</code>: what you're building, for whom, and what "working" means.</li>
+      <li><code>DECISIONS.md</code>: every setup choice and why (agent, stack, hosting, pricing).</li>
+      <li><code>TESTING.md</code>: how your agent should test your product, step by step.</li>
+      <li><code>EVALS.md</code>: how you'll know the AI parts give the answers you need.</li>
+    </ul>
+  </div>
+</Base>

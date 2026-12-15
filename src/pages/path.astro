@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { KNOWS, PRODUCT_TYPES, NEEDS } from '../data/site';
+---
+<Base title="Choose your path" description="Tell the handbook what you already know and what you're building. It hides the rest." current="path">
+  <div class="wrap read">
+    <section class="hero">
+      <h1>Choose your path</h1>
+      <p class="lede">Tell us what you're building and what you already know. You'll get a short first-week route, and the full lesson map will hide what you already know and what doesn't fit (app-store lessons if you aren't making a mobile app, for example). Your answers stay in this browser: no account, nothing sent anywhere.</p>
+    </section>
+
+    <form data-path-form class="card" style="display:grid;gap:1.5rem">
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend><h2 style="margin-top:0">What are you building?</h2></legend>
+        <p class="muted">Pick all that apply.</p>
+        <div class="choices">
+          {PRODUCT_TYPES.map((p) => <label><input type="checkbox" name="products" value={p.id} /> {p.label}</label>)}
+        </div>
+      </fieldset>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend><h2 style="margin-top:0">What will it do?</h2></legend>
+        <p class="muted">Pick any that fit. These shape your first-week route.</p>
+        <div class="choices">
+          {NEEDS.map((n) => <label><input type="checkbox" name="needs" value={n.id} /> {n.label}</label>)}
+        </div>
+      </fieldset>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend><h2 style="margin-top:0">What do you already know?</h2></legend>
+        <p class="muted">Lessons that only teach these get hidden. You can still open them any time.</p>
+        <div class="choices">
+          {KNOWS.map((k) => <label><input type="checkbox" name="knows" value={k.id} /> {k.label}</label>)}
+        </div>
+      </fieldset>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <button class="btn" type="submit">Save my path</button>
+        <button class="btn secondary" type="button" data-reset>Show me everything</button>
+      </div>
+      <p class="muted" data-saved aria-live="polite"></p>
+    </form>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const form = document.querySelector('[data-path-form]');
+      const saved = (() => { try { return JSON.parse(localStorage.getItem('sfh-path') || 'null'); } catch { return null; } })();
+      if (saved) {
+        form.querySelectorAll('input').forEach((i) => {
+          i.checked = (saved[i.name] || []).includes(i.value);
+        });
+      }
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const path = { products: fd.getAll('products'), needs: fd.getAll('needs'), knows: fd.getAll('knows') };
+        try { localStorage.setItem('sfh-path', JSON.stringify(path)); } catch {}
+        location.href = '/learn/#route';
+      });
+      form.querySelector('[data-reset]').addEventListener('click', () => {
+        try { localStorage.removeItem('sfh-path'); } catch {}
+        location.href = '/learn/#route';
+      });
+    })();
+  </script>
+</Base>

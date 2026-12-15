@@ -1,0 +1,186 @@
+---
+title: Your first hour
+part: start
+order: 2
+summary: "Never written code? Start here: pick a free or paid path, install a coding agent, and let it set up the rest."
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows:
+  - coding-agent
+productTypes: []
+story:
+  title: "The agent set up the site; Brent clicked buy"
+  product: "This handbook"
+outline:
+  - "The story: the agent set up the site; Brent clicked buy"
+  - "Two paths: start free, or spend a little"
+  - "Install one coding agent"
+  - "Let your agent install the rest"
+  - "What each tool is, in one sentence"
+  - "In the real world"
+  - "Try it: your first prompt"
+  - "Where to go deeper"
+agentPrompt: |
+  I'm brand new to building software and this is my first session with you. Please:
+  1. Tell me which computer and operating system I'm on, and which folder you are working in.
+  2. Check whether Git, Python and Node.js are installed, and show me the version of each.
+  3. For anything missing, explain in one sentence what it is for, show me the exact install command you plan to run, and wait for my yes before running it.
+  4. Create a folder called hello-project inside my main code folder (ask me where that should be), and make a one-page web page in it that says "Hello" and today's date.
+  5. Tell me how to open that page in my browser, and explain in three plain sentences what you did.
+  Do not create accounts, sign up for anything or spend money. Ask me first.
+videos:
+  - title: "Claude Code Tutorial for Non-Coders"
+    url: https://www.youtube.com/watch?v=inxAjCRHe2o
+    creator: "Kevin Stratvert"
+    minutes: 10
+    why: "A step-by-step install and first-use tour for people who have never coded."
+  - title: "Your first Claude Code prompt"
+    url: https://www.youtube.com/watch?v=gbetp6D7J_Q
+    creator: "Claude"
+    minutes: 2
+    why: "A two-minute official demo of a first request to a coding agent."
+links:
+  - title: "Claude Code: advanced setup"
+    url: https://code.claude.com/docs/en/setup
+    why: "Official install commands for Windows, Mac and Linux, plus the desktop app. (checked 2026-12-15)"
+  - title: Codex documentation
+    url: https://developers.openai.com/codex
+    why: "OpenAI's coding agent: CLI, editor extension and app."
+  - title: Google Antigravity
+    url: https://antigravity.google
+    why: "Google's agent-first editor, with a free individual tier. (checked 2026-12-15)"
+  - title: Git
+    url: https://git-scm.com/
+    why: The official home of Git, with downloads for every system.
+  - title: Python
+    url: https://www.python.org/
+    why: The official home of Python.
+  - title: Node.js
+    url: https://nodejs.org/
+    why: The official home of Node.js.
+  - title: "CS50x: Harvard's Introduction to Computer Science"
+    url: https://cs50.harvard.edu/x/
+    why: A free, famous first course if you want to learn how programming really works.
+  - title: The Odin Project
+    url: https://www.theodinproject.com/
+    why: A free, project-based path through web development.
+  - title: "MDN: Learn web development"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development
+    why: "Mozilla's free, trusted guide to how web pages work."
+quiz:
+  - q: "You have $0 to spend this month. Which path makes sense?"
+    options: ["Wait until you can afford a paid plan", "Start with an agent that has a free tier, and upgrade once you know you'll stick with it", "Buy API credits instead", "Build without any AI"]
+    answer: 1
+    explain: "Codex and Antigravity both have free tiers today. You lose some speed and limits, not the ability to learn."
+  - q: "Your agent wants to install Node.js. What should you do?"
+    options: ["Refuse: installing things is dangerous", "Ask what it is for and which command it will run, then say yes if it makes sense", "Install it yourself from a random download site", "Let it install anything without looking"]
+    answer: 1
+    explain: "Letting the agent install tools is normal. Knowing what each one is for, and approving the command, keeps you in charge."
+  - q: "What is Git for?"
+    options: ["Running your website", "Keeping every saved version of your project so you can go back", "Talking to AI models", "Making your app faster"]
+    answer: 1
+    explain: "Git is your history and undo button. The Git lesson covers it in detail."
+  - q: "Your first prompt gets an answer full of words you don't know. What's the best next step?"
+    options: ["Give up", "Ask the agent to explain each new word in one plain sentence", "Pretend you understood", "Copy the answer into a search engine"]
+    answer: 1
+    explain: "Your agent is also your tutor. Asking it to explain in plain words is one of the most useful habits you can build."
+---
+
+## The story: the agent set up the site; Brent clicked buy
+
+This handbook was planned with Claude Code and built in one day, with several agents working in parallel. Brent did not install the website tools by hand. He asked, and the agent installed Astro (the tool that builds this site), the Node.js packages it needs, and a first version of the site in minutes.
+
+The agent also researched possible names and checked which domains were free. When it came to paying for the domain, it stopped. Brent made the choice and clicked buy.
+
+That split is the whole idea of this lesson:
+
+<Callout type="key" title="The split">
+
+Let the agent do the setup. You make the decisions.
+
+</Callout>
+
+## Two paths: start free, or spend a little
+
+You can start today for $0, or pay a little to move faster. Both work.
+
+<Cards title="Two ways to start">
+
+- **Free**: an agent with a free tier: Codex on a free ChatGPT account, or Antigravity's free individual tier (checked 2026-12-15, see the links). Limits are lower and reset over time. Good for trying it out, learning and small projects.
+- **About $20 a month**: an entry-level paid plan, like Claude Pro (which includes Claude Code) or ChatGPT Plus (which includes Codex). Good for building most days without hitting limits all the time.
+
+</Cards>
+
+Prices: Claude Pro is $20 a month billed monthly ([claude.com/pricing](https://claude.com/pricing)); ChatGPT Plus is $20 a month ([Codex pricing](https://learn.chatgpt.com/docs/pricing)). Both checked 2026-12-15. Plans change often, so check the pages yourself.
+
+A **subscription** like these is a monthly plan with a usage allowance. It is different from an **API key**, which is pay-per-use and has no ceiling unless you set one. While you are learning, a subscription is safer. The *Subscriptions, API credits and local models* lesson explains the difference in depth.
+
+## Install one coding agent
+
+A **coding agent** is an AI that works inside a folder on your computer: it reads files, writes code, runs commands and checks its own work, asking your permission along the way. Pick **one** to start:
+
+<Cards title="Pick one to start">
+
+- **Claude Code** (Anthropic): runs in the terminal, in editors like VS Code, or as a desktop app. Needs a paid Claude plan; the free Claude plan does not include it.
+- **Codex** (OpenAI): runs in the terminal, in editors, or as a desktop app. Included in ChatGPT plans, including the free one, with lower limits.
+- **Antigravity** (Google): an editor app with the agent built in. Has a free tier.
+
+</Cards>
+
+If you already pay for one of these companies' AI, pick that one: it costs nothing extra. Otherwise pick whichever feels least scary to install. The *Picking your AI coding agent* lesson helps you compare later; you are not locked in.
+
+Install it by following the official page (linked below). You will usually paste **one command** into a **terminal** (a text window where you type instructions) or download an app. Then sign in with your account.
+
+<Video id="inxAjCRHe2o" title="Claude Code Tutorial for Non-Coders" creator="Kevin Stratvert" minutes={10} why="A step-by-step install and first-use tour for people who have never coded." />
+
+## Let your agent install the rest
+
+Here is the surprise for most beginners: **you do not install the developer tools yourself.** Once your agent is running, ask it to check what you have and install what is missing.
+
+It will show you each command before it runs it and wait for your yes. Read what it says it is about to do. You don't have to understand every character; you need to understand **what** it is installing and **why**.
+
+Three tools come up in almost every project: Git, Python and Node.js. The next step says what each one does.
+
+## What each tool is, in one sentence
+
+<Cards title="Three tools in almost every project">
+
+- **Git**: keeps a saved snapshot of your project every time you ask, so you can see what changed and go back if something breaks.
+- **Python**: a popular programming language, especially for AI and data work; many tools and backends are written in it.
+- **Node.js**: lets JavaScript (the language of web pages) run on your computer, and comes with **npm**, which downloads the building blocks a web project needs.
+
+</Cards>
+
+You may also hear about a **package manager**: a tool that installs software by name, like an app store you type into. Windows has winget, Macs usually use Homebrew, and Linux has apt. The *Windows, Mac or Linux* lesson covers these.
+
+## In the real world
+
+- **[How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)**: Anthropic describes teams that are not engineers, including legal, growth marketing and product design, building their own small tools with a coding agent. People without a programming job title already work this way.
+- **[Stack Overflow Developer Survey 2025: AI](https://survey.stackoverflow.co/2025/ai)**: 84 percent of the developers surveyed use or plan to use AI tools (checked 2026-12-15). Directing an agent is how most professionals now work, not a shortcut around learning.
+
+## Try it: your first prompt
+
+<Checklist id="start-here-try" title="Try it">
+
+- Make sure your agent is installed and signed in.
+- Open it inside a new, empty folder. **In a desktop app** (Claude, Codex or Antigravity): make a folder in Finder or File Explorer, for example `my-first-project` in Documents, then use the app's "Open folder" or project picker to choose it. **In a terminal:** on a Mac press Cmd+Space, type Terminal and press Return; on Windows open the Start menu and type Terminal. Type `mkdir my-first-project`, then `cd my-first-project`, then the command that starts your agent (`claude`, `codex` and so on).
+- Paste the **Tell your agent** prompt below.
+- Watch what happens. Expect the agent to look around (what computer you have, what is installed), ask permission before installing anything, and create a small web page and tell you how to open it.
+- Open the page in your browser. That is the first thing you built.
+
+</Checklist>
+
+What to expect that might feel odd: the agent may take a minute, may run several commands in a row, and may fix its own small errors along the way. That is normal. If something fails and it gets stuck, copy the error message back to it and ask "What does this mean, in plain words?"
+
+<Video id="gbetp6D7J_Q" title="Your first Claude Code prompt" creator="Claude" minutes={2} why="A two-minute official demo of a first request to a coding agent." />
+
+## Where to go deeper
+
+You do not need a programming course to use this handbook. But if you get curious about **how** things work underneath, these are free and well respected:
+
+- **CS50x** from Harvard: the classic first course in computer science. Hard, and worth it.
+- **The Odin Project**: a free path through web development, built around projects.
+- **MDN Learn web development**: Mozilla's guide to how web pages work.
+
+A good rhythm: build with your agent during the week, and spend an hour on a course when something it did confused you. Learning by doing beats learning in advance.

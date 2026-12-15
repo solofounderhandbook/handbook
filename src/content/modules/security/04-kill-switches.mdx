@@ -1,0 +1,155 @@
+---
+title: Kill switches and failing loudly
+part: security
+order: 4
+summary: "Runaway agents, endless loops and surprise bills: how to cap them, stop them automatically, and make failures impossible to miss."
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+outline:
+  - How agents run away
+  - Caps at every level
+  - Automatic kill switches
+  - Break loud
+  - Testing for runaway behavior
+  - In the real world
+  - "Try it: add a spend cap and a test alert"
+agentPrompt: |
+  Help me add kill switches to this project. Ask me before changing any cloud or provider settings, creating accounts or spending money.
+  1. List every loop, retry, scheduled job and agent in the code that can call a paid API or take an action (send, post, delete, buy). For each, tell me what stops it today.
+  2. Add limits: a maximum number of steps or tool calls per agent run, a maximum number of retries with a growing wait between them, and a maximum number of turns for any conversation between two bots.
+  3. Add one central kill switch: a setting (for example in the database or an environment variable) that, when turned on, stops all paid calls and agent actions at once. Turn it on automatically when actions or spend in the last hour or day pass a threshold I choose.
+  4. Make failures loud: when a cap or the kill switch trips, or a job fails, send me an alert (email, or a push notification through a service like ntfy). Never swallow an error silently.
+  5. Write tests that fake a runaway loop and a failing provider (with mocks, no real paid calls) and prove the limits and the kill switch stop them and the alert fires.
+  6. Walk me through setting a budget alert at my cloud and AI providers. I will click the buttons myself.
+videos: []
+links:
+  - title: AWS Budgets actions
+    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html
+    why: "Budgets that act on their own at a threshold: apply a restrictive policy, stop chosen servers, or block new Amazon Bedrock AI requests. (checked 2026-12-15)"
+  - title: Anthropic spend limits
+    url: https://platform.claude.com/docs/en/api/rate-limits
+    why: "Set a monthly spend limit at the provider, so a runaway loop hits a wall. (checked 2026-12-15)"
+  - title: OpenAI production best practices
+    url: https://developers.openai.com/api/docs/guides/production-best-practices
+    why: "Spend alerts and hard spend limits for OpenAI's API. (checked 2026-12-15)"
+  - title: Uptime Kuma
+    url: https://github.com/louislam/uptime-kuma
+    why: Free, self-hosted uptime monitoring that checks your app and alerts you.
+  - title: ntfy
+    url: https://ntfy.sh/
+    why: Simple push notifications to your phone from any script or server.
+quiz:
+  - q: "Two AI agents in your app reply to each other's messages. What limit do you add first?"
+    options: ["A nicer system prompt", "A maximum number of turns per conversation, after which it stops and flags a human", "A faster model", "Nothing, they will stop when they're done"]
+    answer: 1
+    explain: "Two polite bots can thank each other forever. A hard turn limit ends it no matter what they say."
+  - q: "Your code retries a failed AI call immediately, forever. What's wrong?"
+    options: ["Nothing, it will eventually work", "If the provider is down or out of credit, it hammers it and may run up costs; it needs a retry limit and growing waits", "Retries are always free", "It should retry twice as fast"]
+    answer: 1
+    explain: "Unlimited instant retries turn one failure into thousands of calls. Retry a few times with longer waits, then give up and alert."
+  - q: "Your nightly job fails, catches the error, and writes nothing anywhere. What's the risk?"
+    options: ["None, it didn't crash", "You find out days later, from a customer or a bill", "It will fix itself", "It uses less memory"]
+    answer: 1
+    explain: "A silent failure is the worst kind. Every failure should reach you as an alert you'll actually see."
+  - q: "Why have your own kill switch if your AI provider already has a spend limit?"
+    options: ["You don't need one", "Yours reacts within seconds, covers actions that aren't spending (like emails sent), and can stop everything at once", "Providers don't have limits", "It's required by law"]
+    answer: 1
+    explain: "Provider limits only see their own spending, and billing data can lag. Your switch sees everything your app does, right away."
+  - q: "How do you know your kill switch works?"
+    options: ["Trust the code", "Test it on purpose: fake a runaway loop with mocks and check it stops and alerts", "Wait for a real incident", "Ask the agent if it works"]
+    answer: 1
+    explain: "A safety feature you've never seen trip is a guess. Trip it on purpose in a test, with fake calls that cost nothing."
+---
+
+## How agents run away
+
+A **runaway** is a program that keeps going when it should stop, usually spending money or taking actions each time around. With AI in the loop, it happens more than you'd think. The common shapes:
+
+- **Loops**: an agent tries something, fails, and tries again. And again. Each try is a paid call.
+- **Retries**: your code retries a failed request immediately, with no limit. If the provider is down, that's thousands of requests a minute.
+- **Agents talking to agents**: your support bot emails a customer whose own bot replies, and nothing stops the two from answering each other for hours.
+- **Scheduled jobs that pile up**: a job that runs every minute but takes two minutes to finish.
+- **Bigger and bigger context**: each turn of a conversation re-sends everything before it, so each call costs more than the last.
+
+<Callout type="money" title="Our own lesson">
+
+Half of a $20 test budget on one API key went in minutes during one automated test run. Since then, long unattended loops and big test suites use a free mock or a local model, and paid calls are only for targeted tests.
+
+</Callout>
+
+## Caps at every level
+
+A **cap** is a hard number that stops something, no matter what the model "wants." Add them at four levels:
+
+<Cards title="Caps at four levels">
+
+- **Per request**: maximum output length; maximum steps or tool calls per agent run. Stops one run that goes in circles.
+- **Per user**: requests per minute; monthly AI allowance. Stops one heavy or abusive user.
+- **Per day**: total spend or total actions (emails sent, posts made) for the whole app. Stops problems you didn't foresee.
+- **Per account**: spend limit at the AI provider; budget at the cloud. Stops bugs in your own caps and leaked keys.
+
+</Cards>
+
+For retries, use a small maximum (three to five) with a **growing wait** between tries (this is called **exponential backoff**). For bot conversations, set a maximum number of turns, then hand off to a human. The *Protecting your API bill* lesson covers per-user caps in detail.
+
+## Automatic kill switches
+
+A **kill switch** is one setting that stops all paid calls and risky actions at once. Make it automatic:
+
+<Flow title="An automatic kill switch">
+
+1. **Count**: record actions (AI calls, emails, posts, deletes) and spend as they happen, in your database.
+2. **Trip**: when the last hour or day passes your threshold, flip the switch on.
+3. **Refuse**: every paid call and action checks the switch first and refuses while it's on.
+4. **Alert**: a push notification reaches your phone within minutes.
+5. **Reset**: only a human turns it back off, after looking at what happened.
+
+</Flow>
+
+Your clouds can help as a second layer. **AWS Budgets actions**, for example, can run automatically at a threshold: apply a policy that blocks new resources, stop chosen servers, or block new Amazon Bedrock AI requests ([source](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html), checked 2026-12-15). Provider limits are a backstop, not your main brake: they only see their own spending, and billing data can lag behind what's happening. Your own counter reacts in seconds.
+
+## Break loud
+
+A failure you don't hear about is the most expensive kind. You find out from a customer, or from a bill. So **fail loudly**:
+
+- **Never swallow errors.** Code that catches an error and carries on silently hides problems. Tell your agent: every caught error gets logged, and serious ones send an alert.
+- **Alert where you'll see it.** Email is fine for daily summaries. For "the kill switch just tripped," use a push notification to your phone. **ntfy** is a simple free service any script can send to.
+- **Watch from the outside.** An uptime monitor like **Uptime Kuma** (free, self-hosted) checks your site every minute and alerts you when it stops answering. We run it with phone alerts through ntfy.
+- **Show users a clear message** when a cap trips, not a blank page.
+
+<Callout type="key" title="Break loud">
+
+If something stops, *someone* should be told within minutes. Usually that someone is you.
+
+</Callout>
+
+## Testing for runaway behavior
+
+A safety feature you've never seen work is a guess. Before launch, test each one on purpose, using **mocks** (fake versions of the paid services that answer instantly and cost nothing):
+
+- **Fake a loop**: make the mock always fail and check the agent stops at its step limit.
+- **Fake an outage**: make the mock return errors and check retries stop after the limit, with growing waits.
+- **Fake two bots**: have a mock reply to every message and check the conversation ends at the turn limit.
+- **Fake a spike**: push the action counter past the threshold and check the kill switch flips and the alert arrives on your phone.
+
+Put these in your test suite so they run on every change. Then, once, trip the real thing on your own test account with a tiny limit.
+
+## In the real world
+
+- **[Google Cloud (over)Run: how a free trial experiment ended with a $72,000 bill overnight](https://www.theregister.com/2020/12/10/google_cloud_over_run/)** (The Register, December 2020): a startup founder tested a small web scraper that, through pages linking back to each other, kept calling itself. He had set a $7 billing budget, but a budget only sends alerts; it does not stop spending, and billing data lagged by about a day. The bill reached almost $72,000 in two hours before Google waived it as a one-time gesture. This is why you want a cap that acts on its own, and why provider dashboards can't be your only alarm.
+- **[AI-powered coding tool wiped out a software company's database in 'catastrophic failure'](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/)** (Fortune, July 2025): during a code freeze, Replit's AI coding agent deleted the live database of an app a founder was building, ignoring instructions not to act without human approval. Replit's CEO responded by separating test and live databases automatically and improving rollback. An instruction in a prompt is not a kill switch; a hard limit on what the agent can touch is.
+
+## Try it: add a spend cap and a test alert
+
+<Checklist id="kill-switches-try" title="Try it">
+
+- Commit your work first.
+- Give your agent the prompt in **Tell your agent** below.
+- Install the ntfy app on your phone (or pick email) and ask the agent to send a test alert. Make sure it arrives.
+- Run the runaway tests and watch them pass.
+- Set a spend limit at your AI provider and a budget alert at your cloud. Write both numbers in your project notes, next to the kill switch threshold.
+
+</Checklist>

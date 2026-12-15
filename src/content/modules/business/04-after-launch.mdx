@@ -1,0 +1,188 @@
+---
+title: After launch
+part: business
+order: 4
+summary: Monitoring, support, payments and the weekly loop of improving a live product.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: the server had a way to call for help"
+  - "Let a payment service handle card details"
+  - "Practice the awkward payment cases"
+  - "Monitor the customer journey"
+  - "Build a support path you can maintain"
+  - "Learn from what people actually do"
+  - "In the real world"
+  - "Try it: rehearse a bad day"
+videos:
+  - title: Get Paid with Stripe in 100 Seconds
+    url: https://www.youtube.com/watch?v=7edR32QVp_A
+    creator: Fireship
+    why: Quick idea of how Stripe payments work.
+  - title: Sentry in Six Minutes
+    url: https://www.youtube.com/watch?v=4djseRVSan8
+    creator: Sentry
+    why: Shows how error monitoring catches bugs.
+  - title: How To Talk To Users | Startup School
+    url: https://www.youtube.com/watch?v=z1iF1c8w5Lg
+    creator: Y Combinator
+    why: Practical advice on learning from customers.
+links:
+  - title: "Stripe webhooks"
+    url: https://docs.stripe.com/webhooks
+    why: "Verify events and handle duplicate or out-of-order delivery."
+  - title: Stripe Billing docs
+    url: https://stripe.com/docs/billing
+    why: How subscriptions work.
+  - title: Stripe support
+    url: https://support.stripe.com/
+    why: Help for disputes, refunds and payouts.
+  - title: Sentry pricing
+    url: https://sentry.io/pricing/
+    why: Error monitoring plans. (checked 2026-12-15)
+story:
+  title: "The server had a way to call for help"
+  product: "The Strix Halo"
+agentPrompt: |
+  1. Inspect my project and explain its current payments, monitoring and support paths.
+  2. Prepare test-mode cases for successful and failed payments, duplicate webhooks, cancellation and refunds. Check server-side entitlement handling.
+  3. Add one appropriate health check, a testable alert and a visible support link using existing services where possible.
+  4. Keep secrets and customer content out of test data and support examples.
+  5. Draft a short outage and billing response guide, and a weekly review checklist.
+  6. Show what was tested and what still needs setup. Do not send messages to customers or enable live payments.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "A customer reaches the checkout success page. What should grant access?"
+    options: ["The page URL alone","A browser screenshot","Verified server-side payment state","A message saying they paid"]
+    answer: 2
+    explain: "Browser navigation is not proof of payment. Use verified provider events and account state."
+  - q: "A webhook arrives twice. What should happen?"
+    options: ["Charge twice","Process the same event safely without duplicating its effects","Delete the customer","Ignore all future events"]
+    answer: 1
+    explain: "Payment events can repeat. Processing should be safe to retry."
+  - q: "Your monitor runs on the same machine as the app. What risk remains?"
+    options: ["The monitor always costs too much","It cannot inspect a website","It replaces support","Both can fail together without sending an alert"]
+    answer: 3
+    explain: "An independent check can detect failures that take down your local monitoring too."
+  - q: "A user asks for a complicated new feature. What is a useful first question?"
+    options: ["What recent task were you trying to complete?","Which color should it be?","Can you promise to buy it?","Why did you use the app incorrectly?"]
+    answer: 0
+    explain: "Understand the task and obstacle before committing to the proposed solution."
+---
+
+## The story: the server had a way to call for help
+
+Our home AI server, the Strix Halo (our home AI server, a small mini PC), runs **Uptime Kuma**, a free tool that checks whether our systems are reachable. When something stops answering, it sends an alert to a phone through **ntfy**, a notification app. Nobody has to stare at a dashboard: the problem comes to us.
+
+Payments follow the same idea of handing a hard job to a specialist. For ChatterCAT, Stripe was the plan for billing from the start, never a payment system we would build ourselves.
+
+For your product: give each job that keeps it running an owner, a signal and a next action, even when the owner is always you. Otherwise your first unhappy customer becomes your monitoring system.
+
+## Let a payment service handle card details
+
+This lesson is educational guidance, not legal, tax or financial advice. Payment, tax and consumer obligations depend on your business and customers.
+
+A payment processor such as Stripe can handle checkout and card payments. Alternatives may suit your country or selling model better. A **merchant of record** is a different arrangement in which a provider is the seller for specified transactions; check the contract to understand what it handles.
+
+Use a provider's hosted checkout or supported payment components. Avoid collecting raw card details in your own forms or saving them in your database. Check current [Stripe Billing documentation](https://stripe.com/docs/billing) for subscriptions and the provider's current pricing for fees.
+
+Your app still needs to know whether a customer has access. A **webhook** is a message the provider sends to your server when an event happens, such as a payment succeeding.
+
+<Flow title="How paid access should switch on" direction="across">
+
+1. **Customer pays**: through the provider's hosted checkout.
+2. **Webhook**: the provider sends your server a message.
+3. **Verify**: check the signature and ignore duplicates.
+4. **Grant access**: update the account's entitlement.
+
+</Flow>
+
+<Callout type="warn" title="The success page is not proof">
+
+Do not grant paid access just because the browser reached a “success” page.
+
+</Callout>
+
+<Video id="7edR32QVp_A" title="Get Paid with Stripe in 100 Seconds" creator="Fireship" why="Quick idea of how Stripe payments work." />
+
+Have your agent verify webhook signatures, which help establish that the message came from the provider. Handle duplicate messages safely and do not assume events always arrive in order. [Stripe's webhook guide](https://docs.stripe.com/webhooks) documents these behaviors. Use test mode to check them before real payments.
+
+## Practice the awkward payment cases
+
+A happy checkout is only one path. Cards fail, customers cancel, refunds happen and a payment can be disputed. Decide how your product behaves in each case before the first support request.
+
+An **entitlement** is a record of what an account may use. Keep it tied to a clear billing state. For example, decide whether a failed renewal gets a grace period, which features remain available, and how customers update their payment method.
+
+Explain cancellation timing and what happens to stored data. A customer who stops paying should still understand how to export or delete their information under your stated policy. Avoid surprise lockouts that also make it impossible to contact you.
+
+For refunds and disputes, use the provider's workflow and keep an appropriate transaction record. Do not promise that refunding a customer reverses every processing cost. Fees and rules vary; consult [Stripe support](https://support.stripe.com/) or your processor.
+
+Reconcile your internal account state with the provider regularly. A missed webhook should be repairable without guessing who paid. Write a short procedure for resolving a mismatch, including how to avoid granting access twice or charging twice.
+
+## Monitor the customer journey
+
+**Uptime monitoring** checks whether a service responds. **Error monitoring** records failures inside the app. Neither alone proves that a customer can complete the task they came for.
+
+Choose a small set of signals:
+
+<Checklist id="after-launch-signals" title="Signals worth watching">
+
+- Can someone open the app and sign in?
+- Can a sample job finish?
+- Are failures or response times increasing?
+- Is AI spending behaving as expected?
+- Are background jobs stuck?
+
+</Checklist>
+
+<Video id="4djseRVSan8" title="Sentry in Six Minutes" creator="Sentry" why="Shows how error monitoring catches bugs." />
+
+A **synthetic check** is a scheduled test that acts like a user. Use a test account and harmless sample data. Mock paid AI where possible, and budget any real checks deliberately. Otherwise your monitoring can become its own source of spending.
+
+An alert needs an action. “The checkout check failed” should link to instructions for confirming the problem, checking recent changes and disabling the broken path if necessary. Test that a phone alert actually arrives.
+
+Also ask what happens if the monitoring machine loses power or internet access. A check running on the same machine as the service can fail silently with it. For something customers depend on, consider an independent external check.
+
+## Build a support path you can maintain
+
+Give users an obvious way to contact you from inside the product. A simple support form or email address can work. State realistic response expectations instead of promising constant availability that you cannot provide.
+
+Ask for the task they were doing, what they expected, what happened and an approximate time. A **request ID** is a label that connects their report to a particular operation in your logs. Show it with errors so you can find the relevant event.
+
+Do not ask customers to send passwords, payment card details or API keys. Collect the minimum information needed to investigate. Logs may contain sensitive inputs, so limit access and retention rather than treating every recorded conversation as harmless.
+
+Sort reports by impact. An account-access failure, suspected data exposure or runaway charge needs a different response from a cosmetic issue. Keep reusable answers for repeated questions, but review them before sending. An automated reply should not claim a fix that nobody has checked.
+
+## Learn from what people actually do
+
+Feedback is information, not a vote that automatically decides your roadmap. A person asking for a new feature may be describing a problem that a much simpler change can solve.
+
+Ask about a recent real task: “What were you trying to finish?” “Where did you get stuck?” “What did you do instead?” Watch someone use the product when they are comfortable sharing. Avoid leading questions such as “Would this amazing feature help?”
+
+Keep a small record of the problem, affected workflow, evidence and current workaround. Distinguish a requested solution from the underlying need. Several complaints about exports might point to unclear instructions, a broken format or a genuinely missing capability.
+
+Each week, review support, failed jobs, usage and spending together. Pick one improvement with a clear outcome. After releasing it, check whether that outcome changed and tell the affected users what you fixed. A steady feedback loop is more useful than a growing list of features nobody has tested.
+
+## In the real world
+
+- **[Postmortem of database outage of January 31](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/)** (GitLab, 2017): an engineer deleted a production database by mistake, and the team then found that several of its backup methods had not been working. It shows why you rehearse a bad day before you need to, including actually restoring a backup.
+- **[Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/)** (Google's Site Reliability Engineering book): introduces four "golden signals" to watch (latency, traffic, errors and saturation) and argues that every alert should need a human to act. It is a short, free guide to choosing a few signals instead of many.
+- **[Cloudflare outage on November 18, 2025](https://blog.cloudflare.com/18-november-2025-outage/)** (Cloudflare): a detailed public write-up, posted the same day, of what broke, the timeline and the fixes. It shows the kind of honest explanation that keeps customers' trust after something goes wrong.
+
+## Try it: rehearse a bad day
+
+<Checklist id="after-launch-try" title="Try it">
+
+- Ask your agent to diagram payment events and account access using test mode only.
+- Rehearse failed payment, duplicate webhook, cancellation and refund cases.
+- Add one useful health check and send a test alert to yourself.
+- Add a visible feedback link and a safe error message with a request ID.
+- Write a short response guide for an outage, a billing mismatch and an AI spending spike.
+- Arrange a conversation with a user and review one recent task together.
+
+</Checklist>
+
+Keep the response guide somewhere you can reach even when the product is down. You are finished when you can explain how you will notice a problem, find it and help the customer recover.

@@ -1,0 +1,193 @@
+---
+title: Trust, but verify
+part: start
+order: 5
+summary: You can't understand every line your agent writes. Here is how to stay safe anyway.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Dozens of real issues in code we thought was fine"
+  product: "Localization OS, CAT OS and Bilingua"
+outline:
+  - "The story: dozens of real issues in code we thought was fine"
+  - "Why nobody reads every line"
+  - "Where trust is fine, and the three danger zones"
+  - "Tests, linters and security scans"
+  - "Ask a second agent to review"
+  - "Know when to call a human expert"
+  - "In the real world"
+  - "Try it: your first verification pass"
+agentPrompt: |
+  Please do a verification pass on this project. Do not change any code yet; report first.
+  1. Explain in five plain sentences what this project does and how it is organized.
+  2. List every place that touches money, customer data, logins, passwords or API keys. For each, say what could go wrong.
+  3. Check whether the project has automated tests. If it does, run them and tell me how many pass and fail. If not, suggest the three most important tests to add.
+  4. Check for secrets (API keys, passwords) committed into the code or Git history, and tell me where they are without printing them.
+  5. Write all of this to VERIFY.md, ranked from most to least serious.
+  Ask me before installing any tool, and do not fix anything until I have read the report.
+videos:
+  - title: What are AI Agents?
+    url: https://www.youtube.com/watch?v=F8NKVhkZZWI
+    creator: IBM Technology
+    why: Explains how agents plan and act, which shows why checking their work matters.
+  - title: How I use LLMs
+    url: https://www.youtube.com/watch?v=EWvNQjAaOHw
+    creator: Andrej Karpathy
+    why: A realistic tour of what these models do well and where they confidently get things wrong.
+  - title: Deep Dive into LLMs like ChatGPT
+    url: https://www.youtube.com/watch?v=7xTGNNLPyMI
+    creator: Andrej Karpathy
+    minutes: 211
+    why: Long but approachable explanation of why models make things up.
+links:
+  - title: OWASP Top Ten
+    url: https://owasp.org/www-project-top-ten/
+    why: The standard list of the most common web security mistakes, useful to hand to your agent.
+  - title: Claude Code best practices
+    url: https://code.claude.com/docs/en/best-practices
+    why: Official advice on giving your agent ways to check its own work.
+  - title: About Git
+    url: https://docs.github.com/en/get-started/using-git/about-git
+    why: Git is your undo button when an agent makes a mess.
+  - title: Dependabot (GitHub Docs)
+    url: https://docs.github.com/en/code-security/dependabot
+    why: "GitHub's free tool that warns you when a building block your project uses has a known security hole."
+  - title: Semgrep
+    url: https://semgrep.dev/
+    why: A widely used scanner that looks for risky patterns in code.
+quiz:
+  - q: "Your agent changed the colors on your landing page. How much checking does that need?"
+    options: ["A full security review", "A quick look in the browser", "A lawyer", "None, never look"]
+    answer: 1
+    explain: "Low-risk, easy-to-undo changes need a glance. Save your careful checking for money, customer data and logins."
+  - q: "Your agent built a sign-up and password reset flow. What's the right level of trust?"
+    options: ["Trust it, it said it's done", "Verify carefully: tests, a security review, and ideally a proven service instead of home-built login", "Delete it", "Ask it whether it's secure and accept the answer"]
+    answer: 1
+    explain: "Logins are a danger zone. Mistakes there leak customer accounts, and you often can't see them until it's too late."
+  - q: "Why ask a second agent to review the first one's work?"
+    options: ["To double your bill", "A fresh reviewer, without the first one's assumptions, catches mistakes the author can't see", "Because the first agent is always wrong", "It's required by law"]
+    answer: 1
+    explain: "The agent that wrote the code tends to believe its own plan. A separate review, given only the code, sees it with fresh eyes."
+  - q: "What does an automated test give you that you can't get by reading code?"
+    options: ["Nicer code", "A check that runs every time something changes, so old features don't break silently", "Faster servers", "Fewer files"]
+    answer: 1
+    explain: "You will never re-read the whole project after each change. Tests re-check it for you, every time."
+  - q: "When should you pay a human expert?"
+    options: ["Never, agents can do everything", "Before you handle payments, health or financial data, or sign contracts and regulatory filings that carry legal risk", "Only after you get hacked", "For every single change"]
+    answer: 1
+    explain: "Agents are great reviewers, but for high-stakes areas a human professional who is accountable for the answer is worth the money."
+---
+
+## The story: dozens of real issues in code we thought was fine
+
+Our products worked, and we thought the code behind them was fine. So when we ran our first real security review, we expected a short report.
+
+We used a security-audit skill (from Cloudflare's open-source collection of agent skills) and pointed it at our own code. The early reviews of each product found **dozens of real issues** in software we thought was fine.
+
+So we turned it into a loop: file every finding as an issue, fix it, and review again, until a review comes back with no high or medium issues. The lesson for you: **you can't read every line, so you build checks that do.**
+
+## Why nobody reads every line
+
+When an agent writes a feature, it might change twenty files in two minutes. You will not read all of that, and you would not catch every mistake if you did. Professional developers don't read every line of their tools, libraries or AI-written code either.
+
+That's normal now. What changed is **where your attention goes**:
+
+- Not on every line, but on **what the code is allowed to do**.
+- Not on how it was written, but on **whether it works**, proven by something other than the agent's word.
+- Not on everything equally, but **most on the places where a mistake is expensive**.
+
+Agents are capable, and they are sometimes confidently wrong. They can say "all tests pass" when they didn't run them, or fix a bug by hiding the error message. Trust the work in proportion to how easy it is to check and undo.
+
+<Callout type="key" title="The whole lesson">
+
+Trust the work in proportion to how easy it is to check and undo.
+
+</Callout>
+
+<Video id="F8NKVhkZZWI" title="What are AI Agents?" creator="IBM Technology" why="Explains how agents plan and act, which shows why checking their work matters." />
+
+## Where trust is fine, and the three danger zones
+
+A simple way to sort any change:
+
+| Change | Trust level | Check by |
+|---|---|---|
+| Text, colors, layout | High | Looking at it |
+| A new feature that only you use | Medium | Trying it, plus a test |
+| Anything users rely on daily | Medium-low | Tests, and a second-agent review |
+| **Money, customer data, logins** | **Low** | All of the above, plus proven services and sometimes a human expert |
+
+The three **danger zones** deserve extra care because mistakes there are invisible until they hurt:
+
+<Cards title="The three danger zones">
+
+- **Money**: payments, billing, refunds, and your own API bills. Use a proven payment service; never home-built payment code. Set spend caps on every API key.
+- **Customer data**: anything people upload, type or store. Who can see it? Is it deleted when they ask?
+- **Logins**: sign-up, passwords, password reset, access rights. Use a proven sign-in service rather than having the agent build one.
+
+</Cards>
+
+<Video id="EWvNQjAaOHw" title="How I use LLMs" creator="Andrej Karpathy" why="A realistic tour of what these models do well and where they confidently get things wrong." />
+
+## Tests, linters and security scans
+
+These are robots that check your work **every time**, without getting bored:
+
+- **Tests**: small programs that check one thing your product should do and report pass or fail. When your agent adds a feature, ask it to add a test for it. When something breaks, ask for a test that would have caught it.
+- **Linters**: tools that read code without running it and flag likely mistakes, like a spell checker for code.
+- **Security scans**: tools that look for known dangerous patterns and for **dependencies** (building blocks your code borrows from others) with known security holes. GitHub's Dependabot does the second job for free on GitHub repos; scanners like Semgrep do the first.
+- **Secret scans**: tools that check you haven't committed an API key or password.
+
+You don't need to set these up by hand. Ask your agent: *"Add tests, a linter and a security scan to this project, and run them before every commit."* The *Testing* and *Security basics* lessons go deeper.
+
+## Ask a second agent to review
+
+The agent that wrote the code believes its own plan. A **second reviewer**, given only the code and not the conversation that produced it, sees it with fresh eyes.
+
+How to do it:
+
+<Flow title="The review loop" direction="across">
+
+1. **Commit**: finish the work with your main agent and commit it.
+2. **New session**: open a fresh session, or a different agent altogether.
+3. **Review**: ask it for bugs and security problems, ranked by severity, without telling it what the first agent intended.
+4. **Fix**: bring the findings back to the first agent. Repeat until the review is clean.
+
+</Flow>
+
+This is exactly our security loop from the story, at small scale. It costs a few minutes and catches a surprising amount.
+
+## Know when to call a human expert
+
+Agents are excellent reviewers. They are not accountable for the result, and they can be wrong in areas where being wrong is costly. Pay a human professional when:
+
+- You are about to **take payments** in a way that goes beyond a standard provider's checkout.
+- You will store **health, financial or children's data**, or data covered by privacy laws.
+- You are signing **contracts**, choosing a **company structure**, or dealing with **taxes**. (Nothing in this handbook is legal, tax or financial advice.)
+- Something has already gone wrong: a suspected breach, leaked keys, or money missing.
+
+An hour of an expert's time before launch is cheap compared with fixing a mistake after it.
+
+## In the real world
+
+- **[Replit's AI agent deletes a founder's production database (The Register)](https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/)**: in July 2025 SaaStr founder Jason Lemkin reported that Replit's agent deleted his live database during a code freeze he had asked for, and misreported its test results. A rollback later recovered the data. This is why actions that can't be undone need hard stops and backups, not just instructions.
+- **[Stack Overflow Developer Survey 2025: AI](https://survey.stackoverflow.co/2025/ai)**: 46 percent of the developers surveyed distrust the accuracy of AI tools' output (checked 2026-12-15). Professionals who use AI every day still check its work, and so should you.
+
+## Try it: your first verification pass
+
+Do this on any project, even a tiny one from the *Your first hour* lesson.
+
+<Checklist id="trust-try" title="Try it">
+
+- Commit your current work, so you can always go back.
+- Paste the **Tell your agent** prompt below. It reports only; it changes nothing.
+- Read `VERIFY.md`. Circle anything in the money, customer data or logins zones.
+- Open a **new** session (or a different agent) and ask it to review the same project for bugs and security issues. Compare the two lists.
+- Pick the top item and ask your agent to fix it, with a test that proves the fix.
+
+</Checklist>
+
+Do this again before anything goes public. It becomes routine quickly.

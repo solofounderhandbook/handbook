@@ -1,0 +1,16 @@
+The Solo Founder Handbook
+Copyright 2026 Patois Labs, LLC
+
+This product includes software and content developed by Patois Labs, LLC
+(https://patoislabs.com).
+
+Code, the agent/ folder and templates: Apache License 2.0 (LICENSE).
+Lesson content under src/content/: CC BY 4.0 (LICENSE-CONTENT.md).
+Names and logo: not licensed, see TRADEMARKS.md.
+
+Third-party fonts bundled into the built site, each under the SIL Open Font
+License 1.1 (license text ships in each npm package):
+- Figtree, Copyright 2022 The Figtree Project Authors (@fontsource-variable/figtree)
+- Inter, Copyright 2016 The Inter Project Authors (@fontsource-variable/inter)
+- IBM Plex Mono, Copyright 2017 IBM Corp. (@fontsource/ibm-plex-mono)
+Other npm dependencies keep their own licenses.

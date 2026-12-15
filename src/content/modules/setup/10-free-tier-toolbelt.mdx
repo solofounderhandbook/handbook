@@ -1,0 +1,169 @@
+---
+title: Start free, pay at revenue
+part: setup
+order: 10
+summary: "Tailscale, Cloudflare, GitHub, Plane, Uptime Kuma and friends: what is free, and what makes you pay."
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: a small back office on our own server"
+  - "Tailscale: reach your own machines"
+  - "Pages and R2: a website and its files"
+  - "Tunnel and Access: connection and permission"
+  - "GitHub: code and review in one place"
+  - "Uptime Kuma, ntfy and Plane: watch and organize"
+  - Know what would make you pay
+  - In the real world
+  - "Try it: assemble only what you need"
+story:
+  title: A small back office on our own server
+  product: The Strix Halo
+agentPrompt: |
+  Help me choose a minimal toolbelt for this project.
+  1. Read the project needs and list the services and hardware I already use. Ask what problem is still unsolved.
+  2. Map each need to a tool, considering Tailscale, Cloudflare Pages, Tunnel, Access and R2, GitHub, Uptime Kuma, ntfy and Plane only where useful.
+  3. Check official pricing and eligibility for my business use. Record the source, date, included usage, paid triggers and whether a limit stops usage or bills overage.
+  4. Explain maintenance, backup and access responsibilities for any self-hosted choice.
+  5. Write the smallest starter plan and a clear upgrade trigger for each selected service. Ask before spending money, creating accounts or publishing, including exposing a local service.
+quiz:
+  - q: A personal-use plan is free. Can your company assume it qualifies?
+    options: [Yes if revenue is small, Yes if there is only one founder, No because eligibility must be checked, Yes if the agent signs up]
+    answer: 2
+    explain: Personal use and business use can have different terms. A free trial also differs from an ongoing free plan.
+  - q: You create a tunnel to an internal dashboard. What still needs checking?
+    options: [Who is allowed to reach the dashboard, Whether the logo is large enough, Whether Git is installed, How many commits exist]
+    answer: 0
+    explain: A tunnel provides connectivity. Access policy and app permissions decide who can use the service.
+  - q: Object storage has no egress charge. Does that mean every use is free?
+    options: [Yes forever, Yes for all connected services, Only if the file is an image, No because storage and operations can still cost money]
+    answer: 3
+    explain: Egress is outgoing data transfer. Stored data and requests are separate billing dimensions.
+  - q: Your monitor runs on the same machine as the app. What happens if the whole machine loses power?
+    options: [The monitor always sends a warning, Both can stop before an alert is sent, The app moves to GitHub, The notification service restarts the machine]
+    answer: 1
+    explain: A monitor cannot report while it is down. An outside check can cover failures shared by the app and its monitor.
+videos:
+  - title: "Tailscale: Full Tutorial for Beginners"
+    url: https://www.youtube.com/watch?v=0zmnRT455Xc
+    creator: Cloud Explainers
+    why: Step-by-step first setup.
+  - title: Tailscale Explained in 15 min. Welcome to the cocktail party.
+    url: https://www.youtube.com/watch?v=sqnPlU3EDSs
+    creator: NAT Therapy
+    why: Friendly explanation of how it connects your devices.
+  - title: Free Secure Self-Hosting Using Cloudflare Tunnels
+    url: https://www.youtube.com/watch?v=pF_oyQlggGk
+    creator: ProgrammingPercy
+    why: Shows how to expose a home service without opening ports.
+links:
+  - title: Tailscale pricing
+    url: https://tailscale.com/pricing
+    why: Free plan limits and paid tiers. (checked 2026-12-15)
+  - title: What is Tailscale
+    url: https://tailscale.com/kb/1151/what-is-tailscale
+    why: Official plain-language overview.
+  - title: Cloudflare Pages limits
+    url: https://developers.cloudflare.com/pages/platform/limits/
+    why: Free plan limits for builds and files. (checked 2026-12-15)
+  - title: Cloudflare R2 pricing
+    url: https://developers.cloudflare.com/r2/pricing/
+    why: Free storage allowance and egress rules. (checked 2026-12-15)
+---
+
+## The story: a small back office on our own server
+
+Patois Labs runs a small back office on the Strix Halo (our home AI server, a small mini PC). Plane tracks the project work. Uptime Kuma checks that the services are answering and sends phone alerts through ntfy. Tailscale lets the server be reached from anywhere without exposing it to the open internet, and Cloudflare Access guards the private web pages.
+
+Each tool does one job, and several are free software running on hardware the company already owns. That is not the same as free: the server still needs electricity, updates, backups and attention.
+
+Your **toolbelt** is the small set of services you use to build and run your product. The lesson for you: **start with the job that is missing, then add the smallest tool that does it.**
+
+## Tailscale: reach your own machines
+
+Tailscale connects authorized devices through a private network. It can let your laptop reach a home server while you are away without making that server a public website. Install it only on devices you intend to connect, and restrict who can reach important services.
+
+<Video id="0zmnRT455Xc" title="Tailscale: Full Tutorial for Beginners" creator="Cloud Explainers" why="Step-by-step first setup." />
+
+Tailscale lists a free Personal plan, but personal eligibility is not the same as company use. A business signup can enter a trial. Check the current [Tailscale pricing and eligibility](https://tailscale.com/pricing) (checked 2026-12-15) before counting it as an ongoing free company service. Exact allowances change, so use that page rather than a remembered device count.
+
+The reasons to pay include business use and features or support outside the eligible plan. Do not choose an account type just to disguise business activity. Record the actual use and plan in your project notes.
+
+## Pages and R2: a website and its files
+
+Cloudflare Pages hosts websites built from files. It fits a handbook, landing page or other mostly static site. **Static** means pages can be served as prepared files rather than generated by your own running server on every visit.
+
+Pages has a Free plan with limits on builds and uploaded files. Functions, which run server-side code, involve separate Workers limits and billing. Review [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) (checked 2026-12-15). More frequent builds, larger sites or server-side work can change the plan you need; some limits require redesign rather than simply paying more.
+
+R2 is **object storage**, a place for files such as images, exports and documents. It is not a database for every kind of app record. R2 lists an included allowance for Standard storage and operations, and no egress charge for transferring stored data out. Storage beyond the allowance and file operations can still be billed. Other connected services can charge separately. See [R2 pricing](https://developers.cloudflare.com/r2/pricing/) (checked 2026-12-15).
+
+Keep private files private. Uploading a document to storage does not mean it should have a public link. Also check whether your app actually needs object storage yet. A reading site whose images ship with its pages may not.
+
+## Tunnel and Access: connection and permission
+
+Cloudflare Tunnel connects a service to Cloudflare through an outbound connection from your machine. It can provide a route to an application without opening an inbound router port. A **port** is a numbered endpoint used to direct network traffic to a program.
+
+Cloudflare Access adds identity-based rules in front of applications. That might mean allowing only your company login to open an internal page. A tunnel answers "how can traffic reach this service?" Access answers "who is allowed through?" Creating the tunnel alone does not establish the access policy.
+
+<Video id="pF_oyQlggGk" title="Free Secure Self-Hosting Using Cloudflare Tunnels" creator="ProgrammingPercy" why="Shows how to expose a home service without opening ports." />
+
+Tunnel is available with Cloudflare's Zero Trust offering, which includes a Free plan. Access allowances, support and additional features can make paid plans relevant. Check the [Zero Trust plan comparison](https://www.cloudflare.com/plans/zero-trust-services/) (checked 2026-12-15). Do not assume every service listed in the same dashboard shares one allowance.
+
+Use Tailscale when access from your authorized devices meets the need. Consider Tunnel plus Access when a browser-based entry point makes sense. Avoid exposing a development server just because an agent can create a link. Test that an unauthorized visitor is refused and that the underlying service cannot be reached through an unprotected route.
+
+## GitHub: code and review in one place
+
+GitHub stores a remote copy of your Git repository and adds issues, pull requests and automation. Its Free plan includes public and private repositories, while review controls and other capabilities vary by plan. Check [GitHub pricing](https://github.com/pricing) (checked 2026-12-15).
+
+Automation and stored build output are common places to outgrow included usage. GitHub Actions billing also depends on the type of runner and repository. Follow the [Actions billing rules](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions) (checked 2026-12-15), and review usage before an agent starts frequent unattended jobs.
+
+Start with GitHub Issues as your bug list if it is enough. Adding a separate tracker creates another place to maintain project state. A tool should remove work you already have, not create a new routine just because it exists.
+
+## Uptime Kuma, ntfy and Plane: watch and organize
+
+**Self-hosting** means running the software on a machine you manage. It shifts hosting and maintenance responsibilities to you.
+
+<Cards title="Watch, notify and organize">
+
+- **Uptime Kuma**: check whether services respond. Open-source self-hosting; you provide the computer and operating effort. [Official project](https://github.com/louislam/uptime-kuma) (checked 2026-12-15).
+- **ntfy**: send notifications to a phone or desktop. Free software for self-hosting and a hosted free option; hosted upgrades add capacity and features. [Official options](https://ntfy.sh/) (checked 2026-12-15).
+- **Plane**: track issues and project work. Free options alongside paid hosted and self-hosted editions; features and support affect the choice. [Plan comparison](https://plane.so/pricing) (checked 2026-12-15).
+
+</Cards>
+
+Uptime Kuma can detect an unavailable page; ntfy delivers the alert. Neither fixes the outage for you. If the monitor and app share a machine, both may fail together without sending an alert. Consider an outside check for failures of the whole machine or internet connection.
+
+Keep notification messages free of secrets. An alert can say "test run failed" and link to a protected report. It does not need to include customer data or credentials. Back up your tracker too; open issues are part of your business memory.
+
+## Know what would make you pay
+
+For each service, write down eligibility, the unit it measures, what happens at the limit, and who receives billing alerts. A budget notification may only warn you. It is not necessarily a hard stop.
+
+<Callout type="money" title="Plan for paid needs">
+
+"Pay at revenue" is a useful preference, not a promise. You may need a paid control or reliable hosting before earning money.
+
+</Callout>
+
+Compare the bill with the time needed to operate an alternative. This is a practical planning exercise, not financial advice.
+
+## In the real world
+
+- **[How our free plan stays free (Tailscale)](https://tailscale.com/blog/free-plan)**: Tailscale explains why its free plan exists: its costs stay low, and free users bring it to work, which sells paid plans. Reading why a company offers a free tier helps you judge how likely it is to last.
+- **[awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted)**: a large community list of free software you can run on your own machine, sorted by job. Check it before signing up for another subscription, and remember that self-hosting means you do the updates and backups.
+
+## Try it: assemble only what you need
+
+<Checklist id="free-tier-toolbelt-try" title="Assemble only what you need">
+
+- List the jobs you need today: code storage, a public site, private access, alerts or tracking.
+- Match each job to an existing tool before adding another.
+- Have the agent check official eligibility and current limits, with links and dates.
+- Write one upgrade trigger and one backup responsibility for each chosen service.
+- Prepare the setup plan. Approve accounts, spending and any public exposure before proceeding.
+
+</Checklist>
+
+A good starter toolbelt can be short. Add the next tool when you can name the problem it will solve.

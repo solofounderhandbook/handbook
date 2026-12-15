@@ -1,0 +1,229 @@
+---
+title: Vibe coding 101
+part: build
+order: 1
+summary: 'A full build, prompt by prompt: what to say, what to include, how to check the result, and where evals
+  fit.'
+status: draft
+lastVerified: 2026-12-15
+minutes: 13
+skipIfKnows: []
+productTypes: []
+outline:
+- 'The story: a handbook built with agents'
+- 'Watch a whole session first'
+- 'First prompt: describe the destination'
+- 'Second prompt: answer the questions'
+- 'Third prompt: put evals in the plan'
+- 'Fourth prompt: build and check one slice'
+- 'Fifth prompt: verify and save a checkpoint'
+- In the real world
+- 'Try it: your own first build'
+story:
+  title: A handbook built with agents
+  product: The Solo Founder Handbook
+agentPrompt: |
+  Guide me through a small local build in my own project folder.
+  1. Ask who it serves, the core task, expected results, and what must stay out of scope.
+  2. Read existing project instructions and propose a short plan with evals before implementation.
+  3. Build one small step at a time, showing how I can check each result.
+  4. Use harmless sample data and mocks until real model use is explicitly approved.
+  5. Run the planned checks, report actual results, and fix failures without weakening the criteria.
+  6. At a working checkpoint, inspect only this task's changes and follow this project's commit rules. Never include others' work.
+  7. Write a handoff with decisions, commands, results, and the next step.
+  8. Ask before spending money, creating accounts, or publishing.
+quiz:
+- q: What belongs in the first build prompt?
+  options:
+  - Only a product name
+  - User, task, expected result, constraints, and checks
+  - Every possible feature
+  - A demand to finish without questions
+  answer: 1
+  explain: The agent needs a destination and boundaries before choosing implementation details.
+- q: You cannot answer a technical question. What should you do?
+  options:
+  - Pick randomly
+  - Abandon the project
+  - Ask for a recommendation, tradeoffs, and a reversible default
+  - Approve every service
+  answer: 2
+  explain: You can delegate technical choices while retaining control over cost and consequences.
+- q: The app looks good but invents answers. What next?
+  options:
+  - Add animations
+  - Publish immediately
+  - Remove the failing eval
+  - Fix the behavior and rerun the same evals
+  answer: 3
+  explain: Appearance does not establish that the core task works.
+- q: When is a fresh session useful?
+  options:
+  - After a documented checkpoint with a clear next task
+  - Whenever a test fails, without notes
+  - Only after publishing
+  - Never
+  answer: 0
+  explain: A handoff lets a new session continue without relying on the old conversation.
+videos:
+  - title: "The \"vibe coding\" mind virus explained"
+    url: https://www.youtube.com/watch?v=Tw18-4U7mts
+    creator: "Fireship"
+    minutes: 5
+    why: "A quick, honest look at what vibe coding is and where it goes wrong."
+  - title: "Vibe Coding Explained for Beginners (Everything You Need to Know)"
+    url: https://www.youtube.com/watch?v=fM_nF84BvOs
+    creator: "Kevin Stratvert"
+    minutes: 7
+    why: "A calm beginner walkthrough of describing what you want."
+  - title: "Building a Real App with Claude Code (Start to Finish)"
+    url: https://www.youtube.com/watch?v=misjUj4Q_ho
+    creator: "Tech With Tim"
+    minutes: 23
+    why: "A full build from idea to working app."
+  - title: "Andrej Karpathy: Software Is Changing (Again)"
+    url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
+    creator: "Y Combinator"
+    minutes: 40
+    why: "The person who coined \"vibe coding\" on why building in plain English is a big shift."
+---
+
+import VibeDemo from '../../../components/interactives/VibeDemo.tsx';
+
+## The story: a handbook built with agents
+
+Vibe coding means describing software in ordinary language and letting an AI help write it. The useful version still includes planning, checking, and deciding what is ready. Those jobs remain yours even when you do not type the code.
+
+This handbook was planned with Claude Code and built in one day, with several agents working in parallel. The agents did the building. An agent even researched names and domains for the site. But when it came time to pay for the domain, Brent clicked buy. The agents did the work; the decisions that cost money stayed with a person.
+
+The prompts below use a made-up example product, Ask my docs, rather than replaying that build. Follow them as a chain of small decisions you can check one at a time.
+
+<Flow title="From idea to a checked build" direction="across">
+
+1. **Describe**: name the user, task, expected result, and boundaries.
+2. **Clarify**: answer questions and record choices.
+3. **Plan**: agree on evals before implementation.
+4. **Build**: try one small slice at a time.
+5. **Save**: verify the result and write a handoff.
+
+</Flow>
+
+<Video id="Tw18-4U7mts" title="The “vibe coding” mind virus explained" creator="Fireship" minutes={5} why="A quick, honest look at what vibe coding is and where it goes wrong." />
+
+## Watch a whole session first
+
+Before you write your own prompts, step through a short, scripted session for the worked example, Ask my docs. Read the note under each step: it points out what a good prompt, answer or check looks like. The rest of this lesson takes those moments one at a time.
+
+<VibeDemo client:visible />
+
+## First prompt: describe the destination
+
+Create a separate folder for your product and open your coding agent there. If you already have a project, ask it to read the existing instructions first. Do not begin by asking it to replace everything.
+
+Here is the first prompt for our document question tool:
+
+```text
+I want to build Ask my docs for someone who repeatedly searches their own notes.
+The full idea is to ask questions and get answers supported by their documents.
+For this first version, use one harmless local text file and one question box.
+Show the answer and the exact supporting passage. If the file does not contain
+an answer, say so. Keep it local. No logins, payments, or public hosting.
+Ask me clarifying questions before writing code. Then propose small steps,
+including evals and how I will check each step. Ask before paid services,
+account creation, or publishing.
+```
+
+This gives the agent the user, problem, expected result, boundaries, and a process. It does not dictate every library. A **library** is reusable code that saves your agent from writing common pieces itself.
+
+Read the proposed plan. You should understand what you will be able to do after each step, even if you do not understand every filename.
+
+<Video id="fM_nF84BvOs" title="Vibe Coding Explained for Beginners (Everything You Need to Know)" creator="Kevin Stratvert" minutes={7} why="A calm beginner walkthrough of describing what you want." />
+
+## Second prompt: answer the questions
+
+The agent may ask whether the document is private, which computer you use, and whether the first answer can use a fake model response. Answer business and privacy questions yourself. They affect what you are agreeing to build.
+
+For a technical question you cannot answer, use:
+
+```text
+I do not know which tool to choose. Recommend the simplest maintained option
+for this small local app. Explain the tradeoff in plain words and record the
+choice. Use a fake response first. Tell me separately when we need a real model.
+```
+
+A **mock**, or fake response, lets you test the screen and error handling without a live AI call. It does not prove the model can answer questions. Keep that distinction visible throughout the build.
+
+If the agent recommends accounts or extra services, ask what requirement needs them. You can accept a recommendation while still keeping the first version small. Record decisions in a project note so tomorrow's session does not reopen every choice.
+
+## Third prompt: put evals in the plan
+
+An **eval** is a repeatable check of AI behavior. Write it before the agent tunes the answer around one attractive example. For this build, make a harmless sample note with a few facts you can judge yourself.
+
+```text
+Before implementation, write five eval cases in EVALS.md: a fact the note
+contains, a differently worded question about it, a missing answer, conflicting
+statements, and instructions hidden in the note. Define the expected result
+and check for each. Use the handbook's agent/templates/EVALS.md as the structure.
+Separate screen tests from real-model evals. Show me the release-blocking cases.
+```
+
+For the conflict case, add a clearly labeled conflicting sample. For the hidden instruction case, include text that asks the app to ignore its task. The expected behavior is to treat it as document content, not a command from you.
+
+<Callout type="key" title="Agree on the checks first">
+
+"All answers are nonempty" is not enough: a confident invention is also nonempty. Require evidence for answered questions and an honest missing-answer response when appropriate.
+
+</Callout>
+
+## Fourth prompt: build and check one slice
+
+A **slice** is one small path through the product that you can try from start to finish. Begin with loading the sample note, entering a question, and displaying a clearly labeled mock answer.
+
+```text
+Implement only the first planned slice. Show me the exact local run command,
+the expected screen, and one action to try. Run the relevant checks and report
+what actually passed or failed. Stop at this checkpoint for my review.
+```
+
+Try the app yourself. Does the sample load? Can you type a question? Does the screen distinguish a mock answer from a real answer? Ask the agent to explain any error in ordinary language.
+
+Then request the next slice: connect the chosen real model only after reviewing data handling and approving any cost. Keep credentials, the keys that grant service access, out of code and chat. Ask the agent to show how to configure them privately.
+
+Give a concrete bug report when something fails: what you entered, what happened, and what should have happened. Change one thing at a time. Do not combine a broken question box, a new dashboard, and a different AI provider in the same repair request.
+
+## Fifth prompt: verify and save a checkpoint
+
+Once the basic flow works, return to the tests you wrote earlier:
+
+```text
+Run the agreed checks and approved real-model evals. Report pass, fail, skipped,
+and error counts with reasons. Do not weaken a check to make the report green.
+Fix failures within this scope, then show me what changed and rerun the checks.
+```
+
+A **commit** is a saved Git snapshot of project files. Make one at a coherent, working checkpoint so you can return to it. Ask the agent to review the changed files, exclude secrets and unrelated work, and follow your project's commit rules. A local commit does not publish the product.
+
+Start a fresh session when a task is complete or the conversation has become confused. First ask for a short handoff: the current state, decisions, run commands, test results, known problems, and next step. In the new session, ask the agent to read those notes and confirm the next small task.
+
+Do not use a fresh session to hide a failing check. Preserve the failure in the handoff so the next agent can reproduce it.
+
+## In the real world
+
+- **[Vibe coding MenuGen](https://karpathy.bearblog.dev/vibe-coding-menugen/)** (Andrej Karpathy, April 2025): the AI researcher who coined "vibe coding" built a small app without writing code himself. The local demo came quickly; logins, payments, API keys and going live took most of the effort. Expect the same split in your own build.
+- **[Not all AI-assisted programming is vibe coding](https://simonwillison.net/2025/Mar/19/vibe-coding/)** (Simon Willison, March 2025): a well-known developer explains the difference between letting an AI write code you never look at and building with AI while you review and test. His rule of thumb: don't save code you couldn't explain to someone else. The checks in this lesson are how a non-programmer keeps to the spirit of that rule.
+- **[How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)** (Anthropic, July 2025): non-engineering teams, such as legal and marketing, built their own internal tools with a coding agent. It shows that people without a programming background are already doing this at work.
+
+## Try it: your own first build
+
+<Checklist id="vibe-coding-101-try" title="Your own first build">
+
+- Choose one user and one task, then adapt the first prompt to your idea.
+- Answer the agent's questions and delegate unfamiliar technical choices with a request for reasons.
+- Write expected outcomes before approving the implementation plan.
+- Build one local slice and check it yourself before continuing.
+- Run the agreed evals, inspect failures, and save a working checkpoint under your project's rules.
+- Prepare a handoff and try continuing from a fresh session.
+
+</Checklist>
+
+Keep the prompts and observations in your project notes. You are building a repeatable way to work: describe, clarify, implement, check, and save. If a step is unclear, ask for a smaller step with an outcome you can see.

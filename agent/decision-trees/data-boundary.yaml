@@ -1,0 +1,48 @@
+# Decision tree: where personal data may go, decided before anything is built.
+# Walk it when the intake says the product touches other people's private data.
+# Two different flows: (1) the code and notes you share with your coding agent while building,
+# (2) the real data your finished product will handle. Decide them separately.
+id: data-boundary
+lesson: security-basics
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: data_kinds
+    ask: "Which personal data will the product touch? (names, addresses, phone numbers, door codes, health, money, children, other)"
+  - id: health_data
+    ask: "Will the product handle patient or other health information, for a clinic, doctor, health plan or anyone working for one?"
+    options: [yes, no, unsure]
+  - id: flow
+    ask: "Where does the data come from, where does it go, and who should be able to see it?"
+  - id: fake_data_first
+    ask: "Can we build and test with made-up data until the product is ready for a careful real test?"
+    options: [yes, no, unsure]
+  - id: outside_services
+    ask: "Is it OK if an outside AI service (for example a speech-to-text API) processes the real data, as long as it promises not to train on it?"
+    options: [yes, no, unsure]
+  - id: retention
+    ask: "How long should the product keep the data? (delete after use, 30 days, until the customer asks, other)"
+recommend:
+  - when: { health_data: yes }
+    pick: "No real patient data until every provider that touches it (AI model, speech, phone, hosting, database, logs, email) has signed a business associate agreement (BAA), and a healthcare-privacy attorney or HIPAA compliance consultant has reviewed the setup. Build and test with made-up data until then. See the 'Health, money and children's data' step in the security-basics lesson."
+    why: "HIPAA can apply to a small tool that handles patient data for a clinic. A promise not to train on data is not a BAA, and one provider without a BAA is enough to break the rules."
+  - when: { health_data: unsure }
+    pick: "Treat it as health data: made-up data only, and ask a healthcare-privacy attorney whether HIPAA applies before any real record is used. See the security-basics lesson."
+    why: "Whether HIPAA applies depends on who the customer is and what the product does; a professional should decide, not a guess."
+  - when: { fake_data_first: yes }
+    pick: "Build with made-up data only. Real data waits for the security lesson and a written data plan."
+    why: "Nothing real can leak from a prototype that never saw real data."
+  - when: { outside_services: no }
+    pick: "Plan for local processing (see the Local AI lesson) and keep real data off outside services."
+    why: "The only way to be sure a service doesn't keep your data is not to send it."
+  - when: { outside_services: unsure }
+    pick: "Record as pending. Before any real data is used, read each service's data and training terms together."
+    why: "This choice decides which services you can use, so it must be settled before real data flows."
+  - default: true
+    pick: "Made-up data while building; real data only after the security pass, through services whose terms you have read."
+    why: "The safe default for any product that touches other people's personal information."
+then:
+  - "Record the data kinds, the flow, the fake-data rule and retention in DECISIONS.md."
+  - "Add a line to the brief: 'Real data is not used until <condition>.'"
+  - "If health data is involved, list every provider that touches it in DECISIONS.md with the date its BAA was signed."
+  - "Never put real personal data, keys or door codes in prompts to your coding agent, in code, or in Git."

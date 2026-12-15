@@ -1,0 +1,151 @@
+---
+title: "Git without fear"
+part: setup
+order: 5
+summary: "Git is your undo button and your history. One folder, one repo, one project."
+status: draft
+lastVerified: 2026-12-15
+minutes: 7
+skipIfKnows: ["git"]
+productTypes: []
+story:
+  title: "The repo that landed in the wrong place"
+  product: "CAT OS"
+agentPrompt: |
+  I'm starting a new project in this folder. Please:
+  1. Check whether Git is installed. If not, tell me how to install it on my computer and wait.
+  2. Run `git init` here and create a .gitignore that keeps secrets (.env files, API keys) and build output out of Git.
+  3. Make a first commit called "Start the project".
+  4. Explain in two sentences what you just did and how I can go back to this point later.
+  Do not create a GitHub repo yet. Ask me first whether it should be private or public, and which account or organization it belongs to.
+videos:
+  - title: "Git Explained in 100 Seconds"
+    url: "https://www.youtube.com/watch?v=hwP7WQkmECE"
+    creator: "Fireship"
+    minutes: 2
+    why: "The fastest possible overview. Watch this first."
+  - title: "How Git Works: Explained in 4 Minutes"
+    url: "https://www.youtube.com/watch?v=e9lnsKot_SQ"
+    creator: "ByteByteGo"
+    minutes: 4
+    why: "Clear diagrams of where your changes live at each step."
+  - title: "Git & GitHub Crash Course For Beginners"
+    url: "https://www.youtube.com/watch?v=SWYqp7iY_Tc"
+    creator: "Traversy Media"
+    minutes: 32
+    why: "A hands-on walkthrough if you want to type the commands yourself."
+  - title: "Git Tutorial for Beginners: Learn Git in 1 Hour"
+    url: "https://www.youtube.com/watch?v=8JJ101D3knE"
+    creator: "Programming with Mosh"
+    minutes: 60
+    why: "The longer, calmer version. Good on a second pass."
+links:
+  - title: "GitHub Docs: About Git"
+    url: "https://docs.github.com/en/get-started/using-git/about-git"
+    why: "GitHub's own plain-language introduction."
+quiz:
+  - q: "You want to try a risky change your agent suggested. What makes it safe to try?"
+    options: ["Saving the file twice", "Committing first, so you can go back to that snapshot", "Copying the folder to your Desktop", "Asking the agent to be careful"]
+    answer: 1
+    explain: "A commit is a snapshot. If the change goes wrong, you (or your agent) can go back to it in seconds."
+  - q: "You have three product ideas. How should you set them up?"
+    options: ["One folder and one repo for all three", "Three folders, one shared repo", "Three folders, each its own repo", "No repo until one of them works"]
+    answer: 2
+    explain: "One project, one folder, one repo. Mixing projects makes history, issues and permissions a mess."
+  - q: "What is the difference between Git and GitHub?"
+    options: ["They are the same thing", "Git tracks history on your computer; GitHub is a website that stores a copy and adds issues and pull requests", "GitHub is the paid version of Git", "Git is only for teams"]
+    answer: 1
+    explain: "Git runs on your machine. GitHub (or GitLab, or Codeberg) hosts a copy online and adds collaboration tools."
+  - q: "Where should an API key go?"
+    options: ["In a commit message", "In the README", "In a .env file that .gitignore keeps out of Git", "In a code comment"]
+    answer: 2
+    explain: "Anything committed can end up public. Keys live in .env files that Git is told to ignore."
+---
+
+## The story: the repo that landed in the wrong place
+
+When we started CAT OS, our translation workspace, the agent created its GitHub repo under Brent's personal account instead of the Patois Labs organization. Nothing broke. But the company's work now lived in a personal space: a different owner, different permissions, and links pointing to the wrong place.
+
+The fix was quick: GitHub lets you **transfer** a repo, and it keeps the whole history, every branch and every issue. That is the point of Git. Mistakes are cheap when everything is tracked. The lesson we took: decide **where a repo lives before you create it**, and tell your agent.
+
+## What Git actually is
+
+Git takes **snapshots** of your project folder. Each snapshot is called a **commit**, and it has a short message saying what changed.
+
+Think of it as unlimited, labeled undo for your whole project:
+
+- Your agent rewrote ten files and the app broke? Go back to the last commit.
+- Want to know when a bug appeared? Look through the commits.
+- Want to try something risky? Commit first, then experiment.
+
+Git runs **on your computer**. It works without the internet, and it is free.
+
+<Flow title="Git in four moves" direction="across">
+
+1. **Save**: commit a snapshot with a short message.
+2. **Change**: your agent edits files, or you try something risky.
+3. **Compare**: look at what changed since the last snapshot.
+4. **Go back**: return to any earlier snapshot if it went wrong.
+
+</Flow>
+
+<Video id="hwP7WQkmECE" title="Git Explained in 100 Seconds" creator="Fireship" minutes={2} why="The fastest possible overview." />
+
+## One project, one folder, one repo
+
+A **repository** (repo) is a project folder that Git is tracking. The rule that saves you the most pain:
+
+<Callout type="key">
+
+One product idea = one folder = one repo.
+
+</Callout>
+
+- Put all your projects in one parent folder, like `code` in your home folder. Not Downloads, not Desktop, and not a synced folder like OneDrive or iCloud, which can fight with Git.
+- Never put two products in one repo. Their histories, bugs and settings get tangled.
+- Your worked example in this handbook, **Ask my docs**, gets its own folder and repo too.
+
+## Where your repos live online
+
+Git keeps history on your computer. A **host** keeps a copy online, so you have a backup and can work from anywhere:
+
+| Host | Good for |
+|---|---|
+| **GitHub** | The default. Most tools and agents connect to it out of the box. |
+| **GitLab** | Similar, with more built in for CI and self-hosting. |
+| **Codeberg** | A non-profit, community-run option. |
+
+**Private or public?** Start **private**. You can make a repo public later, once you have checked that no keys or private notes are in the history. Making something private again does not undo copies people already made.
+
+**Personal account or organization?** If it is for your company, create an **organization** for the company and put the repo there. That is exactly the mistake in our story.
+
+## In the real world
+
+- **[A Short History of Git (Pro Git)](https://git-scm.com/book/en/v2/Getting-Started-A-Short-History-of-Git)**: Git was created in 2005 by Linus Torvalds and the Linux community, after they lost free use of the tool they had relied on. It was built to handle one of the largest projects in the world, and the same tool now keeps your small project's history.
+- **[Oh Shit, Git!?!](https://ohshitgit.com/)**: plain-English fixes for the most common Git mistakes (a version without the swearing is at [dangitgit.com](https://dangitgit.com/)). Almost every Git mistake can be undone, and someone has already written down how.
+
+## Try it: your first commit
+
+<Checklist id="git-without-fear-try" title="Your first commit">
+
+- Open your coding agent inside a new, empty folder and give it the prompt in **Tell your agent** below. It will set up Git, add a `.gitignore` so secrets never get committed, and make your first commit.
+- Then ask it: "Show me the history." You will see one commit.
+
+</Checklist>
+
+Every change from now on adds another snapshot you can return to.
+
+## The four words you will hear every day
+
+<Cards title="The four words">
+
+- **Commit**: a saved snapshot with a message. Your agent will make many of these.
+- **Branch**: a parallel copy of the project for trying something. If it works, it is merged back; if not, it is thrown away.
+- **Pull request** (PR): a request to merge a branch, with a page showing every change. A good place to review your agent's work.
+- **Issue**: a to-do or bug report attached to the repo. Your bug list lives here (see the Testing lesson).
+
+</Cards>
+
+You do not need to memorize commands. Your agent knows them. You need to know **what to ask for**, and that is what these four words give you.
+
+<Video id="e9lnsKot_SQ" title="How Git Works: Explained in 4 Minutes" creator="ByteByteGo" minutes={4} why="Clear diagrams of where your changes live at each step." />

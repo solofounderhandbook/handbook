@@ -1,0 +1,196 @@
+---
+title: "Asking AI: the new Google"
+part: start
+order: 3
+summary: How to ask an AI the right questions, when to trust the answer, and when to just let it do the work for you.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "The agent did the legwork; Brent kept the approvals"
+  product: "This handbook"
+outline:
+  - "The story: the agent did the legwork; Brent kept the approvals"
+  - "From Googling for answers to asking for them"
+  - "How to ask"
+  - "Memory or the web?"
+  - "Letting it act"
+  - "Do it yourself, or let the agent do it?"
+  - "Approvals are a feature"
+  - "In the real world"
+  - "Try it: one question, asked three ways"
+agentPrompt: |
+  I want to practice asking you good questions. Here is a real question about my product: [write your question here].
+  1. First, before answering, ask me up to five questions that would help you give a better answer. Ask them one at a time.
+  2. Then answer, and tell me which parts come from your training (memory) and which you checked on the web just now, with links for anything you looked up.
+  3. Tell me your knowledge cutoff date and anything in your answer that may have changed since then.
+  4. End with the one thing in your answer I should double-check myself, and how.
+  Do not sign up for anything, buy anything or fill in any form. Just research and answer.
+videos:
+  - title: "How to Ask ChatGPT Better Questions | OpenAI Academy"
+    url: https://www.youtube.com/watch?v=P-8sCH6syag
+    creator: "OpenAI"
+    minutes: 2
+    why: "A two-minute lesson on asking clearer questions."
+  - title: "How auto mode works with Claude Code"
+    url: https://www.youtube.com/watch?v=b8SV4U6fEIc
+    creator: "Claude"
+    minutes: 6
+    why: "How an agent asks before it acts, and how approvals keep you in control."
+  - title: "How I use LLMs"
+    url: https://www.youtube.com/watch?v=EWvNQjAaOHw
+    creator: "Andrej Karpathy"
+    minutes: 131
+    why: "A respected AI expert shows how he uses AI day to day. Long: pick a section."
+links:
+  - title: "Prompting best practices (Anthropic)"
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+    why: "Official advice on writing clear prompts. Written for developers, but most of it applies to everyone."
+  - title: "Claude Code best practices"
+    url: https://code.claude.com/docs/en/best-practices
+    why: How to give a coding agent context and let it check its own work.
+quiz:
+  - q: "You ask an AI which hosting plan is cheapest today. What should you watch for?"
+    options: ["Nothing, AI is always current", "Whether it searched the web or answered from memory, which may be out of date", "Whether it used polite language", "How long the answer is"]
+    answer: 1
+    explain: "Prices change monthly. An answer from memory reflects the model's training date. Ask it to search and give links."
+  - q: "What does 'ask me questions first' do?"
+    options: ["Makes the AI slower for no reason", "Lets the AI pull out the details it needs before it answers or builds", "Tests whether you know the answer", "Turns off web search"]
+    answer: 1
+    explain: "You often don't know which details matter. Letting the AI interview you gets better answers than guessing what to include."
+  - q: "Your agent is buying a domain for you and stops at the payment page. What's going on?"
+    options: ["It crashed", "It's working as designed: purchases are yours to approve", "It doesn't know how to click", "The site is broken"]
+    answer: 1
+    explain: "Good agents and harnesses stop at buy, accept and permission buttons. That pause is a guardrail, not a failure."
+  - q: "You want to really understand how a Git commit works. What's the best approach?"
+    options: ["Let the agent do it every time", "Do it yourself once or twice, with the agent explaining each step, then let it take over", "Read the whole Git manual first", "Avoid Git"]
+    answer: 1
+    explain: "Do something yourself to learn it, then delegate it to move fast. You'll know what to check when the agent does it."
+  - q: "What is MCP?"
+    options: ["A new AI model", "A standard way to plug tools and apps into an AI, so it can read and act on them", "A programming language", "A kind of password"]
+    answer: 1
+    explain: "MCP (Model Context Protocol) lets an agent connect to things like your project tracker, your database or your product."
+---
+
+## The story: the agent did the legwork; Brent kept the approvals
+
+When we started this handbook, it needed a name and a domain (the web address people type, like solofounderhandbook.com). In the old way, that is an evening of searching: brainstorm names, check each domain, compare registrars and prices.
+
+Instead, the agent did the research. It suggested names, checked which domains were free, and compared where to buy. Brent read the shortlist, picked one, and the domain was bought at Cloudflare for $11.17 a year at their at-cost pricing. The click on **buy** was Brent's. Our agents always stop at "buy", "accept agreement" and permission "Allow" buttons, and hand that click to a person.
+
+That is the shape of working with AI now: **let it do the legwork, and keep the approvals.**
+
+## From Googling for answers to asking for them
+
+A search engine gives you **links**, and you do the reading. An AI gives you **an answer**, and does the reading for you.
+
+That changes what you can ask. Instead of "best hosting for small web app", you can ask: "I'm building a small web app for 50 customers, I have $20 a month, and I don't want to manage servers. What are my three best options, and what would you pick?"
+
+The answer is often excellent. It is also sometimes **wrong with total confidence**. AI models produce the most likely-sounding answer, and a likely-sounding answer is not always a true one. So the skill is not just asking; it is asking well, and knowing when to check.
+
+## How to ask
+
+Good questions have three parts:
+
+<Cards title="Three parts of a good question">
+
+- **Context**: who you are and what you are working on. "I'm a non-technical founder building an app for translators."
+- **Goal**: what you need at the end. "I need to choose a database I won't have to change later."
+- **Limits**: money, time, skills, what you already use. "I have one weekend and $0."
+
+</Cards>
+
+Then add the most useful sentence in this handbook:
+
+<Callout type="key" title="Ask me questions first">
+
+Let the AI interview you, one question at a time, before it answers.
+
+</Callout>
+
+You often don't know which details matter. When you let the AI interview you, one question at a time, it pulls out the missing pieces before it answers. The handbook's own intake interview works exactly this way.
+
+<Video id="P-8sCH6syag" title="How to Ask ChatGPT Better Questions | OpenAI Academy" creator="OpenAI" minutes={2} why="A two-minute lesson on asking clearer questions." />
+
+## Memory or the web?
+
+An AI answers in one of two ways, and you should know which one you got:
+
+<Cards title="Memory or the web">
+
+- **From memory**: what it learned in training. Every model has a **knowledge cutoff**, the date its training data ends. Anything newer, it simply doesn't know, and it may not tell you.
+- **From the web**: many chat apps and agents can search and read pages right now. You usually see this as a "searching" step and links in the answer.
+
+</Cards>
+
+Rules of thumb:
+
+- Ideas, explanations, how-to and brainstorming: memory is usually fine.
+- **Prices, plan limits, laws, new tools, anything about this year**: ask it to search, and to give you the links. Then click at least one.
+- Ask directly: "Did you check this on the web, or is this from memory?" A good model will tell you.
+
+## Letting it act
+
+Modern AI doesn't just answer. It can **do things**. There are four main ways:
+
+<Cards title="Four ways an AI can act">
+
+- **Browser control**: the AI drives a web browser: opens pages, clicks, types into forms. Useful for research and repetitive web chores.
+- **Computer use**: the AI looks at your screen and uses the mouse and keyboard, for apps that have no other way in.
+- **APIs**: an **API** (application programming interface) is a door one program offers to another. When a service has one, the AI can use it directly: faster and more reliable than clicking.
+- **MCP**: the **Model Context Protocol** is a standard way to plug tools into an AI. Install an MCP connection for your project tracker or your product, and the agent can read and act on it. Our own translation product has one, so an agent can run translation jobs.
+
+</Cards>
+
+Prefer them roughly in this order: an MCP connection or API first, the browser second, screen control last. The more direct the door, the fewer the mistakes.
+
+## Do it yourself, or let the agent do it?
+
+There is a real trade-off here:
+
+- **Do it yourself to learn.** The first time you set up Git, buy a domain or read an error message, go slowly. Ask the agent to explain each step while **you** do it.
+- **Let the agent do it to move fast.** The tenth time, you know what good looks like. Delegate, and check the result.
+
+You don't need to do everything by hand. But for anything you will need to **judge** later (is this safe? is this right?), do it once yourself first. You can't check work you have never seen done.
+
+## Approvals are a feature
+
+When an agent stops and asks "Allow this?", it can feel like a nuisance. It is the most important safety feature you have.
+
+Keep the click for yourself whenever an action:
+
+<Callout type="warn" title="Four times to keep the click">
+
+- **Spends money**: buying, subscribing, upgrading a plan, adding credits.
+- **Accepts an agreement**: terms of service, licenses, contracts.
+- **Grants access**: "Allow" buttons, connecting accounts, sharing files.
+- **Can't be undone**: deleting, publishing, sending messages to real people.
+
+</Callout>
+
+The agent can fill in the form, compare the options and get everything ready. You read the last screen and press the button. If an agent ever offers to skip these stops "to save time", say no.
+
+<Video id="b8SV4U6fEIc" title="How auto mode works with Claude Code" creator="Claude" minutes={6} why="How an agent asks before it acts, and how approvals keep you in control." />
+
+## In the real world
+
+- **[Air Canada found liable for its chatbot's advice (CBC News)](https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416)**: in 2024 a Canadian tribunal ordered Air Canada to pay a customer after its website chatbot wrongly told him he could claim a bereavement discount after his trip, even though the airline's own policy page said otherwise. A confident AI answer is not a fact until you check the source.
+- **[Introducing the Model Context Protocol (Anthropic)](https://www.anthropic.com/news/model-context-protocol)**: the November 2024 announcement of MCP, the open standard that lets an AI use outside tools and data. It is why agents can now act inside your tracker, your documents or your product, and why the approvals in this lesson matter.
+
+## Try it: one question, asked three ways
+
+Pick a real question about your product: a tool choice, a price, a competitor.
+
+<Checklist id="asking-ai-try" title="Try it">
+
+- **Ask it bare.** Just the question, one line. Save the answer.
+- **Ask it with context.** Add who you are, your goal and your limits. Save that answer too.
+- **Ask it with "ask me questions first".** Use the **Tell your agent** prompt below. Answer its questions.
+- Compare the three answers. Which one would you actually act on? Which parts came from the web, with links?
+- Click one link and check one fact yourself.
+
+</Checklist>
+
+Most people find the third answer is the one they'd use, and that it took about two minutes longer.

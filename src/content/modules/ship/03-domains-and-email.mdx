@@ -1,0 +1,182 @@
+---
+title: Domains, email and base monthly costs
+part: ship
+order: 3
+summary: Buying a domain, DNS in plain words, setting up business email, and what it really costs per month just to be live.
+status: draft
+lastVerified: 2026-12-15
+minutes: 8
+skipIfKnows: []
+productTypes: []
+story:
+  title: "A domain for $11.17 a year"
+  product: "The Solo Founder Handbook"
+outline:
+  - "The story: a domain for $11.17 a year"
+  - "Where to buy a domain"
+  - "DNS in plain words"
+  - "Free email forwarding to start"
+  - "Business email: Google Workspace and alternatives"
+  - "Your base monthly cost to be live"
+  - "In the real world"
+  - "Try it: point a domain at your site"
+agentPrompt: |
+  Help me get a domain and email for my product. Ask me before buying anything, creating accounts or changing DNS; I will click "buy" and enter payment details myself.
+  1. Ask me for my product name and three or four name ideas. Check which .com (and one or two other endings) are available, and flag any that look like an existing company's trademark.
+  2. Recommend a registrar with at-cost or clear renewal pricing, and show me the first-year and renewal price from its own page, with the link.
+  3. After I buy the domain, walk me through pointing it at my site (on my current host) and turning on HTTPS.
+  4. Set up free email forwarding from hello@ my domain to my personal inbox, if my DNS provider offers it. Explain when I'd need a paid mailbox instead.
+  5. Add the email records that stop others from faking mail from my domain (SPF, DKIM and DMARC), and explain each in one sentence.
+  6. Add up my base monthly cost to be live (domain, hosting, email) in a small table with links, and save it to DECISIONS.md.
+videos:
+  - title: DNS Explained in 100 Seconds
+    url: https://www.youtube.com/watch?v=UVR9lhUGAyU
+    creator: Fireship
+    why: The fastest DNS explanation.
+  - title: What is DNS? (and how it makes the Internet work)
+    url: https://www.youtube.com/watch?v=NiQTs9DbtW4
+    creator: NetworkChuck
+    why: A friendly longer look at DNS.
+  - title: How To Setup Your Google Workspace Domain (Setup Domain & MX Records) Correctly!
+    url: https://www.youtube.com/watch?v=5BvxtZ4yQao
+    creator: Stewart Gauld
+    why: Walks through connecting email to your domain.
+links:
+  - title: Cloudflare Registrar docs
+    url: https://developers.cloudflare.com/registrar/
+    why: "Buying and renewing domains at cost, without markup. (checked 2026-12-15)"
+  - title: Cloudflare Email Routing
+    url: https://developers.cloudflare.com/email-routing/
+    why: "Free forwarding from your domain to an inbox you already have. (checked 2026-12-15)"
+  - title: Google Workspace pricing
+    url: https://workspace.google.com/pricing
+    why: "Paid business email. (checked 2026-12-15)"
+  - title: Zoho Mail pricing
+    url: https://www.zoho.com/mail/zohomail-pricing.html
+    why: A lower-cost business email alternative.
+  - title: Cloudflare DNS docs
+    url: https://developers.cloudflare.com/dns/
+    why: Plain reference for DNS records.
+  - title: ICANN beginner's guides
+    url: https://www.icann.org/resources/pages/beginners-guides-2012-03-06-en
+    why: From the organization that coordinates domain names, including a guide to registering one.
+quiz:
+  - q: "A registrar offers your domain for $1 the first year. What should you check before buying?"
+    options: ["Nothing, it's a bargain", "The renewal price and what extras are added at checkout", "Whether the logo is nice", "How many domains they sell"]
+    answer: 1
+    explain: "Cheap first years often come with expensive renewals. You'll pay the renewal price every year after."
+  - q: "In plain words, what does DNS do?"
+    options: ["Stores your website's files", "Turns a name like yourproduct.com into the address of the computer that serves it, and says where its email goes", "Sends your email", "Encrypts your passwords"]
+    answer: 1
+    explain: "DNS is the internet's address book. Your host and email provider tell you which records to add."
+  - q: "You're pre-launch and want hello@yourproduct.com. What's the cheapest sensible start?"
+    options: ["A paid mailbox for every future employee", "Free email forwarding to the inbox you already use", "Running your own mail server", "Using your personal email on the website"]
+    answer: 1
+    explain: "Forwarding costs nothing and looks professional. Move to a paid mailbox when you need to send a lot from that address or add people."
+  - q: "Why add SPF, DKIM and DMARC records?"
+    options: ["They make your site faster", "They prove which servers may send mail for your domain, so your mail lands in inboxes and others can't easily fake it", "They're required to buy a domain", "They replace HTTPS"]
+    answer: 1
+    explain: "Without them, your real emails may go to spam, and scammers can more easily pretend to be you."
+---
+
+## The story: a domain for $11.17 a year
+
+When we started this handbook, the agent researched names and checked which domains were free. Brent picked one and clicked "buy." We bought **solofounderhandbook.com at Cloudflare for $11.17 a year**, because Cloudflare sells domains at cost.
+
+<Callout type="money" title="About a dollar a month">
+
+That's the real base cost of having a name on the internet. Hosting for a static site can be free, and email can start free too. Being live is cheap. The expensive parts come later, and they come from usage, not from existing.
+
+</Callout>
+
+## Where to buy a domain
+
+A **domain** is your name on the internet, like `yourproduct.com`. You rent it a year at a time from a **registrar**, a company allowed to sell domains.
+
+What to look for:
+
+- **Clear renewal prices.** Some registrars sell the first year cheap and charge much more to renew. Check the renewal price, not just the first year.
+- **At-cost pricing.** **Cloudflare Registrar** sells and renews domains "at cost, without markup fees" ([source](https://developers.cloudflare.com/registrar/), checked 2026-12-15). Porkbun and Namecheap are popular alternatives with clear pricing.
+- **Free privacy.** Your name and address shouldn't be public in domain records. Most good registrars hide them for free.
+- **Skip the extras.** You don't need the add-on website builder, "premium" email or SEO package at checkout.
+
+Choosing a name: short, easy to spell when heard out loud, and a `.com` if you can get it. Search the name first to make sure it isn't someone's brand. This isn't legal advice: if your name is close to an existing company's, talk to a trademark lawyer before you build on it.
+
+## DNS in plain words
+
+**DNS** (the Domain Name System) is the internet's address book. When someone types your domain, DNS tells their browser which computer to ask. It also says where email for your domain should go.
+
+<Video id="UVR9lhUGAyU" title="DNS Explained in 100 Seconds" creator="Fireship" why="The fastest DNS explanation." />
+
+You change DNS by adding **records**, one line each. The ones you'll meet:
+
+| Record | What it does |
+|---|---|
+| **A / AAAA** | Points your domain at a server's numeric address |
+| **CNAME** | Points a name at another name, like `www` at your host |
+| **MX** | Says which service receives your email |
+| **TXT** | Holds proofs and settings, like email anti-spoofing rules and "I own this domain" checks |
+
+Your host and email provider tell you exactly which records to add. If your domain is at Cloudflare, many hosts can add them for you. Changes can take minutes, sometimes longer, to spread.
+
+## Free email forwarding to start
+
+You want `hello@yourproduct.com` on your website, but you don't need a full mailbox yet. **Email forwarding** sends mail for your domain to the inbox you already use.
+
+**Cloudflare Email Routing** does this and is available on Cloudflare's free and paid plans ([source](https://developers.cloudflare.com/email-routing/), checked 2026-12-15). It only receives and forwards; it doesn't give you a mailbox to send from. Many registrars include forwarding too.
+
+Forwarding is enough until you need to **send** a lot of mail from your domain, or add a second person.
+
+## Business email: Google Workspace and alternatives
+
+When you need a real mailbox on your domain:
+
+- **Google Workspace**: Gmail, Calendar and Drive with your domain. The Starter plan lists at $7.00 per user per month, with introductory discounts at times ([source](https://workspace.google.com/pricing), checked 2026-12-15).
+- **Microsoft 365**: Outlook, Word and Excel, if you live in Microsoft's tools.
+- **Zoho Mail**: a lower-cost option. Check its [pricing page](https://www.zoho.com/mail/zohomail-pricing.html).
+
+Whatever you pick, add three DNS records that protect your domain's mail:
+
+<Cards title="Three mail-protection records">
+
+- **SPF**: which servers may send for you.
+- **DKIM**: a signature proving a message really came from you.
+- **DMARC**: what receivers should do with mail that fails those checks.
+
+</Cards>
+
+Without them, your mail may land in spam, and scammers can more easily pretend to be you. Your agent can set them up.
+
+<Video id="5BvxtZ4yQao" title="How To Setup Your Google Workspace Domain (Setup Domain & MX Records) Correctly!" creator="Stewart Gauld" why="Walks through connecting email to your domain." />
+
+One more tip: email your app sends to users (password resets, receipts) should go through a sending service like Amazon SES, Resend or Postmark, not your personal mailbox.
+
+## Your base monthly cost to be live
+
+Here is what it can cost just to exist online, before any users:
+
+| Item | Lean start | With a mailbox |
+|---|---|---|
+| Domain | About $1 a month (we paid $11.17 a year) | Same |
+| Static hosting | $0 on a free tier (see *Hosting your web app*) | Same |
+| Email | $0 with forwarding | $7.00 per user per month for Google Workspace Starter ([source](https://workspace.google.com/pricing), checked 2026-12-15) |
+| **Total** | **About $1 a month** | **About $8 a month for one person** |
+
+Your real costs will come from usage: AI calls, servers that run all the time, speech minutes. That's why the *Protecting your API bill* lesson matters more than shopping for the cheapest domain. Prices change, so recheck the links before you plan a budget.
+
+## In the real world
+
+- **[Cloudflare Registrar announcement](https://blog.cloudflare.com/cloudflare-registrar/)** (Cloudflare, 2018): explains why Cloudflare charges only the wholesale price for domains, at the first year and at every renewal. It shows what "at cost" means and why renewal prices are the number to compare.
+- **[Gmail email sender guidelines](https://support.google.com/a/answer/81126)** (Google): Gmail asks every sender to set up SPF or DKIM, and anyone sending 5,000 or more messages a day to Gmail to set up all three of SPF, DKIM and DMARC. It shows that these records decide whether your mail reaches the inbox, not just whether it looks tidy.
+
+## Try it: point a domain at your site
+
+<Checklist id="domains-and-email-try" title="Try it">
+
+- Give your agent the prompt in **Tell your agent** below and pick a name together.
+- Buy the domain yourself. Turn on auto-renew, so it never lapses.
+- Let the agent walk you through pointing it at your site. Open it on your phone and check for the padlock (HTTPS).
+- Set up forwarding for `hello@` and send yourself a test email.
+- Write your base monthly cost in your project notes.
+
+</Checklist>

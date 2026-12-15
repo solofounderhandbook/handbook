@@ -1,0 +1,191 @@
+---
+title: Agents inside your product
+part: ai
+order: 11
+summary: "Frameworks (Claude Agent SDK, OpenAI Agents SDK, LangGraph, Pydantic AI, Vercel AI SDK) vs building your own."
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: compare before promoting"
+  - "Single call, workflow, or agent?"
+  - What frameworks give you
+  - Choose the machinery you need
+  - A small custom loop is a real option
+  - Agents talking to agents need one owner
+  - In the real world
+  - "Try it: choose one design and measure it"
+videos:
+  - title: Building more effective AI agents
+    url: https://www.youtube.com/watch?v=uhJJgc-0iTQ
+    creator: Anthropic
+    why: Anthropic on when an agent is worth it and how to keep it simple.
+  - title: "Build Hour: Agents SDK"
+    url: https://www.youtube.com/watch?v=tK32trvj_b4
+    creator: OpenAI
+    why: OpenAI walks through building with its Agents SDK.
+  - title: LangGraph vs OpenAI Agents SDK vs Claude Agent SDK
+    url: https://www.youtube.com/watch?v=8C3LB6TPxwk
+    creator: Kai
+    why: A side-by-side look at three popular frameworks.
+links:
+  - title: Building effective agents (Anthropic)
+    url: https://www.anthropic.com/engineering/building-effective-agents
+    why: Workflows vs agents, and why simple often wins.
+  - title: Claude Agent SDK overview
+    url: https://docs.claude.com/en/api/agent-sdk/overview
+    why: Official docs for Anthropic's agent library.
+  - title: OpenAI Agents SDK
+    url: https://openai.github.io/openai-agents-python/
+    why: Official docs for OpenAI's agent library.
+  - title: LangGraph overview
+    url: https://docs.langchain.com/oss/python/langgraph/overview
+    why: Official docs for graph-based agent workflows.
+  - title: Vercel AI SDK
+    url: https://ai-sdk.dev/docs/introduction
+    why: Official docs for the TypeScript toolkit for AI apps.
+  - title: Pydantic AI
+    url: https://ai.pydantic.dev/
+    why: A Python alternative with checked data structures.
+story:
+  title: Compare before promoting
+  product: Patois Labs
+agentPrompt: |
+  Help me choose how to build one AI feature in my project. Please:
+  1. Ask me what result the user needs, one question at a time. Then list the steps, and mark which are always the same (fixed) and which need the AI to decide what to do next.
+  2. Compare three designs for this feature: a fixed workflow, a small custom loop, and one framework that fits my project's language. Use the official docs, and explain each in plain words.
+  3. Recommend the simplest design that can do the job. Explain which tools it gets, what it may do without asking, its limits on steps, time and spending for the whole job, and when it stops.
+  4. Build a small local prototype with fake tools and harmless sample inputs. Test: a normal request, a question with no answer in the data, a tool that fails, a handoff that repeats, and a cancellation.
+  5. Report the actual results, and label clearly which come from fake (mock) tools and which from a real model.
+  Ask before spending money, calling a paid API, creating accounts or publishing.
+quiz:
+  - q: "Your feature always does the same three things: search the docs, answer from them, check the citations. Where should you start?"
+    options: ["A fixed workflow in code", "Ten agents", "A general agent with full computer access", "Agents that hand work to each other without limits"]
+    answer: 0
+    explain: "When you know the steps in advance, your code can run them in order. An agent only earns its place when the next step depends on what it finds."
+  - q: "You build your feature with an agent SDK. What is still your job?"
+    options: ["Nothing, the SDK handles it", "Only the colors of the app", "Deciding which tools the agent gets and which actions need approval", "Retraining the model"]
+    answer: 2
+    explain: "An SDK runs the loop for you. Your product's boundaries, permissions and limits are still yours to set."
+  - q: "Two agents in your product keep asking each other for one more revision. What is missing?"
+    options: ["More conversation history", "One controller that decides when the job is done, plus a limit for the whole job", "A third agent with no limits", "A friendlier greeting"]
+    answer: 1
+    explain: "Someone has to own 'done.' Put the limit on the whole job in code so neither agent can keep it going forever."
+  - q: "When does it make sense to replace your small custom loop with a framework?"
+    options: ["Whenever a framework is popular", "Before you know what the feature does", "Only after launch", "When the recovery, saved progress and coordination you need outweigh the simple loop"]
+    answer: 3
+    explain: "Let a real need drive the change. If most of your code is rebuilding what a framework already does well, switch."
+---
+
+## The story: compare before promoting
+
+Our products send a lot of work to AI models, translation above all. Any new model or setting could be better or worse at that work, and a good demo won't tell you which.
+
+So nothing gets promoted on a hunch. Our **Evaluations Lab** runs candidate models and settings against real data and compares them side by side, and only the winner goes into the product. Our **LLM ledger** records every prompt and answer, so when a result goes wrong we can find that exact call and replay it to test a fix.
+
+The lesson: an agent inside your product has to prove it helps. Pick the smallest design that passes your tests, and measure again before you add more moving parts.
+
+## Single call, workflow, or agent?
+
+There are three ways to put AI into a feature, from simplest to most flexible:
+
+<Flow title="From simplest to most flexible" direction="across">
+
+1. **Single call**: one request, one answer. Rewriting a paragraph or labeling an email often needs nothing more.
+2. **Workflow**: steps your code chooses, in an order you decide. Ask my docs could find passages, answer from them, then check citations.
+3. **Agent**: the model chooses some next steps (see *Harnesses and agentic loops*). Your code still decides its tools and when it must stop.
+
+</Flow>
+
+<Video id="uhJJgc-0iTQ" title="Building more effective AI agents" creator="Anthropic" why="Anthropic on when an agent is worth it and how to keep it simple." />
+
+Start with a single call or a workflow whenever you can write the steps down in advance. Add an agent when the next step really depends on what it discovers. Anthropic's [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) explains this difference well.
+
+<Callout type="key" title="Name the uncertainty">
+
+Write down the uncertainty you expect the agent to handle. "AI makes it smarter" isn't a reason. "It must choose which of the user's sources to check next" is.
+
+</Callout>
+
+## What frameworks give you
+
+A **framework** or **SDK** (software development kit) is a ready-made library that handles the plumbing of an agent: the loop, the tool calls, saving progress, recording what happened. You still write the parts that make it your product.
+
+Here are well-known options to discuss with your coding agent. This is not a ranking. Their official overviews were checked 2026-12-15.
+
+<Cards title="Well-known options">
+
+- **[OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents/sdk)**: agent loops, tools, handoffs between agents, and tracing. Ask: do its controls fit our product's actions?
+- **[Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview)**: Claude Code's abilities (files, commands) inside your own app. Ask: does our feature really need file and command tools?
+- **[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview)**: workflows with saved progress that can pause and resume. Ask: is our process complex enough to need this?
+- **[Pydantic AI](https://ai.pydantic.dev/)**: Python agents whose outputs are checked against a fixed shape. Ask: which fields must every answer contain?
+- **[Vercel AI SDK](https://ai-sdk.dev/docs/introduction)**: AI features and agents in TypeScript web apps. Ask: does this match our app's language?
+- **A small custom loop**: a narrow task with a few tools. Ask: can we keep it easy to understand?
+
+</Cards>
+
+<Video id="8C3LB6TPxwk" title="LangGraph vs OpenAI Agents SDK vs Claude Agent SDK" creator="Kai" why="A side-by-side look at three popular frameworks." />
+
+Python and TypeScript are programming languages. Use the one your project already uses unless there's a clear reason to switch. Learning a new framework and moving the whole app at the same time makes problems much harder to find.
+
+## Choose the machinery you need
+
+Each option takes a different share of the work:
+
+- **OpenAI Agents SDK** runs the loop inside your app. Your app still owns the tools, storage, hosting and approval decisions. It has built-in **handoffs** (passing control from one agent to another) and **tracing** (a record of each step, see *Traces*).
+- **Claude Agent SDK** brings Claude Code's loop, built-in tools, permissions and sessions into code you run. That suits jobs involving files and commands. It also means you must think hard about what those commands can reach. A customer asking a question about their documents doesn't need a general-purpose command line.
+- **LangGraph** lays the process out as connected steps with saved **state** (the information needed to continue a task). It's built for jobs that wait for a person's approval or must survive a restart partway through.
+- **Pydantic AI** and **Vercel AI SDK** are good choices when their language and style fit your app.
+
+Ask your agent to build one small example, show where errors go, and demonstrate how it stops. Don't choose from a feature list alone.
+
+## A small custom loop is a real option
+
+A **loop** is code that repeats until something tells it to stop. You can write a small agent loop without any framework:
+
+<Flow title="A small agent loop" direction="down">
+
+1. **Task and tools**: give the model the task and a short list of allowed tools.
+2. **Check**: when it asks for a tool, check the tool name, the inputs, the user's access and the remaining budget.
+3. **Run**: run the approved tool and send the result back to the model.
+4. **Stop**: on a final answer, a limit, a cancellation, or an error that needs a person.
+
+</Flow>
+
+Keep those checks in code. A prompt that says "don't loop forever" is a suggestion. A counter that ends the loop is a rule.
+
+The trade-off: a custom loop has no unfamiliar machinery, but you own everything it's missing, like timeouts, repeated calls, saved progress, logging and failures. When those pieces start to outweigh the loop itself, a framework may save you work. Let a real need trigger that switch.
+
+## Agents talking to agents need one owner
+
+Some designs split a task across several agents: one researches, one drafts, one reviews. They can also hand it back and forth forever. Picture a reviewer asking for one more revision and a writer asking for one more review, with neither allowed to say "done." *Multi-agent systems* covers when splitting is worth it at all. If you do it:
+
+- **One controller owns "done."** Define each worker's input, expected result and what it may do. Workers report back to the controller instead of recruiting more workers when stuck.
+- **Limits cover the whole job**: total calls, time, spending, retries and handoffs. A helper agent must not reset the budget by starting a fresh conversation.
+- **Stop on repeats.** If the same task and result come around again with no progress, stop and report what's blocking it.
+- **No double actions.** Give each job an ID so the same email or order can't be sent or created twice.
+- **People still approve consequential actions.** Several agents agreeing is not the user's permission.
+
+## In the real world
+
+- **Shopify's Sidekick assistant** ([Shopify Engineering: Building production-ready agentic systems](https://shopify.engineering/building-production-ready-agentic-systems)): as Shopify added tools to its merchant assistant, overlapping tools made it behave unpredictably, so they started giving the agent instructions only when a tool needed them. Their advice: keep the design simple, avoid multi-agent setups early, and replace "it feels right" testing with real evals.
+- **Anthropic's own advice on frameworks** ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)): after working with many teams, Anthropic found the most successful ones used simple, composable patterns rather than complex frameworks, and it recommends starting with direct model calls. If you do use a framework, make sure you understand the code underneath it.
+
+## Try it: choose one design and measure it
+
+<Checklist id="agents-try" title="Try it">
+
+- Describe one product feature and the result a user expects.
+- Write its steps in plain text. Mark which are fixed and which need the model to choose.
+- Give your coding agent the prompt below. It will compare a simple workflow, a custom loop and one fitting framework.
+- Build the smallest local version with fake tools and harmless sample inputs.
+- Test a normal result, a missing answer, a failed tool, a repeated handoff and a cancellation.
+- Record answer quality, tool calls, time and any real paid usage. Label results from fake tools clearly.
+
+</Checklist>
+
+Use the same test inputs for every design. If a fixed workflow passes and an agent only adds delay, keep the workflow.
+
+Before real users touch it, decide where traces are stored and what data leaves your system. Traces can contain private documents too. The framework supplies the machinery; you still own the customer's experience and the limits around it.

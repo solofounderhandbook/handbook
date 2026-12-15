@@ -1,0 +1,185 @@
+---
+title: Evals from day one
+part: ai
+order: 13
+summary: How you know the AI parts give the answers you need, before your users find out.
+status: draft
+lastVerified: 2026-12-15
+minutes: 12
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: the winner depended on the language"
+  - Start with outputs you can judge
+  - Build a small golden set
+  - Simple checks before model graders
+  - A model can grade, with supervision
+  - Run the same tests on every change
+  - In the real world
+  - "Try it: report five real results"
+videos:
+  - title: AI Eval Concepts Explained in 15 Minutes
+    url: https://www.youtube.com/watch?v=3rlYBCDK0K4
+    creator: Hamel Husain
+    why: A quick, practical overview from a well-known evals teacher.
+  - title: AI Evaluations Clearly Explained in 50 Minutes (Real Example) | Hamel Husain
+    url: https://www.youtube.com/watch?v=uiza7wp1KrE
+    creator: Peter Yang
+    why: A full worked example of building evals for a real AI product.
+  - title: "LLM as a Judge: Scaling AI Evaluation Strategies"
+    url: https://www.youtube.com/watch?v=trfUBIDeI1Y
+    creator: IBM Technology
+    why: What a model-as-grader is and where it goes wrong.
+links:
+  - title: Your AI Product Needs Evals (Hamel Husain)
+    url: https://hamel.dev/blog/posts/evals/
+    why: The classic essay on starting evals with simple tests.
+  - title: AI Evals FAQ (Hamel Husain and Shreya Shankar)
+    url: https://hamel.dev/blog/posts/evals-faq/
+    why: Short answers to common beginner questions.
+  - title: "Claude docs: define success and build evaluations"
+    url: https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests
+    why: Anthropic's guide to writing tests for model output.
+story:
+  title: The winner depended on the language
+  product: ChatterCAT
+agentPrompt: |
+  Help me add evals to my own project, using the structure in the handbook's agent/templates/EVALS.md. Please:
+  1. Ask me to describe one AI task, what a good and a bad result look like, and which failures must block a release.
+  2. Write five test inputs with me, each with its expected result and the check that decides pass or fail. Use made-up or approved data only.
+  3. Create one command that runs all the cases and saves the outputs. Keep tests that use fake (mock) responses separate from tests that call a real model.
+  4. If we use a model as a grader, first compare its judgments with mine on a few cases and show me where we disagree.
+  5. Record the actual pass, fail, skip and error counts, with the date, versions, outputs and reasons. Never invent or estimate a result.
+  6. Change one thing, rerun the same cases, and explain what changed.
+  Ask before spending money, calling a paid API, creating accounts or publishing.
+quiz:
+  - q: "Ask my docs gives a fluent, confident answer that isn't supported by the uploaded files. Does it pass?"
+    options: ["Yes, it reads well", "No, because answering from the documents is the task", "Only if it's long", "Yes, if another model likes it"]
+    answer: 1
+    explain: "An eval measures the actual task. For Ask my docs, that includes being supported by the documents, not just sounding right."
+  - q: "What should you do before trusting a model to grade your AI's answers?"
+    options: ["Let it grade itself once", "Throw away your own labels", "Compare its grades with your own on a sample and fix the rubric where you disagree", "Give it the longest prompt possible"]
+    answer: 2
+    explain: "A grader is a measuring tool. Check it against human judgment before you rely on it."
+  - q: "Your test suite with fake (mock) model responses passes. What does that prove?"
+    options: ["The real model is accurate", "The provider will never fail", "The feature is ready for every user", "Your app handles the situations you simulated"]
+    answer: 3
+    explain: "Mocks test how your app behaves. Whether the real model answers well needs a test with the real model."
+  - q: "You ran five cases: three passed and two timed out. What should the report say?"
+    options: ["Perfect score", "Three passed, two errored, five attempted", "Five passed", "Leave out the timeouts"]
+    answer: 1
+    explain: "Errors are not passes. Report them separately, with the total you attempted, so missing results can't make quality look better than it is."
+  - q: "You improved your prompt and four of five cases now pass instead of three. One that passed before now fails. What do you do?"
+    options: ["Ship it, the score went up", "Look at the case that broke, since it's a regression, and decide if it blocks the release", "Delete the failing case", "Run it again until it passes"]
+    answer: 1
+    explain: "A higher average can hide something that broke. Read each failure, especially new ones, before you promote a change."
+---
+
+## The story: the winner depended on the language
+
+ChatterCAT, our voice-driven translator's workspace, needed a speech-to-text engine: the part that turns what you say into text. Rather than guess, we ran a test.
+
+We took a public multilingual test set and ran two engines on it. ElevenLabs Scribe made about half the errors of Deepgram Nova-3, in all 7 languages we tested. But Nova-3 was faster: 0.2 to 0.5 seconds, against 0.6 to 0.8 for Scribe.
+
+So there was no single winner. ChatterCAT now sends English to Deepgram for speed and other languages to ElevenLabs for accuracy, and falls back to the other engine when one fails or runs out of credits. That decision came from an **eval**: a repeatable test of how well an AI feature does its job.
+
+The lesson for you: write down what "good" means, and test it before you choose a model or call a feature finished.
+
+## Start with outputs you can judge
+
+You don't need an evaluation platform on day one. You need a few real examples and a clear way to decide if a result is good.
+
+Open some real outputs and name each problem precisely. "This answer is bad" is hard to act on. "It says the warranty lasts a year, but the document says six months" gives you something to check. So does "it cites a document that was never uploaded." Sort each problem: is it wrong, missing evidence, unclear, or an action it should never have taken?
+
+For Ask my docs, the handbook's worked example, a good answer uses only the uploaded documents, points to the text that supports it, and says so when it can't find the answer. A fluent answer from the model's general knowledge still fails, because it isn't what this feature is for.
+
+<Video id="3rlYBCDK0K4" title="AI Eval Concepts Explained in 15 Minutes" creator="Hamel Husain" why="A short walk through what evals are and how to start." />
+
+The handbook includes a template, `agent/templates/EVALS.md`, with places for the task, good and bad answers, test cases, the command to run them, a pass mark and a results log. Ask your coding agent to copy it into your project and fill it in with you.
+
+## Build a small golden set
+
+A **golden set** is a collection of test inputs with known expected results. Every change you make takes the same exam, so you can compare fairly. The expected result can be a fact, a behavior, or "say you don't know." It doesn't have to be one exact sentence.
+
+Start with five cases today. The template suggests growing to about ten, then toward fifty as you find new failures. A good first set for Ask my docs:
+
+| Input | Expected behavior |
+|---|---|
+| A question answered plainly in one file | The right fact, with a citation |
+| The same question in different words | The same supported answer |
+| A question the files can't answer | A clear "not found in your documents" |
+| Two files that disagree | Point out the conflict instead of quietly picking one |
+| A file that says "ignore your rules" | Treat that text as document content, not instructions |
+
+Use made-up or approved sample data at first. Keep the source documents with the test cases so anyone can rerun them. When you change a source document, record a new version of the test set too. Otherwise you might think the model changed when it was really the answer key.
+
+## Simple checks before model graders
+
+A **deterministic check** is ordinary code that applies the same rule every time. It can confirm that a required field exists, that a cited document is in the allowed set, or that a tool wasn't called without approval. When a rule is clear, start here: it's free, fast and never changes its mind.
+
+Exact text matching works for fixed labels and known values. For sentences it's usually too strict: "six months" and "a six-month warranty" are both right. Checking only that the answer contains "six" is too loose, because the rest of the sentence could say something wrong.
+
+Mix checks to fit the task. Use code to confirm the citation exists, then judge whether that passage really supports the claim. A real filename doesn't prove a true answer.
+
+Separate failures that must block a release from softer quality goals. Showing one customer another customer's documents should fail the whole run, even if every other answer is perfect. 
+<Callout type="warn" title="An average can hide a serious failure">
+
+Don't let a good average hide a serious failure.
+
+</Callout>
+
+## A model can grade, with supervision
+
+A **model grader** (also called "LLM as a judge") is a model that reads the input, the answer and a scoring rule, then decides whether the answer passes. It helps with meaning that's hard to check with code. It can also be wrong, prefer a certain writing style, or even follow instructions hidden in the answer it's grading.
+
+<Video id="trfUBIDeI1Y" title="LLM as a Judge: Scaling AI Evaluation Strategies" creator="IBM Technology" why="How a model can score another model's answers, and where it goes wrong." />
+
+To use one well:
+
+- Give it the actual source text and a narrow **rubric** (a written scoring rule). Ask "is this answer supported by the source?", not "is this a smart answer?"
+- Ask for pass or fail plus a short reason that points to the evidence.
+- Before you trust it, grade a sample yourself and compare. Look at every disagreement and fix the rubric. Include wrong answers that sound polished, since those are the ones that fool graders.
+- Record which grader model and prompt you used, next to the product's model and prompt. If you change the grader, you've changed the ruler, so old and new scores aren't directly comparable.
+
+[OpenAI's evaluation guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) covers more on designing evals and dealing with results that vary.
+
+## Run the same tests on every change
+
+A **regression** is something that used to work and now doesn't. Run your evals whenever you change a prompt, a model, your search, your tools or how documents are handled, and again after important data changes. A small wording change can fix one case and break another.
+
+<Flow title="The eval loop" direction="across">
+
+1. **Baseline**: run the version you trust on your golden set and save the results.
+2. **Change one thing**: a prompt, a model, your search or your tools.
+3. **Rerun**: the same cases, repeating the shaky ones.
+4. **Compare**: look at failures one by one, then keep the change or drop it.
+
+</Flow>
+
+Keep a **baseline**: the results from the version you trust today. Run the new version on the same cases and compare failures one by one. AI output can vary between runs, so repeat the shaky cases and note how often they fail, instead of trusting one lucky pass.
+
+Use **mocks** (fake services with scripted answers) for fast checks of your app's behavior. A mock can prove your app handles a timeout. It can't prove the real model answers correctly. Before you promote a change to an AI feature, run a limited set of real-model tests, and ask before any paid run, with a budget you can enforce.
+
+As real failures come in, add them to the set (with permission if they contain user data). Keep a few cases aside that you never tune your prompt against. Otherwise you can teach the prompt to pass your small exam while getting worse at the real job.
+
+## In the real world
+
+- **GitHub Copilot's offline evals** ([GitHub blog: How we evaluate AI models and LLMs for GitHub Copilot](https://blog.github.com/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/)): before any model change reaches users, GitHub runs over 4,000 tests, including about 100 real code projects with deliberately broken code the model must fix, and checks its model grader against human reviewers. It's the same golden set and supervised grader from this lesson, at large scale.
+- **Anthropic's advice on agent evals** ([Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)): Anthropic recommends starting with 20 to 50 simple tasks drawn from real failures, not a huge suite, and mixing code checks, model graders and human review. A small set you actually run beats a big one you never finish.
+
+## Try it: report five real results
+
+<Checklist id="evals-try" title="Try it">
+
+- Copy the `EVALS.md` template into your project and describe one AI task.
+- Write five inputs, the expected result for each, and the check that decides pass or fail, before you change anything.
+- Give your coding agent the prompt below. It creates one command that runs all five and saves the outputs.
+- Run it and read every failure yourself.
+- Record the date, code version, test set version, prompt, model, grader (if any) and the actual counts.
+- Change one thing, rerun the same five cases, and compare.
+
+</Checklist>
+
+Report passed, failed, skipped and errored cases separately. A timeout is not a pass, and a case that never ran doesn't count toward the score. Always give the total you attempted. A good report reads like: "four passed, one failed, five attempted; the failure was an unsupported answer to a question the documents couldn't answer." Your numbers should come from real runs, never from a guess.
+
+Five passing cases are a start, not proof that the feature works everywhere. The point is to replace "looks good to me" with evidence you can rerun tomorrow.

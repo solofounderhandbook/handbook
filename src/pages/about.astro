@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="About" description="Who makes the handbook and why.">
+  <div class="wrap read">
+    <section class="hero">
+      <h1>About the handbook</h1>
+      <p class="lede">The Solo Founder Handbook is a free project from <a href={SITE.ownerUrl}>Patois Labs</a>, a one-founder company that builds AI localization software with AI coding agents.</p>
+    </section>
+    <p>Everything here comes from doing it: picking tools, burning through free CI minutes, running a home AI server, getting apps into stores, forming the company. Each lesson starts with what happened to us, then teaches the principle behind it so you can skip the expensive part.</p>
+    <h2>How to read the dates</h2>
+    <p>AI changes every month. Every lesson shows when it was last checked. After {SITE.staleWarnMonths} months you'll see a yellow note, and after {SITE.staleAlertMonths} months a red one, telling you to double-check prices, plans and tool names.</p>
+    <h2>Not advice</h2>
+    <p>Nothing here is legal, tax or financial advice. For your company, taxes and contracts, talk to a professional in your state.</p>
+  </div>
+</Base>

@@ -1,0 +1,77 @@
+// Site-wide facts in one place.
+export const SITE = {
+  title: 'The Solo Founder Handbook',
+  tagline: "AI engineering for people who've never shipped software",
+  url: 'https://solofounderhandbook.com',
+  owner: 'Patois Labs, LLC',
+  ownerUrl: 'https://patoislabs.com',
+  repo: 'https://github.com/solofounderhandbook/handbook',
+  // Staleness banners: yellow after this many months, red after the second.
+  staleWarnMonths: 4,
+  staleAlertMonths: 6,
+};
+
+export const PARTS = [
+  { id: 'start', n: 0, title: 'Start here', blurb: 'How the handbook works, and the one rule behind all of it: trust, but verify.' },
+  { id: 'setup', n: 1, title: 'Your setup', blurb: 'Pick your AI coding agent, your tools, your computer setup and your habits before you write a line.' },
+  { id: 'ai', n: 2, title: 'AI engineering', blurb: 'What models really know, how agents work, and how to give them your knowledge and your tools.' },
+  { id: 'build', n: 3, title: 'Build', blurb: 'From the vision prompt to a working proof of concept, tested by you and then by your agent.' },
+  { id: 'security', n: 4, title: 'Security', blurb: 'The guardrails that keep you, your users and your API bill safe.' },
+  { id: 'ship', n: 5, title: 'Ship', blurb: 'Hosting, domains, app stores and the services that get you live for very little money.' },
+  { id: 'business', n: 6, title: 'Business', blurb: 'Forming the company, licensing, pricing and life after launch.' },
+  { id: 'advanced', n: 7, title: 'Going further', blurb: 'Deep research agents, voice agents, fine-tuning, images and video, and the big idea behind it all.' },
+] as const;
+
+// Choices on the "Choose your path" page. Keys match skipIfKnows / productTypes in lessons.
+export const KNOWS = [
+  { id: 'terminal', label: 'I use the terminal comfortably' },
+  { id: 'git', label: 'I use Git and GitHub' },
+  { id: 'coding-agent', label: 'I already use an AI coding agent' },
+  { id: 'llm-basics', label: 'I know how LLMs work (tokens, context, embeddings)' },
+  { id: 'deployed', label: "I've deployed a website or app before" },
+  { id: 'company', label: 'I already have a company set up' },
+] as const;
+
+export const PRODUCT_TYPES = [
+  { id: 'web', label: 'A web app' },
+  { id: 'mobile', label: 'A mobile app' },
+  { id: 'desktop', label: 'A desktop app' },
+  { id: 'api', label: 'An API or backend service' },
+  { id: 'local', label: 'Something just for me, running locally' },
+  { id: 'unsure', label: "Not sure yet" },
+] as const;
+
+// What goes inside the product. These shape the first-week route, not the hiding.
+export const NEEDS = [
+  { id: 'ai-inside', label: 'AI does the work inside my product (answers, writes, sorts, decides)' },
+  { id: 'voice', label: 'It talks: a voice or phone agent' },
+  { id: 'sensitive', label: "It handles health, money or children's data" },
+  { id: 'local-first', label: 'I want to run AI on my own computer and avoid subscriptions' },
+] as const;
+
+// The first-week route: lessons in this order, kept when "when" matches the reader's answers
+// (any listed need or product), dropped when the reader already knows a listed skill.
+export const FIRST_WEEK: { slug: string; when?: string[]; unlessKnows?: string[]; why: string }[] = [
+  { slug: 'welcome', why: 'How the handbook works and the one rule behind it.' },
+  { slug: 'start-here', unlessKnows: ['coding-agent'], why: 'Get a coding agent running and let it install the rest.' },
+  { slug: 'plans-and-costs', why: 'What you pay for and what can surprise you.' },
+  { slug: 'choosing-your-agent', unlessKnows: ['coding-agent'], why: 'Pick one agent with four questions.' },
+  { slug: 'asking-ai', why: 'Ask AI the way you used to search the web, only better.' },
+  { slug: 'trust-but-verify', why: 'How to check work you cannot fully read.' },
+  { slug: 'how-llms-work', when: ['ai-inside', 'voice'], unlessKnows: ['llm-basics'], why: 'What the model in your product can and cannot do.' },
+  { slug: 'prompting', when: ['ai-inside', 'voice'], why: 'Getting reliable answers out of a model.' },
+  { slug: 'local-ai', when: ['local-first'], why: 'What runs on a machine you own, and what it costs.' },
+  { slug: 'vibe-coding-101', why: 'Watch and run a whole build, prompt by prompt.' },
+  { slug: 'your-first-poc', why: 'Build the smallest version that proves your idea.' },
+  { slug: 'security-basics', when: ['sensitive'], why: 'The rules that apply before you touch real data.' },
+  { slug: 'voice-and-ai-apis', when: ['voice'], why: 'The voice services, what they cost, what to ask first.' },
+  { slug: 'evals', when: ['ai-inside', 'voice'], why: 'Prove the AI part works with numbers, not vibes.' },
+  { slug: 'protecting-your-api-bill', when: ['ai-inside', 'voice'], why: 'Stop one user from running up your bill.' },
+];
+
+
+export const OSES = [
+  { id: 'windows', label: 'Windows' },
+  { id: 'mac', label: 'Mac' },
+  { id: 'linux', label: 'Linux' },
+] as const;

@@ -1,0 +1,187 @@
+---
+title: Agent memory
+part: ai
+order: 7
+summary: "How agents remember: working memory is the prompt, and every other kind of memory is a way of bringing the right notes back into it."
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "One short line per memory"
+  product: "Patois Labs"
+outline:
+  - "The story: one short line per memory"
+  - "Working memory: the prompt is all the model sees"
+  - Everything else is storage the harness pulls from
+  - Kinds of stored memory, without the jargon
+  - "How coding agents remember: rules files and notes in your project"
+  - Too much memory, too little, and getting it just right
+  - In the real world
+  - "Try it: read what your agent has saved about you and your project"
+agentPrompt: |
+  I want to see and tidy up what you remember about me and this project. Please:
+  1. List every file you load automatically at the start of a session here: rules files (like CLAUDE.md or AGENTS.md), memory or notes files, and any project status file. Give the path and rough size of each.
+  2. Summarize what each one says in a few bullet points, in plain words.
+  3. Point out anything that looks wrong, out of date, duplicated, or too detailed to need loading every time.
+  4. Suggest a cleaner setup: lasting rules in the rules file, one short line per memory in an index, details in separate files that you open only when needed, and a short NOW.md with the project's current state. Show me the proposed changes first.
+  5. Make the changes only after I approve them. Do not delete any file without asking.
+videos:
+  - title: "The Four Types of Memory Every AI Agent Needs"
+    url: https://www.youtube.com/watch?v=BacJ6sEhqMo
+    creator: "IBM Technology"
+    minutes: 11
+    why: "The kinds of memory an agent can have, compared with human memory."
+  - title: "Agent Memory Explained in 5 Minutes"
+    url: https://www.youtube.com/watch?v=0P-ACuHyu-0
+    creator: "KodeKloud"
+    minutes: 5
+    why: "How an agent saves and recalls things between steps and sessions."
+  - title: "Skills vs MCP vs RAG vs Memory: What AI Agents Need to Know"
+    url: https://www.youtube.com/watch?v=X4FVEEegCbk
+    creator: "IBM Technology"
+    minutes: 9
+    why: "Which agent feature does which job."
+links:
+  - title: "Claude Code: how Claude remembers your project"
+    url: https://code.claude.com/docs/en/memory
+    why: CLAUDE.md files, auto memory, the /memory command and size advice.
+  - title: "Codex: AGENTS.md"
+    url: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+    why: How Codex finds and combines AGENTS.md files, and its size limit.
+  - title: AGENTS.md
+    url: https://agents.md/
+    why: The shared rules-file format many coding agents read.
+  - title: "Claude: memory tool"
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
+    why: A tool you can give a model in your own product so it can save and read notes in files you control.
+  - title: "Anthropic: effective context engineering for AI agents"
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    why: "Covers note-taking as a memory strategy for long tasks."
+quiz:
+  - q: "Your agent 'remembers' your preferred coding style in a new session. How?"
+    options: ["The model was retrained on your style", "The harness saved a note and put it back into the context at the start of the session", "The model remembers every user", "It guessed"]
+    answer: 1
+    explain: "Models don't learn from your chats. Memory is notes the harness stores and brings back into the prompt."
+  - q: "Where should a rule like 'never push to main without a passing test run' live?"
+    options: ["In a chat message at the start of each session", "In the project's rules file, which loads every session", "In your head", "In a code comment somewhere"]
+    answer: 1
+    explain: "Rules that must always apply belong in the file the agent reads every time, not in a conversation that will be summarized or forgotten."
+  - q: "Your memory file has grown to 2,000 lines of old notes. What's the likely effect?"
+    options: ["The agent gets smarter", "It wastes context, may be cut off, and buries the notes that matter", "No effect", "The agent runs faster"]
+    answer: 1
+    explain: "Memory costs context every session. Some tools stop loading after a limit, and the important lines get lost in the noise."
+  - q: "What is a good shape for an agent's memory index?"
+    options: ["One giant paragraph", "One short line per memory, pointing to a detail file when needed", "Only the date of each session", "A copy of every conversation"]
+    answer: 1
+    explain: "A short index is cheap to load and easy to scan. Details live in separate files the agent opens only when relevant."
+  - q: "Your agent keeps 'remembering' a price you changed months ago. What do you do?"
+    options: ["Argue with it every session", "Find the memory or notes file that holds the old price and fix or delete that line", "Switch agents", "Wait for it to forget"]
+    answer: 1
+    explain: "Memory files are plain text you can read and edit. Stale memory is worse than none, so prune it."
+---
+
+## The story: one short line per memory
+
+Our agents start every session knowing nothing. The model has no memory of yesterday. Yet they pick up where they left off, because of two plain files.
+
+The first is a **notes folder** with an index: **one short line per memory**, like "push once a day, not after every commit" or "one heavy job at a time on the graphics card." The agent reads the index at the start of each session. The second is a **NOW.md** file in each project: a short snapshot of where things stand right now.
+
+Many of those lines came from real corrections: no em dashes in public text, ask before anything that costs money. The lesson for you: agent memory isn't magic. It's the right notes, brought back into the prompt at the right time.
+
+## Working memory: the prompt is all the model sees
+
+From *Context*: the model only knows what is in its context window right now. That window is its **working memory**. When a session ends, it's gone.
+
+So when an AI tool seems to "remember" you, the model hasn't learned anything. The **harness** (the program around the model, see *Harnesses and agentic loops*) stored something earlier and put it back into the prompt. Every memory feature you'll ever see is a version of that.
+
+<Callout type="key" title="Memory is notes put back into the prompt">
+
+The model learns nothing from your chats. Every memory feature is text the harness saved earlier and loads again.
+
+</Callout>
+
+This is good news. Memory is just text, so you can read it, fix it and control it.
+
+## Everything else is storage the harness pulls from
+
+Think of two places:
+
+- **The desk** (working memory): the context window. Small, fast, wiped after each session.
+- **The filing cabinet** (stored memory): files, databases and notes that last. Big, but the model can't see any of it until something puts it on the desk.
+
+<Flow title="From the cabinet to the desk" direction="across">
+
+1. **Filing cabinet**: rules, notes, past sessions and documents, saved as files or in a database.
+2. **Harness**: loads the small, important files every session, and searches for the rest when a task needs them.
+3. **Desk**: the context window, the only thing the model sees.
+
+</Flow>
+
+There are two ways things get from the cabinet onto the desk:
+
+- **Always loaded**: small, important files the harness adds at the start of every session, like your rules file and memory index.
+- **Pulled when needed**: the harness, or the agent itself, searches the cabinet and loads only what matches the task. This is **retrieval**, and the next lesson, *RAG*, is all about it.
+
+Good memory design is mostly deciding what goes on the desk every time, and what waits in the cabinet until it's needed.
+
+<Video id="0P-ACuHyu-0" title="Agent Memory Explained in 5 Minutes" creator="KodeKloud" minutes={5} why="How an agent saves and recalls things between steps and sessions." />
+
+## Kinds of stored memory, without the jargon
+
+Researchers have names for different kinds of memory. In plain words:
+
+<Cards title="Five kinds of stored memory">
+
+- **Instructions**: rules that always apply. Example: "Use Python. Ask before spending money."
+- **Facts and preferences**: things learned about you and the project. Example: "The founder prefers short answers."
+- **Episodes**: what happened before. Example: "Tuesday: fixed the login bug; the cause was a timezone."
+- **Current state**: where the work stands now. Example: "Payments done. Next: email reminders."
+- **Knowledge**: large reference material. Example: your docs, past tickets, product manual.
+
+</Cards>
+
+The first four are small and usually belong in a few files. The last one is big and belongs in something searchable.
+
+<Video id="BacJ6sEhqMo" title="The Four Types of Memory Every AI Agent Needs" creator="IBM Technology" minutes={11} why="The kinds of memory an agent can have, compared with human memory." />
+
+## How coding agents remember: rules files and notes in your project
+
+Coding agents use plain Markdown files in your project and home folder:
+
+- **Rules files**: `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex and many other agents (Claude Code can read `AGENTS.md` too). They load at the start of every session. *Rules for your agent* shows how to write one.
+- **Automatic memory**: Claude Code can save its own notes as you work, in a memory folder with an index file called `MEMORY.md`. It loads the first 200 lines or 25 KB of that index at the start of each session, and opens the detail files only when needed. Type `/memory` to see and edit these files.
+- **Your own notes**: a `NOW.md` with current status, a `DECISIONS.md` with choices and reasons. Tell the agent to read them at the start and update them at the end.
+
+Limits are real. Claude Code's docs suggest keeping each `CLAUDE.md` under about 200 lines. Codex stops reading `AGENTS.md` content past a size cap (32 KiB by default). Anything past a limit simply never reaches the model.
+
+## Too much memory, too little, and getting it just right
+
+- **Too little**: every session starts from zero. You repeat yourself, and the agent repeats old mistakes.
+- **Too much**: thousands of lines load every time. It costs tokens, buries the important notes, and some of it is out of date. Stale memory is worse than none, because the agent believes it.
+- **Just right**:
+  - Rules that always apply, in a short rules file.
+  - A memory index with one short line per item.
+  - Details in separate files, opened only when relevant.
+  - A current-state file that is overwritten, not appended forever.
+  - A regular cleanup: merge duplicates, fix stale facts, delete what no longer matters.
+
+For memory inside your own product (say, an assistant that remembers each customer), the same ideas apply. Store notes in your database, and load only the few that matter for this conversation.
+
+## In the real world
+
+- **Anthropic's long-running coding agents** ([Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)): to carry work across many sessions, the agent keeps a plain progress file, a list of features marked passing or failing, and clear Git commit messages, and reads them at the start of each new session. It's the same NOW.md idea, used by a model lab.
+- **ChatGPT memory** ([OpenAI: Memory and new controls for ChatGPT](https://openai.com/index/memory-and-new-controls-for-chatgpt/)): ChatGPT saves details from your chats and brings them back later, and you can view, delete or turn off those memories in settings. A consumer product showing that memory is stored notes you can inspect, not something the model learned.
+
+## Try it: read what your agent has saved about you and your project
+
+<Checklist id="agent-memory-try" title="Try it">
+
+- Open your coding agent in your project. In Claude Code, type `/memory` to see which rules and memory files it loads.
+- Open each file and read it. Is anything wrong, out of date or private that shouldn't be there?
+- Give your agent the prompt below. It will summarize what it remembers and suggest a cleaner setup.
+- Approve the changes you agree with. Make sure there's a short `NOW.md` with the project's current state.
+- At the end of your next session, ask the agent to update `NOW.md` and add any new lasting rule to the rules file.
+
+</Checklist>

@@ -1,0 +1,21 @@
+# Decision tree: where the code lives online. Walked during the Git without fear lesson.
+id: repo-host
+lesson: git-without-fear
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: open_source
+    ask: "Should anyone be able to see the code, or only you (and people you invite)?"
+    options: [anyone, only-me, unsure]
+  - id: company_account
+    ask: "Is this for a company? If so, the code should live in an organization owned by the company, not your personal account."
+    options: [yes, no]
+recommend:
+  - when: { company_account: yes }
+    pick: "A private repo in a GitHub organization for the company"
+    why: "The company owns the code from day one; moving it later is a chore."
+  - default: true
+    pick: "A private GitHub repo in your own account"
+    why: "Free, private, and the place most tools and tutorials expect. Make it public later if you choose."
+then:
+  - "Record it in DECISIONS.md. Create the repo only after the founder says yes, and confirm private or public first."

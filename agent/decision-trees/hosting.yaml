@@ -1,0 +1,24 @@
+# Decision tree: where it runs. Walked in the Hosting lesson, before shipping.
+id: hosting
+lesson: hosting
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: kind
+    ask: "Is it a static site (pages only), a web app with a server, or a background service?"
+    options: [static, server, background]
+  - id: credits
+    ask: "Do you have startup credits with a cloud provider?"
+    options: [yes, no]
+recommend:
+  - when: { kind: static }
+    pick: "Cloudflare Pages or GitHub Pages"
+    why: "Free for small sites, fast, and nothing to manage."
+  - when: { credits: yes }
+    pick: "The provider you have credits with"
+    why: "Credits make the bigger platforms free for a while; check what happens when they run out."
+  - default: true
+    pick: "A simple app platform with a free or small starter plan"
+    why: "Fewest moving parts for a first launch. Move to a bigger cloud when you outgrow it."
+then:
+  - "Record it in DECISIONS.md with the monthly cost estimate and a link to the pricing page (with the date checked)."

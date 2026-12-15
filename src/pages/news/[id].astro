@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNews, fmtDate, getModules, slugOf } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const issues = await getNews();
+  return issues.map((issue) => ({ params: { id: issue.id }, props: { issue } }));
+}
+const { issue } = Astro.props;
+const { Content } = await render(issue);
+const mods = await getModules();
+const titleOf = (s: string) => mods.find((m) => slugOf(m) === s)?.data.title ?? s;
+---
+<Base title={issue.data.title} description={issue.data.summary} current="news">
+  <div class="wrap read">
+    <section class="hero" style="padding-bottom:0">
+      <p class="muted">Week of {fmtDate(issue.data.date)}</p>
+      <h1>{issue.data.title}</h1>
+      <p class="lede">{issue.data.summary}</p>
+    </section>
+    {issue.data.items.map((it) => (
+      <div class="news-item">
+        <span class="chip">{it.kind}</span>
+        <h3><a href={it.url} rel="noopener">{it.title}</a></h3>
+        <p><strong>Why a founder should care:</strong> {it.why}</p>
+        {it.lessons.length > 0 && (
+          <p class="muted">Related: {it.lessons.map((l, n) => <>{n > 0 && ', '}<a href={`/learn/${l}/`}>{titleOf(l)}</a></>)}</p>
+        )}
+      </div>
+    ))}
+    <Content />
+  </div>
+</Base>

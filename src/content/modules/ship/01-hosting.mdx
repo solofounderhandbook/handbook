@@ -1,0 +1,191 @@
+---
+title: Hosting your web app
+part: ship
+order: 1
+summary: Static sites vs server apps, and Cloudflare, Fly.io, Render, Railway, Vercel, AWS and Supabase compared for a solo founder. Start free.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes:
+  - web
+  - api
+story:
+  title: "From Fly to AWS, with Cloudflare in front"
+  product: "Localization OS"
+outline:
+  - "The story: from Fly to AWS, with Cloudflare in front"
+  - Static sites, servers and serverless
+  - What a host actually does for you
+  - Cloudflare and its free tier
+  - "Easy deploys: Fly.io, Render, Railway and Vercel"
+  - "AWS and Supabase: more power, more to learn"
+  - "In the real world"
+  - "Try it: put a page live on a free host"
+agentPrompt: |
+  Help me choose hosting for this project and put it live. Ask me before creating any account, entering payment details, or spending money; I will do sign-ups and clicks myself.
+  1. Look at the project and tell me in plain words whether it is a static site, a server app, or both, and whether it needs a database, file storage or background jobs.
+  2. Recommend one host to start with, with a one-line reason, and one alternative. Prefer a free tier. Link each host's pricing page; don't quote prices from memory.
+  3. Walk me through deploying it: what to sign up for, which settings to use, and where secrets (API keys) go. Never put secrets in the code or the repo.
+  4. Set it up so every push to the main branch deploys automatically, if the host supports it.
+  5. Give me the live address, then check that the page loads and that no secret appears in the page source.
+  6. Record the choice and the reason in DECISIONS.md.
+videos:
+  - title: Serverless Computing in 100 Seconds
+    url: https://www.youtube.com/watch?v=W_VV2Fx32_Y
+    creator: Fireship
+    why: The quickest explanation of serverless.
+  - title: Cloudflare Workers Explained
+    url: https://www.youtube.com/watch?v=WDhruDqb5nM
+    creator: Cloudflare Developers
+    why: Official intro to running code on Cloudflare.
+  - title: AWS for the Haters in 100 Seconds
+    url: https://www.youtube.com/watch?v=ZzI9JE0i6Lc
+    creator: Fireship
+    why: A short look at what AWS offers and why it feels big.
+links:
+  - title: Cloudflare Pages docs
+    url: https://developers.cloudflare.com/pages/
+    why: How to host a static site for free.
+  - title: Cloudflare Pages limits
+    url: https://developers.cloudflare.com/pages/platform/limits/
+    why: "Free plan builds, files and file sizes. (checked 2026-12-15)"
+  - title: Cloudflare Workers pricing
+    url: https://developers.cloudflare.com/workers/platform/pricing/
+    why: "What the free plan covers and when paid starts. (checked 2026-12-15)"
+  - title: Fly.io pricing
+    url: https://docs.fly.io/about/pricing
+    why: "How Fly charges for machines, and its free allowance. (checked 2026-12-15)"
+  - title: Vercel pricing
+    url: https://vercel.com/pricing
+    why: "Free Hobby plan and paid plans. (checked 2026-12-15)"
+  - title: Render pricing
+    url: https://render.com/pricing
+    why: Another easy host for server apps and databases.
+  - title: Railway pricing
+    url: https://railway.com/pricing
+    why: Usage-based hosting with a simple deploy flow.
+  - title: Supabase pricing
+    url: https://supabase.com/pricing
+    why: A hosted Postgres database with logins and storage built in.
+  - title: AWS Free Tier
+    url: https://aws.amazon.com/free/
+    why: What AWS gives new accounts for free. Read the details; they change.
+quiz:
+  - q: "Your product is a marketing site plus docs, with no logins and no database. What kind of hosting do you need?"
+    options: ["A big cloud server", "Static hosting, like Cloudflare Pages", "A Kubernetes cluster", "Your laptop, left on"]
+    answer: 1
+    explain: "Pages that are the same for everyone are static. Static hosting is fast, cheap and often free."
+  - q: "Your app has logins, a database and calls an AI model with a secret key. What does it need?"
+    options: ["Only static hosting", "Something that runs server code (a server or serverless functions) plus a database", "Just a domain", "A mobile app"]
+    answer: 1
+    explain: "Logins, data and secret keys need code running on a server you control, not in the visitor's browser."
+  - q: "You're about to launch your first POC. Which hosting plan should you pick?"
+    options: ["The biggest plan, to be safe", "A free tier on an easy host, with a spending limit or alert set", "Build your own server rack", "Wait until you have 1,000 users"]
+    answer: 1
+    explain: "Start free and simple. Move or upgrade when real usage or a real need (like one bill, or compliance) makes you."
+  - q: "Why might you later move from an easy host to a big cloud like AWS?"
+    options: ["Easy hosts are illegal for companies", "To get everything in one company-owned account with one bill, or for services and credits the easy host lacks", "Because AWS is always cheaper", "To make deploys slower"]
+    answer: 1
+    explain: "That's what we did. Big clouds aren't automatically cheaper or better, but one account, one bill and startup credits can be good reasons."
+---
+
+## The story: from Fly to AWS, with Cloudflare in front
+
+Localization OS, our translation management system, first ran on **Fly.io**, an easy host where one command puts your app online. It was a good place to start. As the company grew, we had accounts and bills spread across several services.
+
+So we moved Localization OS to **AWS**, so everything lives in **one company-owned account with one bill**. **Cloudflare** sits in front of our sites, and **Cloudflare Access** protects the private pages so only we can open them. The lesson: start with boring, easy hosting, and move only when you have a real reason.
+
+## Static sites, servers and serverless
+
+**Hosting** means a computer somewhere keeps your app running and answers visitors. What kind you need depends on what your app does:
+
+<Cards title="Three kinds of hosting">
+
+- **Static site**: the same files for every visitor (pages, images, styles). No logins, no database. A marketing site or docs. Cheapest and simplest; often free.
+- **Server app**: code that runs on a computer you rent, all the time. Needed for logins, databases, secret API keys and anything personal to each user.
+- **Serverless**: your code runs only when a request comes in, and you pay per request. No server to manage. Good for APIs and small back ends, with some limits on how long code can run.
+
+</Cards>
+
+<Video id="W_VV2Fx32_Y" title="Serverless Computing in 100 Seconds" creator="Fireship" why="The quickest explanation of serverless." />
+
+Many apps are a mix: a static front end plus serverless functions or a small server behind it. Ask your agent which yours is.
+
+## What a host actually does for you
+
+A good host takes care of the jobs you don't want:
+
+- **Runs your code** and restarts it if it crashes.
+- **Gives you an address** (and lets you add your own domain; see *Domains, email and base monthly costs*).
+- **Handles HTTPS**, the padlock in the browser, for free on most hosts.
+- **Deploys on push**: you push to GitHub and the new version goes live by itself.
+- **Keeps your secrets** in settings, so API keys aren't in your code.
+- **Shows logs**, so you can see what went wrong.
+
+Before you pick one, check where your database will live, and set a spending limit or alert on day one.
+
+## Cloudflare and its free tier
+
+**Cloudflare** is our default for static sites and small back ends, because the free tier is generous and it also handles domains, DNS and security in the same place.
+
+- **Cloudflare Pages** hosts static sites. The free plan includes 500 builds a month and up to 20,000 files per site ([source](https://developers.cloudflare.com/pages/platform/limits/), checked 2026-12-15).
+- **Cloudflare Workers** runs serverless code close to your visitors. The free plan includes 100,000 requests a day, and the paid plan has a minimum charge of $5 a month per account ([source](https://developers.cloudflare.com/workers/platform/pricing/), checked 2026-12-15).
+- Cloudflare also offers storage, small databases and queues, so many small apps never need anything else.
+
+The catch: Workers run in a special environment, not a normal server, so some Python and Node libraries won't work there. Your agent will tell you if yours don't.
+
+## Easy deploys: Fly.io, Render, Railway and Vercel
+
+These hosts make it simple to run a normal server app. You connect your GitHub repo, and they build and run it.
+
+<Cards title="Four easy hosts">
+
+- **Fly.io**: server apps in containers, close to users worldwide. $1 of credit with no card. Add a card and your personal organization's first $5 of usage each month is covered; anything above that is billed as you go ([source](https://docs.fly.io/about/pricing), checked 2026-12-15).
+- **Render**: web apps, background workers and Postgres in one dashboard. See [pricing](https://render.com/pricing).
+- **Railway**: fast setup, pay for what you use. See [pricing](https://railway.com/pricing).
+- **Vercel**: front ends, especially Next.js sites. Hobby plan $0, Pro $20 a month ([source](https://vercel.com/pricing), checked 2026-12-15).
+
+</Cards>
+
+Read each free plan's rules before you launch a business on it. Some free plans are meant for personal projects, and some put an app to sleep when nobody is using it.
+
+<Callout type="warn" title="Vercel Hobby is not for business use">
+
+Vercel's terms say the Hobby plan is only for personal or non-commercial use ([Vercel Terms of Service, section 4](https://vercel.com/legal/terms), checked 2026-12-15). Once your product earns money or serves a business, plan on Pro.
+
+</Callout>
+
+<Callout type="money" title="Fly.io's $5 is an allowance, not a cap">
+
+It covers the first $5 of usage each month on your personal organization's Free plan. Go over it and the extra is charged to your card, so set a spending alert ([Fly.io pricing](https://docs.fly.io/about/pricing), checked 2026-12-15).
+
+</Callout>
+
+## AWS and Supabase: more power, more to learn
+
+**AWS** (Amazon Web Services) has a service for everything: servers, databases, storage, AI models, logins. It's what large companies run on. The trade-off is a lot of settings and a bill that can surprise you. If you go there, let your agent set it up with **infrastructure as code** (a file that describes your whole setup, so it can be rebuilt and reviewed), and set an AWS Budget alert first. AWS has a free tier for new accounts; the details change, so read the [Free Tier page](https://aws.amazon.com/free/). Google Cloud and Microsoft Azure are similar.
+
+**Supabase** is a different kind of help: a hosted Postgres database with logins, file storage and an API built in. It pairs well with a static front end on Cloudflare or Vercel. Check its [pricing](https://supabase.com/pricing) for current free limits.
+
+A sensible path: start on Cloudflare (static) or an easy host (server). Look at AWS when you need one account and one bill, a service the easy host lacks, or startup credits (see *Startup credits and programs*).
+
+<Video id="ZzI9JE0i6Lc" title="AWS for the Haters in 100 Seconds" creator="Fireship" why="A short look at what AWS offers and why it feels big." />
+
+## In the real world
+
+- **[Why we're leaving the cloud](https://world.hey.com/dhh/why-we-re-leaving-the-cloud-654b47e0)** (David Heinemeier Hansson, 37signals, 2022): the company behind Basecamp explains why it moved off rented cloud servers once its traffic was large and steady, and says the cloud is at its best for new, low-traffic apps. It shows that a move should follow a reason you can name, not a trend.
+- **[Scaling to exabytes and beyond](https://dropbox.tech/infrastructure/magic-pocket-infrastructure)** (Dropbox, 2016): Dropbox started on Amazon S3 and only built its own storage, called Magic Pocket, years later at enormous scale. It shows how far a startup can get on rented hosting before owning anything makes sense.
+
+## Try it: put a page live on a free host
+
+<Checklist id="hosting-try" title="Try it">
+
+- Commit your project.
+- Give your agent the prompt in **Tell your agent** below.
+- Do the sign-up yourself when it asks. Use your company email if you have one.
+- Open the live address on your phone. Share it with one friend.
+- Push one small change and watch it go live by itself.
+- Set a spending alert, even on a free plan, so you hear about it before a bill arrives.
+
+</Checklist>

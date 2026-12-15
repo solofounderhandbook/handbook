@@ -1,0 +1,31 @@
+---
+// Shows a warning when a lesson has not been re-checked for a while.
+// It runs in the browser against today's date, so it works even if the site is not rebuilt.
+import { SITE } from '../data/site';
+interface Props { lastVerified: Date }
+const { lastVerified } = Astro.props;
+---
+<div
+  class="stale"
+  data-stale
+  data-verified={lastVerified.toISOString()}
+  data-warn={SITE.staleWarnMonths}
+  data-alert={SITE.staleAlertMonths}
+  hidden
+></div>
+<script is:inline>
+  document.querySelectorAll('[data-stale]').forEach((el) => {
+    const v = new Date(el.dataset.verified);
+    const months = (Date.now() - v.getTime()) / (1000 * 60 * 60 * 24 * 30.44);
+    const m = Math.floor(months);
+    if (months >= Number(el.dataset.alert)) {
+      el.classList.add('alert');
+      el.textContent = `This lesson hasn't been updated in ${m} months. AI tools, prices and plans change fast: check that what you read here is still true before you rely on it.`;
+      el.hidden = false;
+    } else if (months >= Number(el.dataset.warn)) {
+      el.classList.add('warn');
+      el.textContent = `Heads up: this lesson was last checked ${m} months ago. The ideas still hold, but double-check any prices, plan limits or tool names.`;
+      el.hidden = false;
+    }
+  });
+</script>

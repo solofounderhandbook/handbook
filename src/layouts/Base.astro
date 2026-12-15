@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: string;
+}
+const { title, description = SITE.tagline, current = '' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title}: ${SITE.tagline}`;
+const nav = [
+  { href: '/', label: "What's new", id: 'news' },
+  { href: '/learn/', label: 'Learn', id: 'learn' },
+  { href: '/path/', label: 'Your path', id: 'path' },
+  { href: '/search/', label: 'Search', id: 'search' },
+  { href: '/for-agents/', label: 'For agents', id: 'agents' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/patois-mark.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      // Theme before first paint. Dark is the default, as on patoislabs.com.
+      try { if (localStorage.getItem('sfh-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="/patois-mark.svg" alt="" />
+          <span>{SITE.title}<small>A Patois Labs project</small></span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a>
+          ))}
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme">◐</button>
+        </nav>
+      </div>
+    </header>
+    <main id="main" data-pagefind-body>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <strong>{SITE.title}</strong><br />
+          © {new Date().getFullYear()} <a href={SITE.ownerUrl}>{SITE.owner}</a>. Not legal, tax or financial advice.<br />
+          Lessons: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, reuse with credit. Code and templates: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. The names and logo are not licensed.
+        </div>
+        <div>
+          <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/for-agents/">For coding agents</a>
+        </div>
+      </div>
+    </footer>
+    <script is:inline>
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const light = document.documentElement.dataset.theme !== 'light';
+        if (light) document.documentElement.dataset.theme = 'light';
+        else delete document.documentElement.dataset.theme;
+        try { localStorage.setItem('sfh-theme', light ? 'light' : 'dark'); } catch {}
+      });
+    </script>
+  </body>
+</html>

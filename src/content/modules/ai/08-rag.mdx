@@ -1,0 +1,213 @@
+---
+title: "RAG: giving the model your knowledge"
+part: ai
+order: 8
+summary: Retrieval-augmented generation from the simplest version to modern agentic search, and why giving the model access to the full record often beats gatekeeping what it sees.
+status: draft
+lastVerified: 2026-12-15
+minutes: 12
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Finding past translations by meaning"
+  product: "Localization OS"
+outline:
+  - "The story: finding past translations by meaning"
+  - "RAG in one picture: find the right text, put it in the context"
+  - "Simple uses: answer from your docs, your tickets, your notes"
+  - "Semantic search: embeddings find meaning, not just words"
+  - "Build the basic version: chunk, embed, search, answer"
+  - "Modern RAG: let the agent search, read and search again"
+  - Give it the whole record (traces, files) instead of gatekeeping
+  - "Checking it works: retrieval evals"
+  - In the real world
+  - "Try it: Ask my docs, step one"
+agentPrompt: |
+  I'm building "Ask my docs": a small app that answers questions from my own documents. Let's do step one. Please:
+  1. Ask me which folder of documents to use (start with 10 to 50 files) and what kinds of questions I'll ask.
+  2. Check the total size in tokens. If it is small enough to fit comfortably in one prompt, tell me, and show me the simplest version first: load everything and ask.
+  3. Otherwise build the basic RAG version: split the documents into chunks of a few paragraphs, keep the file name and heading with each chunk, create embeddings, store them locally (a simple file or SQLite is fine), and answer a question by finding the top 5 chunks and passing them to the model with an instruction to answer only from them and cite the file names.
+  4. Use a free local embedding model if I have one (Ollama or LM Studio). Ask me before using any paid API, and estimate the cost first.
+  5. Write 10 test questions with me, each with the file that should answer it, and report how often the right file shows up in the top 5 results.
+  Do not upload my documents to any outside service without asking me first.
+videos:
+  - title: What is Retrieval-Augmented Generation (RAG)?
+    url: https://www.youtube.com/watch?v=T-D1OfcDW1M
+    creator: IBM Technology
+    why: The shortest clear explanation of why and how RAG works.
+  - title: What is a Vector Database? Powering Semantic Search & AI Applications
+    url: https://www.youtube.com/watch?v=gl1r1XV0SLw
+    creator: IBM Technology
+    why: Explains embeddings and the database that searches them.
+  - title: Vector databases are so hot right now. WTF are they?
+    url: https://www.youtube.com/watch?v=klTvEwg3oJ4
+    creator: Fireship
+    why: A fast, funny tour of vector databases and similarity search.
+links:
+  - title: "Anthropic: Contextual Retrieval"
+    url: https://www.anthropic.com/news/contextual-retrieval
+    why: A practical way to make retrieval find better chunks, with measured results.
+  - title: "Claude docs: embeddings"
+    url: https://docs.anthropic.com/en/docs/build-with-claude/embeddings
+    why: What embeddings are and how to get them.
+  - title: "Anthropic: effective context engineering for AI agents"
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    why: "Loading everything up front versus letting the agent fetch what it needs, just in time."
+  - title: "DeepLearning.AI: Building and Evaluating Advanced RAG"
+    url: https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/
+    why: Short course on RAG and how to measure it.
+quiz:
+  - q: "Your support bot gives confident but wrong answers about your refund policy. What does RAG change?"
+    options: ["It retrains the model on your policy", "It finds the relevant policy text and puts it in the context, so the model answers from it", "It makes the model more careful", "It blocks refund questions"]
+    answer: 1
+    explain: "RAG doesn't change the model. It puts the right text in front of it at question time, so the answer comes from your source, not from a guess."
+  - q: "A user searches your help center for 'get my money back' and your article is titled 'Refund policy'. Which search finds it?"
+    options: ["Exact keyword search", "Semantic search with embeddings", "Neither", "Alphabetical search"]
+    answer: 1
+    explain: "Embeddings match by meaning, so different words with the same meaning still land close together."
+  - q: "Your entire product manual is 40 pages. What's the simplest good approach?"
+    options: ["Build a vector database first", "Put the whole manual in the prompt and test whether answers are good", "Fine-tune a model", "Split it into one-sentence chunks"]
+    answer: 1
+    explain: "If it fits comfortably in the context window, start by including all of it. Build retrieval only when it stops fitting or costs too much."
+  - q: "An agent is debugging a failed order. What tends to work best?"
+    options: ["Hand it three log lines you picked", "Give it search and read access to the full order record and logs, and let it look", "Describe the bug from memory", "Give it nothing so it stays unbiased"]
+    answer: 1
+    explain: "A capable agent with access to the whole record can follow the trail itself. Pre-picking snippets often leaves out the clue."
+  - q: "You changed your chunk size. How do you know retrieval got better?"
+    options: ["The answers sound smarter", "Run your test questions and check how often the right source appears in the top results, before and after", "Ask the model", "Count the chunks"]
+    answer: 1
+    explain: "A retrieval eval checks the search step on its own: for each test question, did the right document come back?"
+---
+
+## The story: finding past translations by meaning
+
+Localization OS manages translations, and one of its core tools is a **translation memory**: a database of every sentence a company has translated before, with its approved translation. When a new sentence comes in, the system looks for a past match, so the same thing is translated the same way and nobody pays twice.
+
+Classic translation memories match on words. Change "Click Save to keep your changes" into "To keep your changes, click Save," and a word-based match can miss it, even though the meaning is the same. Searching by meaning, using the embeddings that the Strix Halo (our home AI server, a small mini PC) serves for our products, finds past translations that *say the same thing* in different words.
+
+That is the idea behind RAG. The model doesn't need to know your history; it needs the right piece of it in front of it at the right moment. Retrieval beats hoping the model knows.
+
+## RAG in one picture: find the right text, put it in the context
+
+**RAG** (retrieval-augmented generation) means: before the model answers, **retrieve** the most relevant pieces of your own information and add them to the context. The model then **generates** an answer from them.
+
+<Flow title="RAG in one picture">
+
+1. **Question**: "Can I change my plan mid-month?"
+2. **Search**: find the passages in your documents most likely to answer it.
+3. **Add to context**: put those passages in the prompt with the question: "Answer using only these passages. Say which one you used."
+4. **Answer**: the model replies, with a source you can check.
+
+</Flow>
+
+<Video id="T-D1OfcDW1M" title="What is Retrieval-Augmented Generation (RAG)?" creator="IBM Technology" why="The shortest clear explanation of why and how RAG works." />
+
+Nothing about the model changes. You're managing its context (see *Context*), automatically, for each question.
+
+<Callout type="tip" title="First, check if you need it">
+
+If all your material fits comfortably in the context window, the simplest approach is to include all of it. Anthropic's own guidance says that for a knowledge base under about 200,000 tokens (roughly 500 pages), you can often skip retrieval and put everything in the prompt. RAG earns its place when the material is too big, changes often, or costs too much to send every time.
+
+</Callout>
+
+## Simple uses: answer from your docs, your tickets, your notes
+
+RAG fits anywhere the answer lives in text you own:
+
+- **Help center bot**: answers from your help articles, with links.
+- **Support assistant**: finds similar past tickets and how they were solved.
+- **Internal notes**: "What did we decide about pricing in March?"
+- **Sales and onboarding**: answers from your contracts, proposals or product specs.
+- **Search for your app's users**: find the right record by meaning, without any chat at all.
+
+That last one matters: **semantic search** by itself is often a great feature, with no generated text and no risk of a made-up answer.
+
+## Semantic search: embeddings find meaning, not just words
+
+From *How LLMs work*: an **embedding** is a list of numbers that places a piece of text by its meaning. Texts with similar meanings get similar numbers.
+
+- **Keyword search** finds documents that contain your words. Fast, exact, great for names, codes and error messages.
+- **Semantic search** compares embeddings, so "get my money back" finds "Refund policy."
+
+Each misses things the other catches, so many systems run **both** and merge the results (called **hybrid search**). The embeddings are stored in a **vector database** (a database built to find the closest embeddings quickly). For a small project, a single file or an extension to a database you already use is plenty.
+
+<Video id="gl1r1XV0SLw" title="What is a Vector Database? Powering Semantic Search & AI Applications" creator="IBM Technology" why="Explains embeddings and the database that searches them." />
+
+## Build the basic version: chunk, embed, search, answer
+
+The classic recipe has four steps:
+
+<Flow title="The basic recipe" direction="across">
+
+1. **Chunk**: split each document into pieces of a few paragraphs, keeping file name, page and heading.
+2. **Embed**: run each chunk through an embedding model and store the numbers with the text.
+3. **Search**: embed the question the same way and find the closest chunks (often the top 5 to 20).
+4. **Answer**: send those chunks and the question to the model, answering only from them and citing which it used.
+
+</Flow>
+
+Common ways it goes wrong, and fixes:
+
+- **Chunks too small** lose their meaning; too big, and they waste context. Start with a few paragraphs and test.
+- **Chunks without context**: "It costs $20 a month" means nothing without knowing which product. Add a line of context to each chunk. Anthropic's **contextual retrieval** write-up showed this cut failed retrievals by 35 percent in their tests, by 49 percent when combined with keyword search, and by 67 percent with a re-ranking step added.
+- **No "I don't know"**: tell the model to say so when the passages don't contain the answer.
+
+## Modern RAG: let the agent search, read and search again
+
+The basic recipe searches **once**, before the model sees anything. If that search misses, the answer is wrong.
+
+Modern systems give the model **search as a tool** (see *Tools, tool calling and MCP*) and let it run the loop (see *Harnesses and agentic loops*):
+
+<Flow title="The agentic search loop" direction="across">
+
+1. **Search**: look for something.
+2. **Read**: read the results, maybe open a whole file.
+3. **Notice**: spot what's missing and search again with better words.
+4. **Answer**: reply when it has enough.
+
+</Flow>
+
+This is called **agentic search**, and it's how coding agents find their way around your project: they search file names and contents with ordinary search tools, open files, and follow the trail. No special index required. It is slower and uses more tokens per question than one-shot retrieval, but it handles questions that need several pieces of information much better.
+
+## Give it the whole record (traces, files) instead of gatekeeping
+
+A tempting design is to carefully pick exactly which few snippets the model is allowed to see. With today's capable models, that often backfires: you're guessing in advance what matters, and the clue is in what you left out.
+
+Often it works better, and is easier to build, to give the agent **access to the whole record** and let it look:
+
+- Debugging a failed order? Let it read the full trace (see *Traces*), the order record and the logs, not three lines you chose.
+- Answering from your docs? Let it list the folder and open files, not only the top 5 chunks.
+
+"Access" doesn't mean "dump it all in the prompt." It means tools to list, search and read, so the agent pulls in what it needs. Two limits still apply: **privacy and permissions** (only data this user is allowed to see, see *Guardrails*), and **cost** (each extra read is tokens, so cap it).
+
+## Checking it works: retrieval evals
+
+RAG has two places to fail: the **search** (wrong passages) and the **answer** (wrong use of the right passages). Test them separately.
+
+A **retrieval eval** checks only the search:
+
+1. Write 10 to 20 real questions.
+2. For each, note which document (or section) holds the answer.
+3. Run the search and check: did that document come back in the top 5?
+4. Record the score, and run it again after every change to chunking, embeddings or search settings.
+
+Then check the answers themselves, as in *Evals from day one*: is it correct, does it cite the right source, does it say "I don't know" when it should?
+
+## In the real world
+
+- **Anthropic's contextual retrieval** ([Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)): adding a short line of context to each chunk before embedding it cut failed retrievals by 35 percent in Anthropic's tests, and by 67 percent when combined with keyword search and a re-ranking step. A cheap change to the basic recipe, measured with a retrieval eval.
+- **Cursor (Grok Build) semantic search for its coding agent** ([Cursor blog: Improving agent with semantic search](https://cursor.com/blog/semsearch)): Cursor found its agent answered best when it could use both plain text search and meaning-based search, with accuracy up an average of 12.5 percent over text search alone. Agentic search and embeddings work best together, not as rivals.
+
+## Try it: Ask my docs, step one
+
+**Ask my docs** is the worked example in this handbook: a small app that answers questions from your own documents. Here is step one.
+
+<Checklist id="rag-try" title="Try it">
+
+- Pick a folder of 10 to 50 real documents: your notes, help articles or product docs.
+- Give your coding agent the prompt below. It will first check whether everything fits in one prompt. If so, try that before anything else.
+- If not, it builds the basic version: chunk, embed, search, answer, with sources. Use a free local embedding model if you have one.
+- Write 10 test questions with the agent, each with the file that should answer it, and get a score.
+- Save the score in `EVALS.md`. Every later improvement to Ask my docs gets measured against it.
+
+</Checklist>

@@ -1,0 +1,196 @@
+---
+title: Kinds of AI
+part: ai
+order: 1
+summary: "Neural networks, LLMs, vision models like YOLO, diffusion, speech, knowledge graphs: not everything needs an LLM."
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows:
+  - llm-basics
+productTypes: []
+story:
+  title: "Three kinds of AI in one speech feature"
+  product: "ChatterCAT"
+outline:
+  - "The story: three kinds of AI in one speech feature"
+  - Not everything needs an LLM
+  - "Classical machine learning: patterns in tables of numbers"
+  - Neural networks in one picture
+  - "Language models: the one you already know"
+  - "Vision models: how YOLO finds things in images"
+  - "Speech, image generation and knowledge graphs"
+  - In the real world
+  - "Try it: pick the cheapest tool that works"
+agentPrompt: |
+  I want to choose the right kind of AI for each job in my product. Please:
+  1. Read my project notes (FOUNDER-BRIEF.md, README or similar) and list every place my product needs "smart" behavior: understanding text, reading images, listening to speech, predicting numbers, looking up facts.
+  2. For each one, say which kind of tool fits best: a plain rule or code, classical machine learning, an LLM, a vision model, a speech model, an image generator, or a knowledge graph or ordinary database. Give one sentence of reasoning each.
+  3. Point out any place where I planned to use an LLM but a cheaper or more reliable tool would do.
+  4. For each choice, name one or two well-known services or open-source options, and say which you would try first and why.
+  Do not sign up for any service, create accounts or spend money. Record the choices in DECISIONS.md.
+videos:
+  - title: But what is a neural network? | Deep learning chapter 1
+    url: https://www.youtube.com/watch?v=aircAruvnKk
+    creator: 3Blue1Brown
+    why: The clearest picture of what a neural network is, with no math background needed.
+  - title: AI, Machine Learning, Deep Learning and Generative AI Explained
+    url: https://www.youtube.com/watch?v=qYNweeDHiyU
+    creator: IBM Technology
+    why: A short map of how the big AI terms nest inside each other.
+  - title: What is a Knowledge Graph?
+    url: https://www.youtube.com/watch?v=y7sXDpffzQQ
+    creator: IBM Technology
+    why: A plain intro to storing facts as connected things, and why that is not an LLM.
+  - title: How YOLO Object Detection Works
+    url: https://www.youtube.com/watch?v=svn9-xV7wjk
+    creator: DeepBean
+    why: Shows how a vision model finds and labels objects in a picture.
+links:
+  - title: Ultralytics YOLO docs
+    url: https://docs.ultralytics.com/
+    why: Official docs for YOLO vision models, with quickstarts you can run.
+  - title: "scikit-learn: choosing the right estimator"
+    url: https://scikit-learn.org/stable/machine_learning_map.html
+    why: A one-page flowchart for picking a classical ML method.
+  - title: "Hugging Face: tasks"
+    url: https://huggingface.co/tasks
+    why: A catalog of AI jobs (speech, vision, text, tables) with example models for each.
+  - title: DeepLearning.AI short courses
+    url: https://www.deeplearning.ai/short-courses/
+    why: Free short courses on many kinds of AI.
+quiz:
+  - q: "You want to predict which customers will cancel next month, from a spreadsheet of their usage. What do you try first?"
+    options: ["A large language model", "Classical machine learning on the table of numbers", "An image generator", "A knowledge graph"]
+    answer: 1
+    explain: "Predicting a number or a yes/no from rows and columns is what classical machine learning does best. It is cheap, fast and easy to check."
+  - q: "Your app needs to count cars in a parking-lot camera feed, many times a second. Which kind of AI fits?"
+    options: ["An LLM that reads each frame", "A vision model built for object detection, like YOLO", "A speech model", "A diffusion model"]
+    answer: 1
+    explain: "Object detectors find and label things in images very quickly, often on small hardware. An LLM would be slow and expensive for this."
+  - q: "Every order over $500 needs a manager's approval. How should your product decide which orders those are?"
+    options: ["Ask an LLM each time", "Train a model on past orders", "A plain rule in code: if total > 500", "A knowledge graph"]
+    answer: 2
+    explain: "If you can write the rule down exactly, write it as code. It is free, instant and never wrong about its own rule."
+  - q: "What do LLMs, YOLO, Whisper and image generators have in common?"
+    options: ["They all work on text", "They are all neural networks, trained on examples for different jobs", "They all need the internet", "They are all made by the same company"]
+    answer: 1
+    explain: "They are all neural networks. What differs is what they were trained on and what they produce."
+  - q: "You need reliable answers to 'which supplier makes which part, and who else buys from them?' What helps most?"
+    options: ["A bigger LLM", "Storing the facts as connected records, like a knowledge graph or database, and letting the LLM query it", "A higher temperature", "A diffusion model"]
+    answer: 1
+    explain: "Exact facts and their connections belong in a store you can query. An LLM can phrase the answer, but it should not be the source of the facts."
+---
+
+## The story: three kinds of AI in one speech feature
+
+ChatterCAT, our voice-driven translator's workspace, listens to people speak and turns it into text and commands. When we built it, we did not pick one "AI" and hope it did everything.
+
+The listening is done by **speech-to-text models**, neural networks trained on audio. We tested two of them on a public test set in 7 languages: one made about half the errors of the other in every language, but the other was faster. So a **plain rule**, written in ordinary code, decides which engine hears you: English goes to the faster one, other languages go to the more accurate one, and if one fails, the other takes over. Meanwhile, on the Strix Halo (our home AI server, a small mini PC), **language models** handle translation and **embedding models** handle search.
+
+No single model did the whole job. The lesson for you: "AI" is a toolbox, and the best products use the cheapest tool that works for each part.
+
+## Not everything needs an LLM
+
+**AI** is a broad word for software that learns patterns from examples instead of following only rules a person wrote. **Machine learning** is the main way to do that today: show a program many examples and let it tune itself.
+
+LLMs (large language models, covered in *How LLMs work*) are the kind everyone talks about, and they are amazing generalists. But they are slow and costly compared with specialists, and they can be confidently wrong. Before you reach for one, ask in order:
+
+1. **Can I write the rule?** "Orders over $500 need approval" is a line of code, not AI.
+2. **Is there a specialist model?** Reading license plates, transcribing speech or detecting spam each have fast, cheap models built for the job.
+3. **Do I need open-ended language?** Summarizing, drafting, answering free-form questions: that is LLM territory.
+
+Most real products mix all three.
+
+<Callout type="key" title="The cheapest tool that works">
+
+Use plain code when you can write the rule, a specialist model when one exists, and an LLM only for open-ended language.
+
+</Callout>
+
+## Classical machine learning: patterns in tables of numbers
+
+**Classical machine learning** means the older, simpler methods (decision trees, regressions and their cousins) that learn from tables: rows of customers, orders or sensor readings, with columns of numbers and categories.
+
+It is the right tool when you want to:
+
+- **Predict a number**: next month's sales, how long a delivery will take.
+- **Predict a category**: will this customer cancel, is this transaction fraud, is this email spam.
+- **Find groups**: which customers behave alike.
+
+Why founders overlook it: it is not flashy. Why it is great: it trains in seconds on a laptop, costs nothing to run, and you can often see *why* it made a choice. The standard free library is scikit-learn, and its flowchart (linked below) helps pick a method. You need real past data with known answers, usually at least hundreds of rows.
+
+## Neural networks in one picture
+
+A **neural network** is a stack of layers of simple number-crunching units. Each unit takes numbers in, multiplies them by its own settings (called **weights** or **parameters**), adds them up and passes the result on. Training means showing the network millions of examples and nudging the weights a little each time it is wrong.
+
+<Flow title="A neural network, from input to output" direction="across">
+
+1. **Inputs**: numbers that stand for your data: pixels, sound, or tokens of text.
+2. **Layers**: many small units multiply, add and pass the result on, layer after layer.
+3. **Output**: a number or a choice: a label, the next token, a box in a picture.
+
+</Flow>
+
+<Video id="aircAruvnKk" title="But what is a neural network? | Deep learning chapter 1" creator="3Blue1Brown" why="The clearest picture of what a neural network is, with no math background needed." />
+
+Almost every modern AI is a neural network: LLMs, vision models, speech models and image generators. The difference is the **training data** and the **shape of the output**:
+
+| Kind | Trained on | Gives you |
+|---|---|---|
+| Language model | Huge amounts of text | The next token, so text, code and answers |
+| Vision model | Labeled images | Boxes, labels or descriptions of what's in a picture |
+| Speech-to-text | Audio with transcripts | Text from speech |
+| Text-to-speech | Text with recordings | A spoken voice |
+| Image generator (diffusion) | Images with captions | New images from a description |
+| Embedding model | Pairs of related texts | Numbers that capture meaning, for search |
+
+When people say a model has "27 billion parameters," they mean 27 billion of those adjustable weights. More parameters can hold more knowledge, but need more memory and run slower.
+
+## Language models: the one you already know
+
+LLMs read and write text, one token at a time. *How LLMs work* covers what happens inside. What matters here is what they are good and bad at:
+
+- **Good at**: anything that needs flexible language. Drafting, summarizing, rewriting, translating, classifying messy text, pulling fields out of an email, writing code, chatting.
+- **Weak at**: exact facts they were not given, math without a calculator tool, and doing the same thing millions of times cheaply.
+
+Many "AI features" are an LLM plus a few tools: a search, a database, a calculator. The next lessons in this part are about exactly that.
+
+## Vision models: how YOLO finds things in images
+
+**YOLO** ("You Only Look Once") is a well-known family of **object detection** models. You give it an image and it returns boxes around each thing it recognizes, a label ("person," "car," "dog") and a confidence score. It looks at the whole image in one pass, which makes it fast enough for live video, even on small devices.
+
+<Video id="svn9-xV7wjk" title="How YOLO Object Detection Works" creator="DeepBean" why="Shows how a vision model finds and labels objects in a picture." />
+
+Vision covers several related jobs:
+
+- **Classification**: what is this picture of?
+- **Detection**: where are the things in it? (YOLO)
+- **Segmentation**: exactly which pixels belong to each thing?
+- **Reading text** in images (OCR, optical character recognition).
+
+Newer LLMs can also look at images and describe them, which is handy for one-off questions. For counting, tracking or checking thousands of images, a specialist vision model is faster and cheaper. Ultralytics, the company behind current YOLO versions, has quickstarts linked below. You can also train it on your own labeled pictures.
+
+## Speech, image generation and knowledge graphs
+
+- **Speech-to-text** turns audio into words. Options range from open models like Whisper, which you can run on your own machine, to paid services like Deepgram and ElevenLabs. They differ in accuracy per language and in speed, so test on your own audio.
+- **Text-to-speech** gives your app a voice. Quality and speed vary a lot; the *Voice and specialized AI APIs* lesson compares services.
+- **Diffusion models** generate images (and now video). They start from random noise and remove it step by step, guided by your text description, until a picture appears. *Images, graphics and video with AI* goes deeper.
+- **Knowledge graphs** are not neural networks at all. They store facts as things connected by named links: "Acme *makes* Part 12," "Part 12 *is used in* Model X." They answer exact questions about connections, never make things up, and pair well with an LLM that turns a question into a lookup and the result into a sentence. For most solo founders, an ordinary database plays the same role.
+
+## In the real world
+
+- **OpenAI's Whisper** ([Introducing Whisper](https://openai.com/index/whisper/)): a speech-to-text model trained on 680,000 hours of audio and released as open source, so anyone can run it on their own machine. It shows that a specialist speech model, not a chat model, does the listening in most voice products.
+- **Google's Knowledge Graph** ([Introducing the Knowledge Graph: things, not strings](https://blog.google/products/search/introducing-knowledge-graph-things-not/)): in 2012 Google launched a store of over 500 million things and 3.5 billion facts and connections between them to power search. It's the classic example of exact facts living in a structured store rather than inside a model.
+
+## Try it: pick the cheapest tool that works
+
+<Checklist id="kinds-of-ai-try" title="Try it">
+
+- Write down every place your product needs to be "smart." Be concrete: "read the total from a receipt photo," not "use AI."
+- For each one, ask the three questions from the second step: can I write the rule, is there a specialist model, do I need open-ended language?
+- Give the list to your coding agent with the prompt below. Ask it to challenge every place you picked an LLM.
+- For anything that stays an LLM, note it: the lessons on prompting, tools and RAG will help you build it well.
+- Save the choices and the reasons in `DECISIONS.md`, so you (and your agent) remember why later.
+
+</Checklist>

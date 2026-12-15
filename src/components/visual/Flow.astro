@@ -1,0 +1,12 @@
+---
+// A flow diagram written as a plain Markdown list. Each item: **Label**: what happens.
+// Agents read the list as-is (see toAgentMarkdown); people see boxes and arrows.
+interface Props { title?: string; direction?: 'across' | 'down'; caption?: string }
+const html = (await Astro.slots.render('default')).replace(/(<li>\s*(?:<p>)?\s*<strong>[^<]*<\/strong>)\s*:\s*/g, '$1');
+const { title, direction = 'across', caption } = Astro.props;
+---
+<figure class={`flow flow-${direction}`}>
+  {title && <figcaption class="vis-title">{title}</figcaption>}
+  <div class="flow-body" set:html={html} />
+  {caption && <p class="vis-caption">{caption}</p>}
+</figure>

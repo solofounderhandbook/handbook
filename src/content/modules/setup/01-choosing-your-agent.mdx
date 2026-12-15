@@ -1,0 +1,207 @@
+---
+title: Picking your AI coding agent
+part: setup
+order: 1
+summary: Claude Code, Codex, Antigravity, Cursor (Grok Build) and open-source agents compared for a first-time builder.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows:
+  - coding-agent
+productTypes: []
+story:
+  title: "Four coders, each with a job"
+  product: "Patois Labs"
+outline:
+  - "The story: four coders, each with a job"
+  - "What a coding agent is"
+  - "The main choices"
+  - "Terminal or editor app?"
+  - "Open-source agents"
+  - "Local models: free, private, slower"
+  - "How to decide: four questions"
+  - "In the real world"
+  - "Optional: try three side by side"
+agentPrompt: |
+  Help me choose my main AI coding agent. Ask me these questions one at a time:
+  1. Do I already pay for Claude, ChatGPT or Google's AI plan?
+  2. What can I spend per month on AI while I build: 0, about 20, about 100, or more?
+  3. Must my code or data never leave my own computer?
+  Then recommend one agent with a one-line reason, following the handbook's coding-agent decision tree (agent/decision-trees/coding-agent.yaml), and name one alternative.
+  Show me the official install page for the one I pick, but do not install anything, create accounts or start a paid plan until I say yes.
+  Record the choice and the reason in DECISIONS.md.
+videos:
+  - title: Mastering Claude Code in 30 minutes
+    url: https://www.youtube.com/watch?v=6eBSHbLKuN0
+    creator: Anthropic
+    minutes: 30
+    why: A guided first tour straight from the makers.
+  - title: Claude Code best practices | Code w/ Claude
+    url: https://www.youtube.com/watch?v=gv0WHhKelSE
+    creator: Anthropic
+    why: Shows the habits that make an agent produce better work.
+  - title: Cursor vs Claude Code vs Codex (I Built the Same App 3 Times)
+    url: https://www.youtube.com/watch?v=OnCep-HlMzI
+    creator: Jan Marshal
+    why: A side-by-side build that mirrors the lesson's compare-three exercise.
+links:
+  - title: Claude Code overview
+    url: https://code.claude.com/docs/en/overview
+    why: Official docs for installing and using Claude Code.
+  - title: OpenAI Codex
+    url: https://developers.openai.com/codex
+    why: Official docs for OpenAI's coding agent.
+  - title: Google Antigravity
+    url: https://antigravity.google
+    why: Google's agent-first coding tool.
+  - title: Cursor (Grok Build)
+    url: https://grok.com/product/build
+    why: An AI-first editor built on VS Code. Renamed Grok Build on 2026-11-30; most people still call it Cursor. (checked 2026-12-15)
+  - title: Cline
+    url: https://cline.bot/
+    why: An open-source agent for VS Code that works with almost any model.
+  - title: OpenCode
+    url: https://opencode.ai/
+    why: An open-source terminal agent that works with many providers.
+  - title: Aider
+    url: https://aider.chat/
+    why: A long-running open-source terminal agent that works closely with Git.
+  - title: Goose
+    url: https://block.github.io/goose/
+    why: An open-source agent from Block, as a desktop app or in the terminal.
+  - title: Ollama
+    url: https://ollama.com
+    why: Download page for running free local models.
+  - title: LM Studio
+    url: https://lmstudio.ai/
+    why: A friendly desktop app for finding and running local models.
+quiz:
+  - q: "You already pay for ChatGPT Plus and have no strong preference. Which agent should you try first?"
+    options: ["Claude Code, because it's popular", "Codex, because your plan already covers it", "An open-source agent with a local model", "Buy all of them"]
+    answer: 1
+    explain: "Start with what you already pay for. You can always compare others later."
+  - q: "Your customer's documents must never leave your computer. What fits?"
+    options: ["Any cloud agent with a privacy setting", "An open-source agent like Cline or OpenCode with a local model through Ollama or LM Studio", "Whichever agent is cheapest", "Email the files to yourself first"]
+    answer: 1
+    explain: "With a local model, nothing is sent to an outside company. Expect it to be slower and less capable, so give it small, clear tasks."
+  - q: "You've never used a terminal and it makes you nervous. What's a reasonable start?"
+    options: ["Force yourself to use only the terminal", "An editor app or desktop app with the agent built in, like Cursor (Grok Build), Antigravity, or the Claude Code or Codex apps", "Give up on coding agents", "Learn a programming language first"]
+    answer: 1
+    explain: "Most agents now come as apps or editor extensions too. Pick the one that feels comfortable; you can move to the terminal later."
+  - q: "Three agents built the same small app. How do you pick the winner?"
+    options: ["The one with the best reviews online", "The one whose result worked, that explained itself in words you understood, and that felt good to use", "The fastest one, always", "The one that asked the fewest questions"]
+    answer: 1
+    explain: "Your own task on your own computer beats any review. How it fits the way you work matters as much as raw skill."
+  - q: "Is your choice of agent permanent?"
+    options: ["Yes, your code only works with that agent", "No: your project is plain files in a folder, and any agent can open it", "Only if you paid for a year", "Only for open-source agents"]
+    answer: 1
+    explain: "Agents work on ordinary files and Git. Switching is mostly a matter of habit, which is why trying several is cheap."
+---
+
+## The story: four coders, each with a job
+
+At Patois Labs we don't have one coding agent. This handbook was planned with **Claude Code**, and our project tracker is connected to it. **Codex** and **Antigravity** both work on our real bugs. And a **local open model** on the Strix Halo, our home AI server, works through bug reports in the background.
+
+We found out what each is good at with a habit we call a **coder comparison**: the same bug report goes to three coders at once (the local model, Astra (OpenAI's coding model) on Codex, and Gemini in Antigravity), each in its own copy of the code, and the results are reviewed blind. No single one won every time.
+
+<Callout type="key" title="The lesson">
+
+There is no single "best" agent. Match the tool to the job, and start with one that fits you.
+
+</Callout>
+
+## What a coding agent is
+
+A **coding agent** is an AI that works inside a folder on your computer. You describe what you want in plain words, and it:
+
+- **Reads** your project to understand it.
+- **Plans** the change, often showing you the plan first.
+- **Edits files**, sometimes many at once.
+- **Runs commands**: installs tools, starts your app, runs tests.
+- **Checks its own work** and fixes its own errors.
+- **Asks permission** before risky steps, like installing software or deleting files.
+
+That is different from a chat window, where you copy code back and forth by hand. The agent does the hands-on work; you steer and review.
+
+<Video id="6eBSHbLKuN0" title="Mastering Claude Code in 30 minutes" creator="Anthropic" minutes={30} why="A guided first tour straight from the makers." />
+
+## The main choices
+
+<Cards title="The four main agents">
+
+- **Claude Code** (Anthropic): runs in the terminal, VS Code and JetBrains, a desktop app and the web. You pay with a paid Claude plan or an API key.
+- **Codex** (OpenAI): runs in the terminal, an editor extension, a desktop app and the web. You pay with a ChatGPT plan (including the free one) or an API key.
+- **Antigravity** (Google): runs in its own agent-first editor. You pay with the free tier, or Google's AI plans.
+- **Cursor (Grok Build)**: runs in its own editor, based on VS Code. You pay with a Cursor plan, or your own API keys.
+
+</Cards>
+
+Plan details checked 2026-12-15 on each company's pricing page (see *Subscriptions, API credits and local models*). All four can build a working app for a beginner. They differ in how much they explain, how they ask permission, which models they use, and how their usage limits feel day to day. Those differences are personal, which is why you try them.
+
+## Terminal or editor app?
+
+Agents come in two main shapes:
+
+- **Terminal agents** (Claude Code, Codex, OpenCode, Aider): you type into a text window. It looks bare, but it's simple: one conversation, one folder. Many builders end up preferring it.
+- **Editor apps** (Cursor (Grok Build), Antigravity, or VS Code with an agent extension): the agent sits next to your files, with buttons and a file tree. Easier to see what's going on.
+
+The line is blurring: Claude Code and Codex also have desktop apps and editor extensions. **Pick whichever makes you less nervous.** You can switch later; your project is just files in a folder, and any agent can open it.
+
+## Open-source agents
+
+Open-source agents are free to use; you bring the model, either with an **API key** (a pay-per-use account with a model provider) or a local model.
+
+- **Cline**: an agent inside VS Code that works with almost any model.
+- **OpenCode**: a terminal agent that works with many providers.
+- **Aider**: a long-running terminal agent that works closely with Git, committing each change.
+- **Goose**: an agent from Block that runs as a desktop app or in the terminal.
+
+They fit when you want **full control** over which model runs, when you want to use a **local model**, or when you're on a **$0 budget**. The trade-off: more setup, and the quality depends on the model you plug in.
+
+## Local models: free, private, slower
+
+A **local model** is an open AI model that runs on your own computer through a tool like **Ollama** or **LM Studio**. Pair it with Cline or OpenCode and you have an agent that:
+
+- Costs **nothing per use**.
+- Sends **nothing** to an outside company.
+- Is **slower** and **less capable** than the big cloud models, especially on a normal laptop.
+
+That makes it a good fit for private data and small, clear tasks, and a poor fit for building your whole product as a beginner. The *Local AI* lesson covers the hardware side.
+
+## How to decide: four questions
+
+This is the same decision tree the handbook gives your agent, in order. Take the first answer that matches. If two seem to match, the earlier one wins:
+
+<Flow title="Four questions, in order" direction="down">
+
+1. **Code or data must stay on your computer?** Then an open-source agent (Cline or OpenCode) with a local model through Ollama or LM Studio.
+2. **Already pay for Claude, ChatGPT or Google's AI plan?** Then Claude Code, Codex or Antigravity respectively: your subscription already covers it.
+3. **Is your budget $0?** Then an open-source agent with a free or local model. The free tiers of Codex and Antigravity also start at $0, with tighter limits.
+4. **Otherwise:** Claude Code or Codex on the entry-level paid plan. Try the other one for a week before you commit.
+
+</Flow>
+
+Whatever you pick, write the choice and the reason in `DECISIONS.md` in your project. Future you will want to know why.
+
+## In the real world
+
+- **[Aider LLM Leaderboards](https://aider.chat/docs/leaderboards/)**: the open-source agent Aider gives the same 225 coding exercises, in six programming languages, to many models and publishes the scores. The wide spread shows that the model behind an agent matters, and the rankings change as new models arrive.
+- **[Block introduces codename goose](https://block.xyz/inside/block-open-source-introduces-codename-goose)**: in January 2025, Block (the company behind Square and Cash App) released its agent Goose as open source. It works with the model you choose and connects to tools through MCP. Open-source agents are serious tools built by serious companies.
+
+## Optional: try three side by side
+
+If the four questions above already gave you an answer, start with that one agent and skip this step. If you are torn, or you want a second agent for reviews later, run a mini coder comparison on your own computer:
+
+<Video id="OnCep-HlMzI" title="Cursor vs Claude Code vs Codex (I Built the Same App 3 Times)" creator="Jan Marshal" why="A side-by-side build that mirrors this exercise." />
+
+<Checklist id="choosing-your-agent-try" title="Try three side by side">
+
+- Make three empty folders: `test-a`, `test-b`, `test-c`.
+- Open a different agent in each (free tiers are fine) and give each **exactly the same request**, for example: *"Build a one-page web app where I type a list of tasks and can tick them off. Save the list in the browser. Explain how to run it."*
+- For each, note: Did it work the first time? Did it explain itself in words you understood? How often did it ask you something? How did it feel?
+- Keep the one that fits you as your main agent. Keep a second one around for reviews: a different agent is a great second pair of eyes.
+
+</Checklist>
+
+Then paste the **Tell your agent** prompt below into your chosen agent to record the decision.
+

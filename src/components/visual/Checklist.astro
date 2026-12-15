@@ -1,0 +1,35 @@
+---
+// A tickable checklist written as a Markdown list. Ticks are saved in this browser only.
+interface Props { id: string; title?: string }
+const { id, title } = Astro.props;
+---
+<figure class="checklist" data-checklist={id}>
+  <figcaption class="vis-title">{title ?? 'Checklist'} <span class="muted checklist-count" data-check-count></span></figcaption>
+  <div class="checklist-body"><slot /></div>
+</figure>
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-checklist]:not([data-ready])').forEach((box) => {
+      box.dataset.ready = '1';
+      const key = `sfh-check:${box.dataset.checklist}`;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+      const items = [...box.querySelectorAll('.checklist-body li')];
+      const count = box.querySelector('[data-check-count]');
+      const update = () => { count.textContent = `${items.filter((li) => li.classList.contains('checked')).length} of ${items.length} done`; };
+      items.forEach((li, n) => {
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.setAttribute('aria-label', li.textContent.trim().slice(0, 80));
+        cb.checked = !!saved[n];
+        li.classList.toggle('checked', cb.checked);
+        cb.addEventListener('change', () => {
+          saved[n] = cb.checked; li.classList.toggle('checked', cb.checked); update();
+          try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
+        });
+        li.prepend(cb);
+      });
+      update();
+    });
+  })();
+</script>

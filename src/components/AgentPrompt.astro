@@ -1,0 +1,22 @@
+---
+// "Tell your agent": a prompt the reader copies into Claude Code, Codex, Antigravity or similar.
+interface Props { prompt: string }
+const { prompt } = Astro.props;
+---
+<div class="agent-box">
+  <div class="row">
+    <strong>🤖 Tell your agent</strong>
+    <button class="btn secondary" type="button" data-copy>Copy</button>
+  </div>
+  <pre>{prompt}</pre>
+  <p class="muted" style="margin:0;font-size:.88rem">Paste this into your coding agent from inside your project folder.</p>
+</div>
+<script is:inline>
+  document.querySelectorAll('[data-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const text = b.closest('.agent-box').querySelector('pre').textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1800);
+    });
+  });
+</script>

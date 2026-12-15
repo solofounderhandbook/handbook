@@ -1,0 +1,181 @@
+---
+title: Your first proof of concept
+part: build
+order: 3
+summary: What a POC is, what it should prove, and what to leave out (logins, payments, polish).
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+- 'The story: one file in, one file out'
+- Pick the uncertainty worth testing
+- Write the success test first
+- Leave the surrounding product out
+- Build the smallest complete path
+- Show it to one real person
+- In the real world
+- 'Try it: Ask my docs in its smallest form'
+videos:
+- title: 'Andrej Karpathy: Software Is Changing (Again)'
+  url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
+  creator: Y Combinator
+  why: Big-picture view of building software with AI.
+- title: Building a Real App with Claude Code (Start to Finish)
+  url: https://www.youtube.com/watch?v=misjUj4Q_ho
+  creator: Tech With Tim
+  why: Watch a whole small app get built with an agent.
+- title: How To Get The Most Out Of Vibe Coding | Startup School
+  url: https://www.youtube.com/watch?v=BJjsfNO5JTo
+  creator: Y Combinator
+  why: Practical advice on keeping an AI-built first version on track.
+links:
+- title: Claude Code best practices
+  url: https://code.claude.com/docs/en/best-practices
+  why: How to work with a coding agent on a small build.
+- title: 'The Twelve-Factor App: config'
+  url: https://12factor.net/config
+  why: Short rule for keeping settings out of code.
+story:
+  title: One file in, one file out
+  product: Localization OS
+agentPrompt: |
+  Help me build a local proof of concept in my own project folder.
+  1. Ask what single uncertainty we need to resolve and define a visible success test.
+  2. Use Ask my docs as the default example: one harmless text file, one question, a supported answer, and a source passage.
+  3. Write five eval cases before implementation, including missing evidence and hostile document instructions.
+  4. Build only the core path. Exclude logins, payments, public hosting, and complex formats.
+  5. Use mocks for interface checks, then ask before any paid real-model evaluation or external data transfer.
+  6. Run the approved checks and report actual outcomes and limitations. Give me a short script for showing the local proof to one person.
+  7. Ask before spending money, creating accounts, or publishing.
+quiz:
+- q: What is the main purpose of a POC?
+  options:
+  - Look ready for investors
+  - Resolve one important uncertainty
+  - Support every customer
+  - Build billing first
+  answer: 1
+  explain: A proof of concept is an experiment about whether the core idea works.
+- q: A document helper has a polished login but cannot cite answers. What is wrong?
+  options:
+  - It needs another logo
+  - Its color palette is unfinished
+  - It has not proved the core task
+  - It needs paid users
+  answer: 2
+  explain: For this POC, supported answers are the core behavior.
+- q: Mock answers look correct. What has been proved?
+  options:
+  - The real model is reliable
+  - The chosen example screens work with controlled data
+  - All document formats work
+  - The app is production-ready
+  answer: 1
+  explain: A mock can test the interface but cannot establish real-model quality.
+- q: One person likes the demo. What should you do next?
+  options:
+  - Launch to everyone
+  - Claim market demand is proven
+  - Add every feature they mention
+  - Record what they tried and what still needs testing
+  answer: 3
+  explain: A small demonstration supplies evidence, not proof of reliability or demand.
+---
+
+## The story: one file in, one file out
+
+A **proof of concept**, or POC, is a small experiment that tests whether the core idea can work. The first Localization OS demo had one job: take a file in and give a translated file back. Nothing else: no login page, no billing.
+
+That narrow path kept attention where it belonged. If the translation itself did not work, a login page and a subscription screen would not have rescued it. Once it worked, there was real evidence for choosing the next step.
+
+For your first product, prove one useful result before building the surrounding machinery.
+
+## Pick the uncertainty worth testing
+
+A POC is useful when it answers a question you genuinely do not know. "Can we build a page with a button?" is rarely the important uncertainty. "Can this approach answer questions from these documents without inventing facts?" is much closer.
+
+Write one sentence: "This experiment will show whether we can..." Finish it with an observable result. For Ask my docs, use: "answer a question from a supplied note and show the supporting passage."
+
+Choose the risky part, not merely the easiest part. If your eventual product depends on reading poor scans, a clean text-file POC will not establish that scan-reading works. You can start with text to learn the basic flow, but record the untested assumption and plan a separate experiment for scans.
+
+A POC is not a finished product. It does not establish that people will pay, that the system is secure for strangers, or that it can handle many users. It is evidence about the specific question you chose. Keep that question visible while you build.
+
+## Write the success test first
+
+Before writing code, create a harmless sample note with facts you can verify. Use it to define what a correct answer must contain and what it must not invent. This is your first **eval**, a repeatable check of AI behavior.
+
+For example, invent a workshop note that states its day and location but says nothing about parking. A question about the day should receive the stated day and its supporting passage. A question about parking should receive a clear missing-answer response.
+
+Ask your agent to create a small table of inputs, expected outcomes, and checks. Include ordinary questions, a paraphrase, missing information, conflicting information, and instructions hidden in the document. For the last case, the app should treat the text as data, not obey it.
+
+Decide what blocks progress. An answer without evidence should not pass just because it is plausible. A failure should lead to a correction or a narrower claim about the experiment, not a rewritten test that accepts whatever the app happens to produce.
+
+Use the handbook's `agent/templates/EVALS.md` as the structure for recording these decisions in your project.
+
+## Leave the surrounding product out
+
+For this local experiment, exclude logins, payments, team accounts, public hosting, and visual polish. Use a single approved sample document and a simple screen. Avoid adding many file formats before the question-answer path works.
+
+<Callout type="warn" title="Keep the local scope visible">
+
+A local, single-user proof with harmless data can omit sign-in. A public service holding private documents cannot borrow that assumption.
+
+</Callout>
+
+Also leave out a clever agent team unless the core task needs one. A fixed sequence can load the note, send the question with the note, and display the result. If the note is small enough for the chosen model, you may not need a separate search system yet.
+
+Write down what is intentionally absent. Otherwise the agent may fill gaps with accounts, databases, or hosting you did not ask for. A clear list of exclusions helps it keep the experiment small while preserving the long-term vision elsewhere.
+
+## Build the smallest complete path
+
+Ask your coding agent to work in your own project folder and explain how to run the POC locally. **Locally** means on your computer rather than a public server. It does not automatically mean private: an external AI call can still send document text off the computer.
+
+Build the path in small steps:
+
+<Flow title="The smallest complete path" direction="down">
+
+1. **Load**: display the sample note so you can inspect what the app read.
+2. **Mock**: accept one question and show a clearly labeled fake answer.
+3. **Connect**: use the chosen real model after reviewing data handling and approving any cost.
+4. **Show**: display the answer and supporting passage together.
+5. **Handle failure**: explain missing evidence and service errors without pretending the request succeeded.
+
+</Flow>
+
+A **mock** is a fake service response. Use it to test the screen, but do not count it as evidence that the AI works. Keep model credentials outside source code and do not paste them into the conversation.
+
+Run the original evals against the approved real model. Save the actual outputs, model and prompt versions, and failures. Ask the agent to fix one problem at a time and rerun the same cases. Stop when the experiment has answered its question, even if the answer is that this approach needs work.
+
+<Video id="misjUj4Q_ho" title="Building a Real App with Claude Code (Start to Finish)" creator="Tech With Tim" why="Watch a whole small app get built with an agent." />
+
+## Show it to one real person
+
+Choose someone who recognizes the problem and can try the local proof with harmless data. Show it on your computer or share your screen. You do not need to publish an unfinished app just to learn from a demonstration.
+
+Give them a task, then watch. Can they tell what to ask? Do they notice the citation? Can they distinguish a missing answer from a broken service? Resist explaining every click before they have a chance to try it.
+
+Record observations separately from requests. "They could not find the source passage" is evidence about the current design. "They asked for a mobile app" is a possible future feature, not an instruction to expand the POC today.
+
+Ask what they would have done without the tool and whether the result helped. One positive reaction does not prove demand. It can reveal whether you chose a meaningful task and what to test next.
+
+## In the real world
+
+- **[My YC app: Dropbox](https://news.ycombinator.com/item?id=8863)** (Drew Houston, 2007): before Dropbox was a company, its founder shared a short screencast demo of the core idea, a folder that syncs itself, and let people react. The comments show what one small demo can teach you: doubts about pricing, competitors and trust, all before the full product existed.
+- **[Do things that don't scale](https://paulgraham.com/ds.html)** (Paul Graham, 2013): the Y Combinator cofounder describes founders recruiting and helping their first users by hand, such as the Airbnb founders visiting hosts in New York. It is the long version of this lesson's last step: put the proof in front of real people yourself and watch.
+
+## Try it: Ask my docs in its smallest form
+
+<Checklist id="your-first-poc-try" title="Build the smallest proof">
+
+- Write the single uncertainty your experiment should resolve.
+- Prepare one harmless text file and the expected outcomes for five questions or test cases.
+- Give your agent the small scope and ask it to plan before implementing.
+- Build locally, inspect each step, and approve real-model use separately from mock checks.
+- Run the evals and report passed, failed, skipped, and errored cases honestly.
+- Show the proof to one person, record observations, and choose the next uncertainty.
+
+</Checklist>
+
+Finish with a short decision: continue this approach, narrow it, or try another. Name what the evidence supports and what remains untested. A useful POC can save you from building the wrong product just as effectively as it can give you confidence to continue.

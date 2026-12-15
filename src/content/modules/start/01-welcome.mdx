@@ -1,0 +1,181 @@
+---
+title: How this handbook works
+part: start
+order: 1
+summary: What you will build, how the lessons work, and how to bring your AI coding agent along.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "From translation to a software company"
+  product: "Patois Labs"
+outline:
+  - "The story: from translation to a software company"
+  - "Who this is for"
+  - "What you will build"
+  - "How a lesson works"
+  - "Pick your path"
+  - "Connect your coding agent"
+  - "Trust, but verify"
+  - "In the real world"
+  - "Try it: meet the worked example"
+agentPrompt: |
+  I'm starting The Solo Founder Handbook (solofounderhandbook.com). Please:
+  1. Read https://solofounderhandbook.com/llms.txt and tell me, in three sentences, what the handbook will help me do.
+  2. Create a new, empty folder for my product idea (ask me for a short name first) and work only inside it.
+  3. Run the founder intake interview from the handbook, one question at a time, and write my answers to FOUNDER-BRIEF.md.
+  4. From my answers, list the five lessons I should read first, and why each one matters for me.
+  Do not install anything, create accounts or spend money yet. Ask me first.
+videos:
+  - title: "Andrej Karpathy: Software Is Changing (Again)"
+    url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
+    creator: Y Combinator
+    why: A clear big-picture talk on why plain English is now a way to program.
+  - title: How To Get The Most Out Of Vibe Coding | Startup School
+    url: https://www.youtube.com/watch?v=BJjsfNO5JTo
+    creator: Y Combinator
+    why: Practical habits for building a product by directing an AI agent.
+  - title: Large Language Models explained briefly
+    url: https://www.youtube.com/watch?v=LPZh9BOjkQs
+    creator: 3Blue1Brown
+    minutes: 8
+    why: A short, friendly picture of what the AI behind your agent actually is.
+links:
+  - title: Claude Code overview
+    url: https://code.claude.com/docs/en/overview
+    why: The official starting page for one popular coding agent.
+  - title: AGENTS.md
+    url: https://agents.md
+    why: The simple file format many coding agents read, which this handbook also uses.
+  - title: Astro docs
+    url: https://astro.build
+    why: The tool this handbook site is built with, if readers get curious.
+quiz:
+  - q: "You already know how to use Git. What's the fastest way to make the handbook skip that lesson?"
+    options: ["Read it anyway, every word", "Tell the path page what you already know, so it hides lessons that only teach that", "Delete the lesson", "Ask your agent to read it for you"]
+    answer: 1
+    explain: "The path page hides lessons you don't need. You can still open any of them later."
+  - q: "What is the 'Tell your agent' box in each lesson for?"
+    options: ["Decoration", "A prompt you copy into your own coding agent so it does the lesson's 'Try it' in your project", "A login form", "A way to contact the author"]
+    answer: 1
+    explain: "Each lesson ends with a ready-made prompt. Your agent does the setup; you make the decisions."
+  - q: "Your agent says it has read the handbook. Where did it most likely start?"
+    options: ["The quiz answers", "/llms.txt, the short guide written for agents", "A screenshot of the home page", "Your browser history"]
+    answer: 1
+    explain: "/llms.txt tells an agent where to start. /llms-full.txt has every lesson as plain text, and the agent/ folder has the interview, decision trees and templates."
+  - q: "Your agent tells you a feature works. What does this handbook suggest you do?"
+    options: ["Believe it and move on", "Ask it to show you: run the app, run the tests, or open the page", "Rewrite the feature yourself", "Switch to another agent"]
+    answer: 1
+    explain: "Trust, but verify. Agents are very capable and sometimes confidently wrong, so you build habits that check their work."
+---
+
+## The story: from translation to a software company
+
+Patois Labs is a one-person company. Brent, who writes this handbook, came from the localization industry: translation and language services. He has no computer science degree.
+
+Today the company builds and runs real software: **Localization OS**, a translation management system that is open source; **CAT OS**, a workspace app for translators, and **ChatterCAT**, its hosted, voice-driven version; **Bilingua**, an engine that reads and writes about 70 file formats; and this handbook. All of it was built by directing AI coding agents.
+
+That did not happen by magic. It took learning what to ask for, how to check the results, and which mistakes cost money. This handbook is those lessons, written down. **If someone from translation can do it, so can you.**
+
+## Who this is for
+
+This handbook is for founders who have **never shipped software**. Maybe you have an idea, some customers, or deep knowledge of an industry, but no technical co-founder and no budget for a team.
+
+You do not need to learn to program first. You need to learn to:
+
+- **Describe** what you want clearly enough for an AI to build it.
+- **Check** that what it built actually works.
+- **Decide** the things only you can decide: what to build, what to spend, what to publish.
+
+<Video id="LCEmiRjPEtQ" title="Software Is Changing (Again)" creator="Y Combinator" why="A clear big-picture talk on why plain English is now a way to program." />
+
+If you already write code, you can still use this. The path filter (below) hides what you already know.
+
+## What you will build
+
+By the end you will have taken one product idea from a blank folder to something real people can use:
+
+- A **coding agent** set up on your computer: an AI that reads your project, edits files and runs commands for you.
+- A project folder tracked by **Git**, the tool that keeps every version of your work so you can always go back.
+- A first working version (a **proof of concept**: the smallest thing that proves your idea works).
+- Tests that check it automatically, a basic security pass, and a way to put it online.
+- Your decisions written down in plain files, so you never have to rebuild because you forgot why you chose something.
+
+## How a lesson works
+
+Every lesson has the same shape, so you always know where you are:
+
+<Flow title="The shape of every lesson" direction="down">
+
+1. **The story**: A real thing that happened at Patois Labs, good or bad. It is the hook, not the lesson.
+2. **The steps**: Each heading on the page is one step. Click through them in order. One idea per step.
+3. **Try it**: Something you can do today, usually by asking your coding agent.
+4. **Tell your agent**: A ready-made prompt in a box. Copy it into your agent to do the "Try it" in your project.
+5. **Quiz**: Four or five questions that test judgment, not memory. If one surprises you, reread that step.
+6. **Videos and links**: Outside material if you want to go deeper. We link to it; we never copy it.
+
+</Flow>
+
+Every lesson also shows when its facts were last checked. AI tools and prices change fast, so the site warns you when a lesson is getting old.
+
+## Pick your path
+
+You do not need every lesson. On the **Choose your path** page you tell the handbook three things:
+
+<Cards title="Three questions">
+
+- **What you are building**: a web app, a mobile app, a desktop app, an API, or something just for you.
+- **What you already know**: the terminal, Git, coding agents, how AI models work, deploying, running a company.
+- **Which computer you use**: Windows, Mac or Linux.
+
+</Cards>
+
+It then hides lessons you don't need. Your answers stay in your browser: no account, nothing sent anywhere. You can still open any hidden lesson, and "Show me everything" brings them all back.
+
+## Connect your coding agent
+
+This handbook has **two audiences**: you, and your coding agent. The same lessons are written so an agent can read them too:
+
+- **`/llms.txt`**: a short guide for agents. It says where to start and how to use the handbook. (The name follows a common convention for files written for AI models.)
+- **`/llms-full.txt`**: every lesson as plain text in one file.
+- **The `agent/` folder** in the handbook's repository: an intake interview, decision trees (structured choices with a recommended default), skills, and templates for files like `FOUNDER-BRIEF.md` and `DECISIONS.md`.
+
+Point your agent at it and it will interview you one question at a time, help you make each setup decision, and write the answers into your own project folder. The **For coding agents** page has a one-paragraph starter prompt. Your agent recommends; you decide.
+
+## Trust, but verify
+
+One idea runs through every lesson: **your agent is a very capable helper that is sometimes confidently wrong.**
+
+You will not read every line of code it writes. Nobody does anymore. Instead you will learn to build checks that do the reading for you: tests, reviews by a second agent, and hard stops before anything that spends money, touches customer data, or can't be undone.
+
+<Callout type="key" title="One habit">
+
+When your agent says "done", ask it to **show you**.
+
+</Callout>
+
+The *Trust, but verify* lesson covers this in detail.
+
+<Video id="BJjsfNO5JTo" title="How To Get The Most Out Of Vibe Coding" creator="Y Combinator" why="Practical habits for building a product by directing an AI agent." />
+
+## In the real world
+
+- **[The /llms.txt proposal](https://llmstxt.org/)**: in September 2024, Jeremy Howard proposed a small file that gives AI agents a short, clean guide to a website. This handbook's `/llms.txt` follows that idea, which is why your agent can read these lessons directly.
+- **[Stripe's llms.txt](https://docs.stripe.com/llms.txt)**: Stripe, a large payments company, publishes a guide for coding agents at the top of its documentation, with instructions written for them. Writing for agents as well as people is becoming normal, so the habits you learn here carry over to the tools you will use.
+
+## Try it: meet the worked example
+
+Throughout the handbook, one example product grows lesson by lesson: **Ask my docs**. It is an app that answers questions about your own documents. You give it a folder of files (manuals, notes, policies), ask a question in plain words, and it finds the right passages and answers with a link to the source.
+
+We picked it because it touches almost everything a modern AI product needs, at a size one person can build.
+
+<Checklist id="welcome-try" title="Try it">
+
+- Go to the **Choose your path** page and save your answers.
+- Open your coding agent if you have one (if not, the next lesson, *Your first hour*, gets you there).
+- Copy the **Tell your agent** prompt below into it. It will read the handbook, run the intake interview and suggest your first five lessons.
+- Keep the `FOUNDER-BRIEF.md` it writes. Every later lesson builds on it.
+
+</Checklist>

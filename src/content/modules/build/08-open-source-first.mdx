@@ -1,0 +1,170 @@
+---
+title: Search open source first
+part: build
+order: 8
+summary: Have your agent survey GitHub for projects like yours before you build from scratch.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+- 'The story: the library we had to replace'
+- Search before you ask for a build
+- Compare options on your actual task
+- Read the license before integrating
+- Check safety beyond stars
+- Fork it or build beside it?
+- In the real world
+- 'Try it: compare three candidates'
+videos:
+- title: Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)
+  url: https://www.youtube.com/watch?v=SX1VtT2rKs8
+  creator: Dots and Arrows
+  why: Clear tour of the common licenses and what each allows.
+links:
+- title: Choose a License
+  url: https://choosealicense.com/
+  why: Plain-language summaries of the common open-source licenses.
+- title: Open Source Guides
+  url: https://opensource.guide/
+  why: GitHub's guides to how open source projects work.
+- title: GitHub glossary
+  url: https://docs.github.com/en/get-started/learning-about-github/github-glossary
+  why: Short definitions of fork, clone, star and other terms.
+story:
+  title: The library we had to replace
+  product: Localization OS
+agentPrompt: |
+  Survey open-source options before I build this feature in my own project.
+  1. Ask what core behavior and deployment model I need, then find three relevant projects from their official sources.
+  2. Compare fit, license at the proposed version, maintenance, dependencies, security reporting, and data export.
+  3. Explain obligations for my intended use and flag legal uncertainty. Do not treat a public repo or star count as permission or proof of safety.
+  4. Recommend reuse, a small fork, an integration beside the project, or a custom build, with reasons.
+  5. If a local experiment is appropriate, inspect installation instructions first and use harmless data without production credentials.
+  6. Save the comparison and a proposed evaluation. Do not publish code or change this project's license.
+  7. Ask before spending money, creating accounts, or publishing.
+quiz:
+- q: A public repository has no license. What should you assume?
+  options:
+  - Anything may be copied
+  - It is automatically MIT
+  - Permission for reuse has not been established
+  - The agent can choose its license
+  answer: 2
+  explain: Public visibility does not itself grant a software license.
+- q: Which statement about GPL and AGPL is useful?
+  options:
+  - They forbid all commercial use
+  - Their source-sharing obligations depend on the license and how you use or distribute covered work
+  - They are identical to MIT
+  - They always require publishing unrelated company code
+  answer: 1
+  explain: Read the exact license and intended integration instead of relying on blanket claims.
+- q: A project has many stars. What does that prove?
+  options:
+  - People have expressed interest, not that it is safe
+  - Every dependency is audited
+  - It has no vulnerabilities
+  - It is licensed for your use
+  answer: 0
+  explain: Popularity is a discovery signal, not a security or license review.
+- q: What is a major cost of a heavily modified fork?
+  options:
+  - You cannot save files
+  - You lose all copyright notices automatically
+  - It cannot run locally
+  - Keeping your changes compatible with upstream fixes
+  answer: 3
+  explain: A fork gives control but can create ongoing maintenance work.
+---
+
+## The story: the library we had to replace
+
+Open-source code can save you from rebuilding something that already works. But permission to use it comes from its license, the terms attached to the code. That check belongs before you build a dependency into your product.
+
+Before Localization OS could be open-sourced, we had to rip out a PDF library and replace it, because its license did not fit the plan. Today Localization OS also has a test that fails the build if any dependency has a GPL-family license, so a problem like that is caught the day it arrives. That rule fits the goals of that project; it is not a verdict that those licenses are bad.
+
+For your project, check whether the license fits your intended use while changing course is still cheap.
+
+## Search before you ask for a build
+
+Before asking your agent to invent a tool, ask it to search for existing projects that solve the same problem. A **dependency** is software your project relies on. It might handle a small task, such as reading a file, or supply most of an application.
+
+Describe the behavior you need rather than searching only for your product name. For Ask my docs, investigate document readers, search tools, and citation examples as separate pieces. You may find a useful library without finding a whole product that matches your vision.
+
+Use official project repositories and documentation. A **repository** is the folder and history where a project's code is kept. Check that it is actually the maintainer's project, not a lookalike download page or an abandoned copy.
+
+Ask for a short list with reasons. Three relevant options are more useful than a long catalog you cannot evaluate. Include building the small feature yourself as a comparison, especially if existing projects bring much more machinery than you need.
+
+## Compare options on your actual task
+
+Have your agent build a comparison around the same requirements. A useful table might include:
+
+| Question | Evidence to collect |
+|---|---|
+| Does it do the core task? | Official example and a small local test |
+| Can we use it as intended? | License for the exact version and dependencies |
+| Is it maintained? | Releases, issue responses, and security guidance |
+| Can we operate it? | Installation, updates, backups, and resource needs |
+| Can we leave it later? | Export formats and the size of the integration |
+
+A project can be excellent and still be wrong for you. A large platform may require several services to run a feature you only need occasionally. A small library may fit neatly but leave you responsible for its user interface and storage.
+
+Test the same sample inputs across candidates. Use the evals you already wrote for the product. Record what worked, what failed, and what you did not test. Do not let a good README, the project's introductory document, substitute for trying your core task.
+
+## Read the license before integrating
+
+This is general educational guidance, not legal advice. License obligations depend on the exact license, version, modifications, distribution, and relationship between components. Get qualified advice when the answer affects your business model.
+
+**Permissive licenses** generally allow broad reuse while retaining required notices. The [MIT License](https://opensource.org/license/mit) allows reuse and requires its copyright and permission notice in copies or substantial portions. [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) adds explicit patent terms and requirements concerning notices and modified files. Read its redistribution conditions, including applicable NOTICE handling. Both sources were checked 2026-12-15.
+
+<Video id="SX1VtT2rKs8" title="Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)" creator="Dots and Arrows" why="Clear tour of the common licenses and what each allows." />
+
+**Copyleft licenses** require covered work to preserve specified freedoms under certain conditions. The GPL permits commercial use. Distributing covered software can require providing corresponding source under its terms. That is different from a blanket ban on selling software or a rule that every private use must be published. See the [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html), checked 2026-12-15.
+
+The [GNU AGPL version 3](https://www.gnu.org/licenses/agpl-3.0.html) also addresses network use: if you modify the program, its network-interaction provision requires offering corresponding source to users who interact with that version remotely. It does not simply mean every unrelated piece of your company becomes public. Check the exact integration and obligations before offering a hosted product. Source checked 2026-12-15.
+
+A visible repository without a license is not automatic permission to reuse it. Inspect the license at the version you intend to use, plus dependencies, bundled assets, and any separate commercial terms. An agent's confident summary is a starting point for review, not a substitute for the actual license.
+
+## Check safety beyond stars
+
+A **star** on GitHub is a signal that someone bookmarked or liked a project. It is not a security audit. An old project can be stable or abandoned; frequent commits can be useful work or noise. Look at the substance.
+
+Ask your agent to review installation commands before running them. Notice whether they download and execute additional scripts, request broad credentials, or change system settings. Use a disposable environment and harmless data for the first test. Do not give an unfamiliar project access to production accounts just to see its welcome screen.
+
+Check release notes, dependency warnings, security-reporting instructions, and how maintainers respond to serious issues. Ask the agent for a focused code review of the integration boundary, including file access, outgoing network calls, and secret handling.
+
+A clean automated scan does not prove the code is safe. Keep dependencies pinned to known versions, which means recording the specific versions your project uses, and make updates deliberately with tests. Open source lets you inspect the code; it does not guarantee someone has inspected every line for you.
+
+## Fork it or build beside it?
+
+A **fork** is your own copy of a project that can develop separately. **Upstream** is the original project from which you take changes. Forking gives you control, but your modifications can make future security fixes and updates harder to merge.
+
+<Cards title="Choose how to build on what exists">
+
+- **Build beside it**: prefer a documented extension point or API when it meets your needs. Keep your code separate and integrate through a supported interface. This often reduces maintenance, but the relationship between pieces still matters for license obligations.
+- **Fork it**: choose a fork when the original project cannot support your changes and you are willing to maintain them. Keep modifications small and documented. Consider contributing suitable fixes upstream after reviewing what you may share.
+- **Build the small piece yourself**: choose a custom build when the feature is small, existing options fit poorly, and you can maintain the result. Searching first gives you evidence for that choice.
+
+</Cards>
+
+## In the real world
+
+- **[kik, left-pad, and npm](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm)** (npm, March 2016): a developer pulled a small package called left-pad, along with 272 others, from the npm registry. Projects that depended on it, often without knowing, through other packages, started failing hundreds of times a minute until npm restored it about two and a half hours later. Every dependency is a small bet on someone else, so know what you rely on and how you would replace it.
+- **[HashiCorp adopts the Business Source License](https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license)** (HashiCorp, August 2023): the company behind the popular tool Terraform moved future releases from an open-source license to a more restrictive one. Other companies responded by creating **[OpenTofu](https://opentofu.org/)**, a fork now run under the Linux Foundation. A license can change in a later version, so check it at the version you use and again when you upgrade.
+
+## Try it: compare three candidates
+
+<Checklist id="open-source-first-try" title="Compare three candidates">
+
+- Describe the core behavior and how you intend to run or distribute the product.
+- Ask your agent to find three relevant projects from official sources.
+- Check each license before installation or integration, including important dependencies.
+- Compare maintenance, safety, operational work, and exit options.
+- Try the best candidate with harmless data and your existing eval cases.
+- Record whether you will reuse it, fork it, integrate beside it, or build the small piece yourself.
+
+</Checklist>
+
+Save source links, checked versions, dates, and unresolved questions. Revisit the decision when a dependency or deployment model changes. Good reuse starts with a fit you can explain and continues with maintenance you are prepared to own.

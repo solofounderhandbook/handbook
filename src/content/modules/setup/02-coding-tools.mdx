@@ -1,0 +1,182 @@
+---
+title: "Coding tools and editors"
+part: setup
+order: 2
+summary: "Agents, editors, the terminal and Obsidian: what each is for, how to plug your AI subscription or API key into them, and why you should try three."
+status: draft
+lastVerified: 2026-12-15
+minutes: 8
+skipIfKnows: ["coding-agent"]
+productTypes: []
+story:
+  title: "Three coders, one bug"
+  product: "Localization OS"
+agentPrompt: |
+  Help me set up my coding tools. Ask me one question at a time:
+  1. Which computer I use (Windows, Mac or Linux) and which AI subscriptions I already pay for.
+  2. Then recommend one editor and one coding agent for a beginner, with a one-line reason each.
+  3. Walk me through installing them and signing in with my subscription (not an API key, unless I have no subscription).
+  4. Create a folder called tools-test with one small file, and show me how to open it in both the editor and the agent.
+  Record what we chose and why in DECISIONS.md.
+videos:
+  - title: "What is Claude Code?"
+    url: https://www.youtube.com/watch?v=fl1DSmwQKKY
+    creator: "Claude"
+    minutes: 3
+    why: "A three-minute official intro to one of the main coding agents."
+  - title: "Introducing the Codex app"
+    url: https://www.youtube.com/watch?v=HFM3se4lNiw
+    creator: "OpenAI"
+    minutes: 4
+    why: "A short official look at Codex."
+  - title: "Claude Code vs. Codex vs. Cursor vs. Local Models: What's the BEST Coding Tool? (2026)"
+    url: https://www.youtube.com/watch?v=drefNax1iUM
+    creator: "Marina Wyss - AI & Machine Learning"
+    minutes: 11
+    why: "A side-by-side comparison of the tools by what each is for."
+links:
+  - title: "Claude Code documentation"
+    url: "https://code.claude.com/docs/en/overview"
+    why: "Install steps for the terminal, VS Code, JetBrains and the desktop app."
+  - title: "Codex documentation"
+    url: "https://developers.openai.com/codex"
+    why: "OpenAI's coding agent: CLI, editor extension and app."
+  - title: "Google Antigravity"
+    url: "https://antigravity.google/"
+    why: "Google's agent-first editor."
+  - title: "Cursor (Grok Build)"
+    url: "https://grok.com/product/build"
+    why: "An AI-first editor built on VS Code. Renamed Grok Build on 2026-11-30; most people still call it Cursor. (checked 2026-12-15)"
+  - title: "Visual Studio Code"
+    url: "https://code.visualstudio.com/"
+    why: "The free editor most tutorials assume."
+  - title: "Zed"
+    url: "https://zed.dev/"
+    why: "A very fast editor that can host outside agents."
+  - title: "Obsidian"
+    url: "https://obsidian.md/"
+    why: "Notes stored as plain Markdown files your agent can read."
+  - title: "Cline"
+    url: "https://cline.bot/"
+    why: "An open-source agent for VS Code that works with almost any model, including local ones."
+  - title: "OpenCode"
+    url: "https://opencode.ai/"
+    why: "An open-source terminal agent that works with many providers."
+  - title: "OpenRouter"
+    url: "https://openrouter.ai/"
+    why: "One API key and one bill for hundreds of models."
+  - title: "Claude Code vs Cursor vs Codex vs Antigravity (The New Stack)"
+    url: "https://thenewstack.io/claude-code-vs-cursor-vs-codex-vs-antigravity-2026/"
+    why: "A 2026 side-by-side comparison. Check its date: these tools change monthly."
+quiz:
+  - q: "What's the difference between an editor and a coding agent?"
+    options: ["None, they are the same", "An editor shows and edits files; an agent plans and makes changes for you, often across many files", "Editors are only for experts", "Agents only work in the terminal"]
+    answer: 1
+    explain: "You read and review in the editor; the agent does the multi-step work. Most people use both side by side."
+  - q: "You already pay for a ChatGPT plan. What's usually the cheapest way to start with Codex?"
+    options: ["Buy API credits", "Sign in with your ChatGPT account", "Use a free trial of another tool", "Run a local model"]
+    answer: 1
+    explain: "Agents from the big labs let you sign in with the subscription you already have. API keys are pay-per-use and better for apps you build."
+  - q: "Why keep your notes in Obsidian as plain Markdown files?"
+    options: ["It's prettier", "Any coding agent can read them, so your plans and decisions become context", "It's required by GitHub", "It encrypts your notes"]
+    answer: 1
+    explain: "Plain Markdown in a folder is something every agent can open. Your project notes double as instructions."
+  - q: "What's the best way to choose between three agents?"
+    options: ["Read reviews", "Pick the most popular", "Give the same small task to each and compare the results", "Use whichever is free"]
+    answer: 2
+    explain: "Reviews age fast. Your own task, on your own computer, shows you which one fits how you work."
+---
+
+## The story: three coders, one bug
+
+At Patois Labs we wanted to know whether a free model running on our own server could fix real bugs as well as the big paid agents. So we built a habit we call a **coder comparison**: the exact same bug report goes to three coders at once, each in its own copy of the code.
+
+One was a local open model on the Strix Halo (our home AI server, a small mini PC), one was Astra (OpenAI's coding model) on Codex, and one was Gemini in Antigravity. A separate reviewer checked each result without knowing which coder made it: fixed, partly fixed, or not fixed.
+
+<Flow title="A coder comparison" direction="across">
+
+1. **One bug report**: the exact same one goes to every coder.
+2. **Three coders**: a local model, Codex and Antigravity, each in its own copy of the code.
+3. **Blind review**: a reviewer checks each result without knowing who made it.
+
+</Flow>
+
+The results surprised us more than once. The "best" agent on paper wasn't always best on our code, and the slowest one sometimes found the cleanest fix. 
+<Callout type="key" title="The lesson for you">
+
+Don't pick a tool from a review. Try three on your own work.
+
+</Callout>
+
+## Editor, terminal, agent: what each is for
+
+You'll hear these three words constantly. They do different jobs:
+
+- **Editor**: a program for viewing and changing files, with colors, search and a file tree. You'll use it to *read and review* what your agent did. Examples: VS Code, Cursor (Grok Build), Zed, JetBrains.
+- **Terminal**: a text window where you type commands. Agents use it to install things, run your app and run tests. You'll mostly watch it.
+- **Coding agent**: an AI that reads your project, makes a plan, edits files, runs commands and checks its own work, asking permission along the way. Examples: Claude Code, Codex, Antigravity's agent.
+
+Most people end up with **one editor and one main agent**, open side by side.
+
+## The main coding agents
+
+<Cards title="The main coding agents">
+
+- **Claude Code** (Anthropic): runs in the terminal, VS Code and JetBrains extensions, a desktop app and the web. You pay with a Claude subscription or API key.
+- **Codex** (OpenAI): runs in the terminal, an editor extension, a desktop app and the web. You pay with a ChatGPT plan or API key.
+- **Antigravity** (Google): runs in its own agent-first editor. You pay with a Google account and plan.
+- **Cursor (Grok Build)**: runs in its own editor (based on VS Code). You pay with a Cursor plan, or your own API keys.
+- **Cline, OpenCode** (open source): run in VS Code (Cline) or the terminal (OpenCode). You pay with any API key, or use a free local model.
+
+</Cards>
+
+All of them can build a working app for a beginner. They differ in how much they explain, how they ask for permission, which models they use, and how their usage limits feel day to day. The *Picking your AI coding agent* lesson goes deeper on choosing.
+
+<Video id="fl1DSmwQKKY" title="What is Claude Code?" creator="Claude" minutes={3} why="A three-minute official intro to one of the main coding agents." />
+
+<Video id="HFM3se4lNiw" title="Introducing the Codex app" creator="OpenAI" minutes={4} why="A short official look at Codex." />
+
+## Editors, and where Obsidian fits
+
+Pick **one editor** and stick with it for a while:
+
+- **VS Code**: free, everywhere, and the one most tutorials assume. Extensions add Claude Code, Codex, Cline and others.
+- **Cursor (Grok Build)** or **Antigravity**: editors with AI built in from the start. Good if you want everything in one window.
+- **Zed**: very fast; it can host outside agents like Claude Code inside the editor.
+- **JetBrains** (PyCharm, WebStorm and others): powerful, heavier, popular with professional developers.
+
+**Obsidian** isn't a code editor; it's a notes app. But it stores notes as plain Markdown files in a folder, which makes it a great **second brain for your agent**: put your product vision, customer notes and decisions there, and any agent can read them as context.
+
+## Connecting a tool to your AI
+
+There are four ways a tool can reach a model. You'll pick one per tool:
+
+<Flow title="Four ways to reach a model" direction="down">
+
+1. **Sign in with a subscription**: Claude, ChatGPT or Google. Simplest, and usually the best value while you build. The allowance resets over time.
+2. **An API key**: pay per token, with no allowance and no cap unless you set one. Best for AI features inside your product.
+3. **A router like OpenRouter**: one key and one bill for hundreds of models. Handy for trying models side by side.
+4. **A local model**: through Ollama or LM Studio. Free per use and private, but slower and less capable (see *Local AI*).
+
+</Flow>
+
+Open-source agents like Cline and OpenCode connect to local models easily. Treat every API key like a password: it goes in a `.env` file or the tool's settings, never in a commit or a chat message.
+
+## In the real world
+
+- **[SWE-bench](https://www.swebench.com/)**: a public benchmark that tests whether AI can fix real software issues collected from GitHub, with leaderboards for many models and agents. It gives a rough sense of progress, but your own code and your own task remain the best test.
+- **[OpenRouter rankings](https://openrouter.ai/rankings)**: ranks models by how many tokens people actually send through OpenRouter each week. A quick way to see which models are popular right now, before you try them on your own work.
+
+## Try it: three agents, one task
+
+Do a mini coder comparison of your own:
+
+<Checklist id="coding-tools-try" title="Three agents, one task">
+
+- Make three copies of a small, empty folder: `test-a`, `test-b`, `test-c`.
+- In each, open a different agent and give it **exactly the same request**, for example: *"Build a one-page web app where I type a list of tasks and can tick them off. Save the list in the browser. Explain how to run it."*
+- For each result, note: Did it work the first time? Did it explain itself in words you understood? How many times did it ask you something? How did it feel to use?
+
+</Checklist>
+
+Most agents can be tried on a free tier or the subscription you already have. Keep the one that fits **you**; record the choice and why in `DECISIONS.md`.

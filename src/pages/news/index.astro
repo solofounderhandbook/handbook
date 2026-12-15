@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getNews, fmtDate } from '../../lib/content';
+const issues = await getNews();
+---
+<Base title="What's happening in AI" description="A weekly, founder-friendly digest of new models, tools, evals and companies." current="news">
+  <div class="wrap read">
+    <section class="hero">
+      <h1>What's happening in AI</h1>
+      <p class="lede">Every week: the new models, tools, evals and companies worth knowing about, and why a solo founder should care.</p>
+    </section>
+    {issues.map((i) => (
+      <div class="news-item">
+        <p class="muted" style="margin:0">Week of {fmtDate(i.data.date)}</p>
+        <h3><a href={`/news/${i.id}/`}>{i.data.title}</a></h3>
+        <p>{i.data.summary}</p>
+      </div>
+    ))}
+  </div>
+</Base>

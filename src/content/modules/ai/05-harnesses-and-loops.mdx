@@ -1,0 +1,186 @@
+---
+title: Harnesses and agentic loops
+part: ai
+order: 5
+summary: "What Claude Code and Codex actually do: the loop of model, tool call, result, repeat."
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Same model, one setting, a wasted night"
+  product: "The Strix Halo"
+outline:
+  - "The story: same model, one setting, a wasted night"
+  - "What a harness is: the program around the model"
+  - "The loop: model asks, tool runs, result goes back"
+  - Watch one loop run, step by step
+  - "Context: what fits and what gets summarized"
+  - "Permissions: why agents ask before acting"
+  - In the real world
+  - "Try it: build a tiny loop yourself"
+agentPrompt: |
+  I want to see an agent loop with my own eyes. In a new folder called tiny-agent, please:
+  1. Write a short script (Python or TypeScript, whichever this project uses) that runs an agent loop: send a message and a list of tools to a model, and if the model asks for a tool, run it, send the result back, and repeat until the model gives a final answer. Stop after at most 5 rounds.
+  2. Give it two harmless tools: one that returns today's date, and one that lists the files in the tiny-agent folder. No tools that delete, write or send anything.
+  3. Print every step clearly: what the model asked for, what the tool returned, and the final answer.
+  4. Use a local model (Ollama or LM Studio) if I have one, or a free mock that returns scripted replies. Ask me before using any paid API key, and if I agree, keep it to one short run.
+  5. Run it once with the question "What is today's date, and how many files are in this folder?" and walk me through the printed steps in plain words.
+videos:
+  - title: How Claude Code actually works - the agent loop, step by step
+    url: https://www.youtube.com/watch?v=XMRVjsIpCZM
+    creator: LearnThatStack
+    why: Walks through the loop a coding agent runs, one step at a time.
+  - title: What are AI Agents?
+    url: https://www.youtube.com/watch?v=F8NKVhkZZWI
+    creator: IBM Technology
+    why: A short, plain definition of an agent and its parts.
+  - title: "How We Build Effective Agents: Barry Zhang, Anthropic"
+    url: https://www.youtube.com/watch?v=D7_ipDqhtwk
+    creator: AI Engineer
+    why: "An Anthropic engineer on keeping agents simple: a model, tools and a loop."
+links:
+  - title: Building effective agents (Anthropic)
+    url: https://www.anthropic.com/engineering/building-effective-agents
+    why: The standard read on simple agent designs and when to use them.
+  - title: How Claude Code works
+    url: https://code.claude.com/docs/en/how-claude-code-works
+    why: Official explanation of the loop, tools and context in a real harness.
+  - title: "Claude: how tool use works"
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works
+    why: The same loop from the API side, for when you build one into your product.
+  - title: Claude Agent SDK overview
+    url: https://docs.claude.com/en/api/agent-sdk/overview
+    why: The same harness as a library you can build on.
+quiz:
+  - q: "What is the difference between a model and a harness?"
+    options: ["They are the same thing", "The model predicts text; the harness is the program that feeds it context, runs its tool calls and keeps the loop going", "The harness is a bigger model", "The harness is the paid version"]
+    answer: 1
+    explain: "Claude Code, Codex and Cursor (Grok Build) are harnesses. The model inside only reads text and writes text; the harness does everything else."
+  - q: "The model replies with a request to run a test command. What happens next?"
+    options: ["The model runs it itself", "The harness runs the command (after asking you if needed) and sends the output back to the model", "Nothing until you copy it into a terminal", "The request is ignored"]
+    answer: 1
+    explain: "Models can't touch your computer. The harness runs tools and puts the results back into the context for the next step."
+  - q: "Your agent has been running for an hour, is compacting again and again, and hasn't changed any files. What should you do?"
+    options: ["Leave it overnight", "Stop it, look at what is filling the context, and restart with a smaller, clearer task", "Give it a bigger monitor", "Approve every permission automatically"]
+    answer: 1
+    explain: "A loop that keeps summarizing without progress is stuck. Fix what fills the context, then start fresh."
+  - q: "Why does a coding agent ask before running some commands?"
+    options: ["It's being polite", "Its permission settings require your OK for actions that could change or delete things, so you stay in control", "It doesn't know how", "To use up your time"]
+    answer: 1
+    explain: "Permissions are the harness's safety net. Loosen them for safe, repeated commands; keep them for anything risky."
+  - q: "Two tools use the same model but give you very different results. What's the most likely reason?"
+    options: ["Luck", "Their harnesses differ: different instructions, tools, context handling and settings", "One is broken", "One is in a different time zone"]
+    answer: 1
+    explain: "The harness decides what the model sees and what it can do. Same model, different harness, different results."
+---
+
+## The story: same model, one setting, a wasted night
+
+You may have met this run in the last two lessons. A coding model on the Strix Halo (our home AI server, a small mini PC) spent a night on a real bug and produced almost nothing. The model wasn't the problem. The problem was in the software around it.
+
+A setting in the model's **chat template** (the part that formats each message before the model sees it) quietly turned thinking up to the maximum. So 72 to 83 percent of everything the model wrote was hidden reasoning. The program running the model kept doing its job: when the context filled up, it summarized and carried on. Then it filled up again. On one task, about two-thirds of the time went to that cycle, with no code edits. Changing one setting fixed it.
+
+The lesson: the program around the model matters as much as the model. That program is called a **harness**, and once you understand it, a lot of agent behavior makes sense.
+
+## What a harness is: the program around the model
+
+A model on its own can do exactly one thing: read text and write text. It can't open a file, run a test or search the web. It doesn't remember yesterday.
+
+A **harness** is the program that wraps the model and does everything else. Claude Code, Codex, Cursor (Grok Build), Cline and Antigravity's agent are all harnesses. A harness:
+
+- **Builds the context**: your message, its own instructions, your rules files, the tool list, the conversation so far.
+- **Offers tools**: read a file, edit a file, run a command, search.
+- **Runs the tools** the model asks for, and sends back the results.
+- **Keeps the loop going** until the job is done or you stop it.
+- **Manages the window**: decides what to keep and when to summarize.
+- **Enforces permissions**: what it may do on its own and what needs your OK.
+
+This is why the same model can feel brilliant in one tool and clumsy in another.
+
+## The loop: model asks, tool runs, result goes back
+
+An **agent** is a model in a loop with tools. The loop is simple:
+
+1. The harness sends the model the context and a list of tools it may use.
+2. The model replies with either a final answer or a **tool call**: a structured request like "run `npm test`" or "read `src/app.py`."
+3. The harness runs the tool (asking you first if needed).
+4. The harness adds the result to the context and goes back to step 1.
+
+<Flow title="The agent loop" direction="across">
+
+1. **Context and tools**: the harness sends the model everything it needs.
+2. **Tool call**: the model asks, for example, "run `npm test`."
+3. **Result**: the harness runs it and adds the output to the context.
+4. **Repeat**: back to step 1, until the model gives a final answer.
+
+</Flow>
+
+<Video id="XMRVjsIpCZM" title="How Claude Code actually works - the agent loop, step by step" creator="LearnThatStack" why="Walks through the loop a coding agent runs, one step at a time." />
+
+That's it. Every "agentic" product, from coding agents to research agents, is a version of this loop. The model never touches your computer: it only asks. The harness does the work and reports back.
+
+Claude Code's docs describe the same loop in three phases that blend together: gather context, take action, verify results.
+
+## Watch one loop run, step by step
+
+Say you type: "The signup test is failing. Fix it." Here is what typically happens:
+
+| Turn | Model asks for | Harness returns |
+|---|---|---|
+| 1 | Run the test suite | 1 failing test, with the error message |
+| 2 | Search for the signup code | Two file paths |
+| 3 | Read the signup file | The file's contents |
+| 4 | Edit one line | "Edit applied" |
+| 5 | Run the tests again | All tests pass |
+| 6 | (no tool) Final answer | Shown to you |
+
+Six trips around the loop, and every result was added to the context. That is why long tasks fill the window: each file read and each test log stays in the conversation.
+
+You can watch this in any coding agent. Each tool call is shown as it happens, usually with a short label like "Read," "Edit" or "Bash."
+
+## Context: what fits and what gets summarized
+
+Every turn of the loop adds tokens, so the harness has to manage the window (see *Context*). Common techniques:
+
+- **Compaction**: summarize the conversation and continue from the summary. Claude Code does this automatically near the limit; `/compact` does it on demand.
+- **Clearing old tool results**: a long test log from 20 turns ago rarely matters now.
+- **Subagents**: send a side job to a helper with its own fresh window and get back only a short report.
+- **Loading on demand**: keep only tool names in context and load full tool details when they are used.
+
+Good harnesses also notice when they are stuck. Claude Code's docs describe stopping auto-compaction after a few failed attempts instead of looping forever. If you see repeated summaries with no progress, stop the run yourself and restart with a smaller task.
+
+## Permissions: why agents ask before acting
+
+Because the harness, not the model, runs every action, the harness is where safety lives. Most coding agents let you choose how much they may do alone. In Claude Code, `Shift+Tab` cycles through permission modes, including:
+
+<Cards title="Permission modes in Claude Code">
+
+- **Plan**: explore and propose a plan, change nothing.
+- **Manual**: ask before every edit and command.
+- **Accept edits**: edit files freely, ask before other commands.
+- **Auto**: a background check approves routine actions and blocks risky ones.
+
+</Cards>
+
+You can also allow specific safe commands (like running tests) so it stops asking about those. A good default for beginners: let it edit files and run tests freely, and keep it asking for anything that deletes, deploys, spends money or reaches outside your computer. *Guardrails* goes deeper.
+
+## In the real world
+
+- **Anthropic's simple coding agent** ([Raising the bar on SWE-bench Verified](https://www.anthropic.com/engineering/swe-bench-sonnet)): in early 2025, Anthropic beat the previous best score on a well-known coding benchmark with a harness of one prompt and just two tools, one to run commands and one to edit files. The post also notes that the same model scores very differently depending on the harness around it.
+- **mini-swe-agent** ([GitHub](https://github.com/SWE-agent/mini-swe-agent)): an open-source coding agent whose core loop is about 100 lines of Python and uses only the command line as its tool. Read it to see that the loop in this lesson really is the whole idea.
+
+## Try it: build a tiny loop yourself
+
+Seeing twenty lines of loop code removes a lot of mystery.
+
+<Checklist id="harnesses-and-loops-try" title="Try it">
+
+- Make a new folder called `tiny-agent` in a practice project.
+- Give your coding agent the prompt below. It writes a small script with two harmless tools (today's date, list files) and a loop capped at 5 rounds.
+- Use a local model or a mock so it costs nothing. If you choose a paid API, set a small spend limit first and run it once.
+- Run it and read the printed steps: model asks, tool runs, result goes back, repeat.
+- Now look at your coding agent with fresh eyes. It's the same loop, with more tools, better instructions and a lot of care around context and permissions.
+
+</Checklist>

@@ -1,0 +1,180 @@
+---
+title: "Testing: by hand, then by agent"
+part: build
+order: 5
+summary: Find bugs by hand, file them as issues, then teach your agent to test, file, diagnose and fix.
+status: draft
+lastVerified: 2026-12-15
+minutes: 12
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: real files found what small tests missed"
+  - Test the product by hand first
+  - Write an issue someone else can reproduce
+  - Turn TESTING.md into your playbook
+  - Give an agent eyes and a bounded task
+  - Fix the cause and keep a regression test
+  - In the real world
+  - "Try it: run one complete testing pass"
+story:
+  title: Real files found what small tests missed
+  product: Bilingua
+agentPrompt: |
+  Help me test this project using a clear playbook.
+  1. Read the existing tests and TESTING.md. If none exists, adapt the handbook's agent/templates/TESTING.md into this project's TESTING.md. Ask for the template if it is not available here.
+  2. Confirm the current version and preserve uncommitted work. Do not blindly pull or replace files in a shared working folder.
+  3. Define the core flow, expected results, edge cases, screen sizes and safe test data. Use mocks for routine paid-service calls.
+  4. Check which browser or computer-use tools are actually available. Test locally, capture relevant evidence and report blocked or untested flows honestly.
+  5. Draft a reproducible issue for each failure. Ask before publishing issues externally. Fix agreed issues on a branch, add a focused regression test and re-test the original steps.
+  6. Report passed, failed and untested flows with the tested version and remaining blockers. Ask before spending money, creating accounts or publishing. Never use real customer data or deploy during this pass.
+quiz:
+  - q: Small code tests pass but real customer-shaped files fail. What should you add?
+    options: [Only more tests using the same tidy sample, Realistic safe inputs and whole-flow checks, A new logo, A longer commit message]
+    answer: 1
+    explain: Small tests cover limited assumptions. Representative messy inputs reveal gaps between those assumptions and real use.
+  - q: Which bug report is most useful?
+    options: [It broke, The agent is bad, Export fails after these steps with this safe sample and expected result, Fix everything]
+    answer: 2
+    explain: Reproduction steps and expected behavior let another person or agent investigate the same failure.
+  - q: An agent cannot access the browser in its session. What should its testing report say?
+    options: [The browser flows are untested and the reason is stated, Everything passed because the code looks right, The product is ready to publish, No report is needed]
+    answer: 0
+    explain: Reading code is not evidence that a browser flow ran. Keep untested work visible.
+  - q: When should a bug issue be closed?
+    options: [When the agent starts editing, When a screenshot is attached, When a test is deleted, After the original failure is re-tested successfully]
+    answer: 3
+    explain: An edit is a proposed fix. Repeating the failing steps and running relevant checks provides evidence that it worked.
+videos:
+  - title: Claude Code Now Has Eyes | Playwright MCP Integration
+    url: https://www.youtube.com/watch?v=NjOqPbUecC4
+    creator: Eric Tech
+    why: Shows an agent driving a real browser to test an app.
+  - title: "Claude Code + Playwright: Test Any App in 10 Mins for $0"
+    url: https://www.youtube.com/watch?v=O4_0IaIZKFI
+    creator: Mansel Scheffel
+    why: A short walkthrough of agent plus Playwright testing.
+links:
+  - title: "Playwright: getting started"
+    url: https://playwright.dev/docs/intro
+    why: Official intro to the browser testing tool agents use.
+  - title: "GitHub: about issues"
+    url: https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues
+    why: How to track bugs and tasks as issues.
+  - title: Claude Code best practices
+    url: https://code.claude.com/docs/en/best-practices
+    why: Includes advice on giving an agent a way to check its work.
+---
+
+## The story: real files found what small tests missed
+
+A test checks what software does against an expected result. At Patois Labs, Bilingua was tested against 1,720 real-world files collected from the wild. That run found 28 bugs that the unit tests had missed. A **unit test** checks a small piece of code in isolation.
+
+The small tests were useful, but they could not represent every unusual file people might bring. Real files exercised combinations the tidy examples did not cover.
+
+For your product, check the intended journey with realistic, safe inputs as well as testing small pieces of code.
+
+## Test the product by hand first
+
+Manual testing means using the product yourself and looking for differences between what should happen and what does happen. Start with its core flow, the sequence that delivers its main value. For Ask my docs, that might be uploading a document, asking a question and opening the cited source.
+
+Write the expected result before clicking. “The page opens” is weaker than “I can upload a supported document and receive an answer whose source opens to the relevant passage.” The second statement gives you something useful to inspect.
+
+Try the ordinary case, then a few **edge cases**, unusual inputs or conditions near the limits of normal use:
+
+<Cards title="Edge cases to try">
+
+- **Input**: try empty input, a long title or a file of the wrong type.
+- **Repeated action**: click again while the first request is still running.
+- **Connection**: try a network failure halfway through a task.
+- **Saved work**: refresh after saving, then reopen the work.
+- **Access**: use a narrow screen or navigate with the keyboard.
+
+</Cards>
+
+Use invented or properly cleared test data. A realistic document does not need to contain a customer's private text. Confirm that email, billing and AI calls use safe test settings before trying a flow that could contact the outside world.
+
+Your job is also to notice confusion. A technically successful save can still leave a user unsure whether anything happened. Record that separately from crashes so the agent can distinguish a usability problem from a broken function.
+
+## Write an issue someone else can reproduce
+
+An **issue** is a recorded bug, task or question. GitHub Issues can serve as your first bug list. A local draft is fine before you have a tracker or permission to publish details externally.
+
+Give each distinct problem a clear title and include:
+
+1. The version you tested and relevant device or browser.
+2. The safe starting data and exact steps.
+3. What you expected.
+4. What actually happened.
+5. A screenshot or short log excerpt when it helps.
+6. How much the problem blocks the main task.
+
+For example: “Draft disappears after refreshing the editor” is a useful title. Explain whether you clicked Save first and whether a success message appeared. Those details narrow the investigation much more than “Saving is broken.”
+
+Remove tokens, personal data and private links from screenshots and logs. Keep a minimal sample that reproduces the failure. Check for an existing issue before opening another. A **blocker** is a problem serious enough to stop the planned release or test pass; agree on what earns that label.
+
+## Turn TESTING.md into your playbook
+
+`TESTING.md` is a plain Markdown document describing how to test this particular product. The handbook's starting template is `agent/templates/TESTING.md`. Copy it into your own project and replace the placeholders. Do not edit the handbook's shared template to describe your app.
+
+The template covers preparation, the core flow, edge cases, screen sizes, evidence, the fix loop and completion. Add the actual start command, how to prepare test data and what each successful result looks like. A list of buttons to click without expected results is not enough.
+
+The template begins by getting current code. In an active working folder, first check for unfinished changes and other writers. Do not blindly pull new code over ongoing work. Select the intended version, preserve work and use a separate checkout when needed.
+
+Include boundaries: local app only, test accounts only, no real messages, no purchases and no deployment. Explain how to reset test data so the next run starts from a known state. Record any steps that require a person, such as entering a sign-in code.
+
+Use the playbook as the meaning of “start testing.” Update it when a feature changes the core flow or a real bug reveals an important missing case. Keep it short enough to run rather than turning it into a wish list nobody completes.
+
+## Give an agent eyes and a bounded task
+
+A browser-driving tool lets an agent open pages, click controls, fill forms and inspect the result. [Playwright](https://playwright.dev/docs/intro) can automate browsers and run repeatable browser tests. A **browser test** checks behavior through the interface rather than only calling an internal function.
+
+Claude Code can connect to [Claude in Chrome](https://code.claude.com/docs/en/chrome). A Codex session with browser or computer-use tools enabled can also inspect an interface through its available controls. Check the current tools in your session and the official [browser](https://learn.chatgpt.com/docs/browser) and [computer-use documentation](https://learn.chatgpt.com/docs/computer-use); do not assume every agent installation has the same access.
+
+Computer use can operate visible controls across applications; browser-specific tools focus on web pages. Both need a clear target and permission boundaries. Use a dedicated test account or browser profile where possible, rather than handing a test agent unrelated signed-in accounts.
+
+Give the agent the playbook, local app address and expected results. Ask it to save evidence of failures and distinguish passed, failed, blocked and untested flows. If browser access is unavailable, it should say so. Reading the source or opening a screenshot does not prove that a user journey ran.
+
+An exploratory agent pass is useful for finding surprises. Convert important repeatable discoveries into automated checks so later runs do not depend entirely on the agent remembering which paths to explore.
+
+<Video id="NjOqPbUecC4" title="Claude Code Now Has Eyes | Playwright MCP Integration" creator="Eric Tech" why="Shows an agent driving a real browser to test an app." />
+
+## Fix the cause and keep a regression test
+
+A **regression test** checks that a previously working behavior, or a fixed bug, does not break again. After reproducing a failure, ask the agent to identify its cause and write a small test that exposes it. Where practical, see that test fail before applying the fix.
+
+Then fix the code, run the focused test and repeat the original browser steps. Run related checks too: fixing a save error could affect loading or exporting the same data. Avoid changing the expected result merely to make the test turn green unless the requirement itself was wrong and you approved the correction.
+
+Not every fix needs a slow browser test. A calculation bug may belong in a unit test, while a broken sequence across screens needs a whole-flow check. Choose the smallest test that catches the actual failure reliably.
+
+Close the issue only after re-testing succeeds, and link the fix and evidence. If the problem happens intermittently, keep that uncertainty visible. Re-running until one attempt passes does not explain why earlier attempts failed.
+
+<Flow title="The fix loop" direction="across">
+
+1. **Reproduce**: repeat the failure and identify its cause.
+2. **Test**: write a small check that exposes the bug.
+3. **Fix**: change the code and run focused and related checks.
+4. **Re-test**: repeat the original browser steps.
+5. **Close**: link the fix and evidence after re-testing succeeds.
+
+</Flow>
+
+## In the real world
+
+- **[CrowdStrike's root cause analysis of the July 2024 outage](https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/)** (CrowdStrike, August 2024): a routine update crashed large numbers of Windows computers because the software expected 20 input fields and the update supplied 21. The fixes included automated tests and a check on the number of fields. One kind of input the checks didn't catch took everything down, which is why you test with real, messy inputs.
+- **[OSS-Fuzz](https://google.github.io/oss-fuzz/)** (Google): a free service that feeds open-source projects huge amounts of strange, random input, a technique called **fuzzing**. By August 2023 it had found over 10,000 security flaws and 36,000 other bugs across about 1,000 projects. It is the industrial version of the Bilingua wild-file test.
+- **[Just say no to more end-to-end tests](https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html)** (Google Testing Blog, 2015): a Google engineer explains why most tests should be small and fast, with only a few slow whole-journey tests on top. It backs up this lesson's advice to choose the smallest test that reliably catches each bug.
+
+## Try it: run one complete testing pass
+
+<Checklist id="testing-try" title="Run a testing pass">
+
+- Adapt `agent/templates/TESTING.md` into your project's playbook with real commands and safe sample data.
+- Walk through the core flow yourself and write down expected results.
+- Ask the agent to follow the same playbook using the tools it actually has.
+- Record each failure, fix one focused issue and add a regression check.
+- Repeat the failing steps and review the final report, including untested areas.
+
+</Checklist>
+
+The template's completion rule is that all listed flows pass and no open issue is labeled both `bug` and `blocker`. Keep that rule honest: a skipped flow is not a pass, and a test report is not permission to release.

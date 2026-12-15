@@ -1,0 +1,149 @@
+---
+title: "Safe downloads: open source and malware"
+part: security
+order: 2
+summary: Most open-source code is safe, some is not. How to check a repo, its license and its history before you run it.
+status: draft
+lastVerified: 2026-12-15
+minutes: 8
+skipIfKnows: []
+productTypes: []
+outline:
+  - The LimeWire lesson, again
+  - How fake repos and packages steal from you
+  - Quick checks before you trust a repo
+  - Let your agent inspect it first
+  - "Packages too: typos, new names and install scripts"
+  - In the real world
+  - "Try it: have your agent review one repo"
+agentPrompt: |
+  I want to use this repo or package: <paste the link or name>. Before installing or running anything, please review it. Do not run any of its code or install scripts during the review.
+  1. Confirm it is the official project: compare the owner, name and link with the project's own website or documentation, and look for look-alike copies.
+  2. Report its age, stars, number of contributors, date of the last commit, open issues, and license.
+  3. Read the install steps and any install scripts (for example "postinstall" in package.json, setup.py, or shell scripts it asks me to pipe into a terminal). Tell me in plain words what each one does.
+  4. Search the code for anything that reads my files, environment variables, keys, browser data or crypto wallets, or sends data to an unexpected address. Flag obfuscated (deliberately unreadable) code.
+  5. Check the package names it depends on for typos of popular packages.
+  6. Give me a verdict: safe to use, use with care, or don't use, with your reasons. If it's not safe, suggest a well-known alternative. Ask me before installing anything.
+videos:
+  - title: The largest supply-chain attack ever…
+    url: https://www.youtube.com/watch?v=QVqIx-Y8s-s
+    creator: Fireship
+    why: How one bad package can spread into thousands of apps.
+links:
+  - title: OpenSSF Scorecard
+    url: https://scorecard.dev/
+    why: Free automated health checks for open-source projects, from the Open Source Security Foundation.
+  - title: "npm docs: scripts (including install scripts)"
+    url: https://docs.npmjs.com/cli/v10/using-npm/scripts
+    why: Explains the scripts that run automatically when you install a package.
+  - title: GitHub dependency review
+    url: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review
+    why: Shows new dependencies and their known problems in every pull request.
+  - title: GitHub Dependabot
+    url: https://docs.github.com/en/code-security/dependabot
+    why: Alerts and update pull requests when a package you use has a known problem.
+quiz:
+  - q: "A search result shows a repo with the exact name of a popular tool, but it was created last week and has one contributor. What do you do?"
+    options: ["Install it, the name matches", "Find the official link from the tool's own website and compare", "Star it so others trust it", "Run it in your main project to test"]
+    answer: 1
+    explain: "Names can be copied. The official website or documentation tells you which repo is the real one."
+  - q: "A README says to copy one line into your terminal that downloads and runs a script. What's the safe move?"
+    options: ["Run it, everyone does", "Ask your agent to download the script (without running it) and explain what it does first", "Run it as administrator so it works", "Paste it into a chat with a friend"]
+    answer: 1
+    explain: "That one line runs whatever the server sends. Reading it first takes a minute and is the whole point."
+  - q: "Your agent wants to add a package called 'reqeusts'. What is likely going on?"
+    options: ["It's a newer version of 'requests'", "It may be a typo-squat: a look-alike name that hides malware", "It's a test package", "Nothing, names don't matter"]
+    answer: 1
+    explain: "Attackers publish packages one typo away from popular ones. Check the spelling and the package page before installing."
+  - q: "Which is the strongest sign a project is healthy?"
+    options: ["A flashy logo", "Many stars alone", "Years of history, several active contributors, recent commits and a clear license", "A README full of emojis"]
+    answer: 2
+    explain: "Stars can be faked. A long history with real people fixing real issues is much harder to fake."
+---
+
+## The LimeWire lesson, again
+
+If you downloaded music in the early 2000s, you remember: a file called *song.mp3* could turn out to be something else entirely. Some were jokes. Some were viruses.
+
+Open-source code is mostly the opposite of that. The tools this handbook recommends are open source, read by thousands of people and used by millions of apps. But anyone can publish code, and anyone can give it any name. The more you let agents install things for you, the more it matters to check **what** is being installed and **who** published it.
+
+## How fake repos and packages steal from you
+
+A **repo** is a project's code on a site like GitHub. A **package** is a ready-made piece of code you install from a registry such as npm (for JavaScript) or PyPI (for Python). Attackers use both:
+
+<Cards title="Four ways in">
+
+- **Look-alike repos**: a copy of a popular tool, with the same name and README, plus a hidden extra that steals your keys or files.
+- **Look-alike packages**: names one letter off from popular ones (this is called **typo-squatting**), hoping you or your agent mistypes.
+- **Install scripts**: some packages run code automatically the moment you install them, before you ever use them.
+- **"Paste this into your terminal"**: a one-line command that downloads a script and runs it immediately. Whatever the server sends, runs.
+
+</Cards>
+
+What they want is usually what's on your computer: API keys in `.env` files, cloud logins, browser passwords and crypto wallets. That is why a bad download on your laptop can turn into a big bill on your cloud account.
+
+<Video id="QVqIx-Y8s-s" title="The largest supply-chain attack ever" creator="Fireship" why="How one bad package can spread into thousands of apps." />
+
+## Quick checks before you trust a repo
+
+Five things you can check in two minutes on the repo's page:
+
+| Check | Healthy sign | Warning sign |
+|---|---|---|
+| **Age** | Months or years of history | Created days ago |
+| **Stars** | Many, built up over time | Lots of stars but almost no issues or forks (stars can be faked) |
+| **Contributors** | Several real people | One account with no other history |
+| **Activity** | Recent commits, issues answered | Nothing for years, or a sudden burst after a long silence |
+| **License** | A clear license file | No license, or one that forbids how you'll use it (see *Open source first*) |
+
+Then the most important check: **find the link from the official source**. Go to the tool's own website or documentation and follow its GitHub link, rather than trusting a search result or a link in a video comment.
+
+For a deeper check, **OpenSSF Scorecard** (a free tool from the Open Source Security Foundation) scores a project's security habits, like whether it reviews changes and pins its dependencies.
+
+## Let your agent inspect it first
+
+You can't read every file in a repo. Your agent can, and it's good at it. Before installing anything new, ask it to:
+
+<Flow title="The agent's inspection" direction="down">
+
+1. **Confirm**: is the repo or package the official one?
+2. **Read the install steps**: including any install scripts, explained in plain words.
+3. **Search the code**: for anything that reads keys, files or browser data, or sends data somewhere unexpected.
+4. **Flag obfuscated code**: code deliberately scrambled so people can't read it. Honest projects almost never need it.
+5. **Give a verdict**: with reasons.
+
+</Flow>
+
+<Callout type="warn" title="Read, not run">
+
+The agent should **read** the code, never run it. Installing or running it to "see what it does" is exactly what an attacker wants.
+
+</Callout>
+
+## Packages too: typos, new names and install scripts
+
+Your agent adds packages all the time, often without asking. Three habits keep that safe:
+
+- **Check the spelling** of any new package name against the official one. `requests` is real. A near-miss may not be.
+- **Be wary of brand-new packages** with few downloads, especially if an agent "found" them to solve a niche problem. Prefer well-known ones.
+- **Know about install scripts.** In npm, packages can run scripts on install. Your agent can tell you which packages do, and you can ask it to install with scripts turned off where the project allows.
+
+On GitHub, turn on **Dependabot** alerts and **dependency review**, which flag new and outdated packages with known problems. Add a line to your agent's rules file: *"Ask me before adding any new dependency, and tell me why it's needed."*
+
+## In the real world
+
+- **[Stargazers Ghost Network](https://research.checkpoint.com/2024/stargazers-ghost-network/)** (Check Point Research, July 2024): researchers found more than 3,000 fake GitHub accounts that starred, forked and watched each other's repos to make them look trustworthy. The repos pointed people to downloads that installed password-stealing malware. This is why stars alone prove nothing.
+- **[Our plan for a more secure npm supply chain](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/)** (GitHub, September 2025): a self-spreading attack called Shai-Hulud took over npm maintainers' accounts, slipped install scripts into their packages and tried to steal tokens and other secrets from the computers that installed them. GitHub removed more than 500 infected packages. Even a real, popular package can turn bad overnight, so install scripts deserve your attention.
+- **[We have a package for you!](https://arxiv.org/abs/2406.10279)** (university researchers, USENIX Security 2025): when the authors tested 16 AI models writing code, the models recommended packages that did not exist, at least 5.2% of the time for commercial models and about 21.7% for open models. An attacker can publish a malicious package under one of those made-up names. Check every package your agent adds.
+
+## Try it: have your agent review one repo
+
+<Checklist id="safe-downloads-try" title="Try it">
+
+- Pick a repo or package you were about to use, or one your agent added recently.
+- Give your agent the prompt in **Tell your agent** below, with the link pasted in.
+- Read the verdict. If anything is flagged, ask the agent to explain it until it makes sense to you.
+- If it's safe, install it. If not, ask for a well-known alternative.
+- Add the "ask before adding any dependency" line to your rules file, so every future package gets the same check.
+
+</Checklist>

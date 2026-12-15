@@ -1,0 +1,173 @@
+---
+title: The Bitter Lesson
+part: advanced
+order: 5
+summary: Rich Sutton's short essay on why general methods plus more computing power keep winning, and what that means for what you build.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: yesterday's difficult job became ordinary"
+  - "Read Sutton's argument in plain words"
+  - "Use the lesson without turning it into a slogan"
+  - "Identify temporary workarounds"
+  - "Invest in evidence you can reuse"
+  - "Build a system that can accept better models"
+  - "Ask what customers will still need"
+  - "In the real world"
+  - "Try it: audit your own product"
+videos:
+  - title: The Bitter Lesson
+    url: https://www.youtube.com/watch?v=OAwat51S_Sk
+    creator: Ethan Mollick
+    why: A short plain take on the idea.
+  - title: Silicon Valley Doesn't Understand The Bitter Lesson – Richard Sutton
+    url: https://www.youtube.com/watch?v=QMGy6WY2hlM
+    creator: Dwarkesh Clips
+    why: Sutton himself on how people misread it.
+links:
+  - title: The Bitter Lesson (Rich Sutton)
+    url: http://www.incompleteideas.net/IncIdeas/BitterLesson.html
+    why: The original short essay.
+story:
+  title: "Yesterday's difficult job became ordinary"
+  product: "The Strix Halo"
+agentPrompt: |
+  1. Ask which workflow and customer outcome we should review.
+  2. Map its model calls, tools, manual repairs and permission or spending controls.
+  3. Identify steps that compensate for current model limits and explain the evidence for each.
+  4. Propose one bounded comparison with a simpler approach or newer model using the same eval cases.
+  5. Keep customer data rights, authentication, approvals and spending controls intact. Do not change the live system.
+  6. Report quality, speed, cost and regressions, then recommend keeping, simplifying or replacing the selected step with a rollback plan.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "A new model seems able to replace several repair steps. What should you do?"
+    options: ["Delete them immediately","Keep them forever because they took work","Compare the simpler path on representative evals","Assume the provider's demo matches your product"]
+    answer: 2
+    explain: "Use the same tasks to establish whether simplification improves the actual product."
+  - q: "Which control should remain even if the model gets much smarter?"
+    options: ["An unnecessary wording repair","Server-side permission and spending checks","A workaround for an old output bug","A redundant rewrite step"]
+    answer: 1
+    explain: "Capability does not replace authorization or accounting."
+  - q: "What reusable investment helps you compare future models?"
+    options: ["A prompt tied to one undocumented behavior","A list of marketing claims","Only screenshots of good answers","A representative eval set with clear success criteria"]
+    answer: 3
+    explain: "Reusable examples let you compare changes and catch regressions."
+  - q: "What does Sutton emphasize as methods that can benefit from more computation?"
+    options: ["Search and learning","Adding endless special-case rules","Avoiding measurement","Keeping every human-designed workaround"]
+    answer: 0
+    explain: "The essay highlights general search and learning methods, rather than a guarantee that any larger system will win."
+---
+
+## The story: yesterday's difficult job became ordinary
+
+A year earlier, some of our work at Patois Labs needed a paid frontier API. Now a small open model on the Strix Halo, our home AI server, does that work. A **frontier model** is one of the most capable models available at a given time, and which jobs need one keeps changing.
+
+Not every local model can replace every hosted one. But a product decision based on yesterday's limits deserves a fresh test. The useful question for you is which parts of your system will still matter when the model gets better.
+
+This closing lesson is about keeping that question open: build something useful now, and make it easy to replace the parts that stop earning their place.
+
+## Read Sutton's argument in plain words
+
+In his 2019 essay, [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html), AI researcher Rich Sutton describes a recurring pattern: general methods that can use more computation have repeatedly overtaken approaches built around detailed human knowledge.
+
+He points to games, speech recognition and computer vision. Researchers often gained early progress by encoding their understanding of a problem. Over time, approaches based on search and learning could use growing computing resources to make larger advances.
+
+**Search** explores possible choices. **Learning** changes a system from experience or examples. Sutton highlights both as general methods that can benefit from more computation.
+
+The “bitter” part is that people can become attached to carefully designed methods that later lose to a more general approach. Their work may have helped for a while, yet become an obstacle to the next improvement.
+
+The product advice in the rest of this lesson is our own application of the idea, not rules from Sutton's essay.
+
+<Video id="OAwat51S_Sk" title="The Bitter Lesson" creator="Ethan Mollick" why="A short plain take on the idea." />
+
+## Use the lesson without turning it into a slogan
+
+For a founder, the useful implication is to avoid assuming that today's model limitations will last for the life of your product. An elaborate workaround may become unnecessary. A task you could not afford to automate may become practical.
+
+This is not a reason to spend without limits or wait for a future model to solve everything. You have current customers, current costs and current failure modes. Choose what works within those constraints and keep a way to revisit the choice.
+
+Human judgment still matters in deciding what outcome is useful, what mistakes are unacceptable and what users have authorized. A model becoming more capable does not make a billing rule, privacy boundary or approval requirement obsolete.
+
+Treat capability as a moving input to the business. Test improvements against actual work rather than rebuilding whenever a provider announces something new. Better on a general benchmark is a reason to investigate, not evidence that your product improved.
+
+<Video id="QMGy6WY2hlM" title="Silicon Valley Doesn't Understand The Bitter Lesson: Richard Sutton" creator="Dwarkesh Clips" why="Sutton himself on how people misread it." />
+
+## Identify temporary workarounds
+
+A **workaround** is extra machinery that compensates for a limitation. Perhaps your agent writes through several stages because one model misses instructions, or a custom parser repairs its inconsistent output.
+
+Some workarounds are useful. The question is whether you can tell when they stop helping. Keep a note explaining the failure they address, a representative example and the check that would justify removing them.
+
+Imagine a document assistant with a long chain of rewriting steps. A new model might answer correctly in one step. Compare the simpler path on the same documents, including difficult cases, before replacing the old one.
+
+<Callout type="key" title="Keep necessary controls">
+
+Do not confuse workarounds with necessary controls: authentication, permission checks, accounting and durable records protect the product regardless of model quality. “The model seems smarter now” is not a reason to remove them.
+
+</Callout>
+
+Keep temporary fixes small and clearly separated where possible. When the underlying limitation changes, you should be able to remove a fix without rebuilding the entire application around it.
+
+## Invest in evidence you can reuse
+
+Your best reusable asset may be a set of real tasks with clear success criteria. An **eval** is a repeatable check of whether the system produces the result you want.
+
+Collect examples of the work customers actually do, including failures, unusual inputs and cases where the correct answer is to ask a question. Use appropriate consent and remove unnecessary personal information.
+
+Keep the expected result or review rubric beside each example. A **rubric** is a set of criteria for judging an answer. For a translation task, it might cover meaning, terminology and whether the required format survived.
+
+These examples let you compare a new model, a simpler prompt or a different workflow without relying on memory. They also help you notice regressions: improvements in one area that break something else.
+
+Data needs care. Do not assume customer content belongs in a training dataset because you can access it. Record what you are permitted to retain and use. A smaller, well-understood evaluation set can be more useful than a large pile of material with unclear rights.
+
+## Build a system that can accept better models
+
+A **harness** is the software around the model: instructions, tools, saved state, limits and checks. Make the important responsibilities visible instead of hiding them inside one enormous prompt.
+
+Keep model access behind a small interface, which is an agreed way for the rest of your app to request work. Save provider and model settings in configuration. Record which version produced a result so you can investigate changes.
+
+This does not mean every model can be swapped without adjustment. Tool formats, audio support, context limits and behavior differ. The aim is to make a comparison manageable, not pretend the differences do not exist.
+
+When considering a replacement, compare quality, speed, cost and operational reliability on the same task set. Test failures and permission boundaries too. Keep the current working version available until the replacement has earned a release.
+
+Better models can simplify the harness, but they do not eliminate the need to know what the system did or why a customer was charged.
+
+## Ask what customers will still need
+
+Which part of your product is valuable if a general assistant gains the capability you currently sell? This is a planning question, not a prediction that your business will vanish.
+
+Customers may still need their documents connected correctly, a trusted workflow, specialized review, reliable delivery and someone who understands their work. Identify those needs through actual use rather than assuming a thin interface is enough.
+
+<Cards title="Review features in three groups">
+
+- **Essential user outcomes**: the results customers need.
+- **Protective controls**: checks that protect people and money.
+- **Model workarounds**: machinery that compensates for model limitations. This group is a good candidate for simplification as capabilities change.
+
+</Cards>
+
+Be willing to delete complexity that no longer helps. The time you recover can go into a clearer onboarding flow, a persistent customer problem or a better support experience. The point of building with AI is to serve the customer, not preserve every clever step you once needed.
+
+## In the real world
+
+- **[AlphaZero: shedding new light on chess, shogi and Go](https://deepmind.google/discover/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/)** (Google DeepMind, 2018): one general system learned three games from their rules alone, by playing itself, and beat the strongest programs built with years of expert game knowledge. It is the bitter lesson in its purest form: search plus learning plus computing power.
+- **[Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356)** (OpenAI, 2022): the Whisper paper trained one model on 680,000 hours of loosely labeled multilingual audio instead of a smaller, carefully curated set, and it came close to human accuracy and robustness without being tuned for each test. It shows the same pattern in speech, the field our voice products depend on.
+- **[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)** (Anthropic, 2024): advises starting with the simplest approach that works and adding steps only when they clearly improve results. It is the practical product side of this lesson: keep your harness small enough to simplify when models improve.
+
+## Try it: audit your own product
+
+<Checklist id="the-bitter-lesson-try" title="Audit your own product">
+
+- Choose one workflow and state the customer outcome in a sentence.
+- List its model calls, tools, controls and manual repairs.
+- Mark which steps exist because of a current model limitation.
+- Pick one step to challenge with a newer model or a simpler approach, using an agreed budget.
+- Compare both paths on the same evals. Record failures as carefully as successes.
+- Keep, simplify or replace the step based on the evidence. Preserve permissions, spending controls and a rollback path.
+
+</Checklist>
+
+Write the decision in your project notes and choose when to revisit it. You do not need to predict the winning model. You need a product that can learn from evidence while continuing to help its users.

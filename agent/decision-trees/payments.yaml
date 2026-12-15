@@ -1,0 +1,21 @@
+# Decision tree: taking money. Walked in the After launch lesson. Never build your own payment system.
+id: payments
+lesson: after-launch
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: where_sold
+    ask: "Where will people pay: on your website, inside an iPhone or Android app, or by invoice?"
+    options: [website, app-store, invoice]
+recommend:
+  - when: { where_sold: app-store }
+    pick: "The app store's own in-app purchase system (required for digital goods in most cases)"
+    why: "The stores' rules decide this; read them before you design pricing."
+  - when: { where_sold: invoice }
+    pick: "Invoicing through your payment provider or accounting tool"
+    why: "Business customers often pay by invoice; no checkout page needed."
+  - default: true
+    pick: "A hosted checkout from a major payment provider (for example Stripe)"
+    why: "They handle card security, fraud and compliance. Building your own is a serious risk for no benefit."
+then:
+  - "Record it in DECISIONS.md. Never store card numbers yourself."

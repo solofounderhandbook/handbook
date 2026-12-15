@@ -1,0 +1,11 @@
+---
+// Comparison cards written as a Markdown list. Each item: **Title**: details. Reads well on phones, unlike wide tables.
+interface Props { title?: string; caption?: string }
+const html = (await Astro.slots.render('default')).replace(/(<li>\s*(?:<p>)?\s*<strong>[^<]*<\/strong>)\s*:\s*/g, '$1');
+const { title, caption } = Astro.props;
+---
+<figure class="cards">
+  {title && <figcaption class="vis-title">{title}</figcaption>}
+  <div class="cards-body" set:html={html} />
+  {caption && <p class="vis-caption">{caption}</p>}
+</figure>

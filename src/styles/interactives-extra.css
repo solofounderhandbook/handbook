@@ -1,0 +1,30 @@
+/* Supports lessons on pricing, prompt injection defenses and context window limits. */
+.ix-extra { min-width: 0; overflow-wrap: anywhere; }
+.ix-extra .ix-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.ix-extra .ix-controls > label, .ix-extra .vd-text { min-width: 0; }
+.ix-extra .ix-note + .ix-note, .ix-extra .ix-stats + .ix-note { margin-top: 0.6rem; }
+.ix-extra :is(button, input, select):focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 3px; }
+.ix-extra :is(button, select, input[type='number']) { min-height: 44px; }
+.ix-extra-loss { color: var(--warn); font-weight: 700; }
+.id-defenses { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem; margin: 0; min-width: 0; }
+.id-defenses legend { padding: 0 0.3rem; font-weight: 600; }
+.id-defenses label { display: block; padding: 0.5rem 0; cursor: pointer; }
+.id-defenses input { accent-color: var(--blue-bright); margin-right: 0.5rem; }
+.id-transcript { display: grid; gap: 0.75rem; padding: 0.9rem; border-radius: 12px; background: var(--canvas); color: var(--ink); font-family: var(--font-mono); font-size: 0.86rem; }
+.id-transcript .vd-who { opacity: 1; color: var(--muted); }
+.id-outcome { display: inline-block; margin: 0.75rem 0 0; border: 1px solid currentColor; border-radius: 999px; padding: 0.3rem 0.75rem; font-weight: 700; }
+.cf-bar { display: flex; height: 2rem; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.cf-bar > span { flex: 0 0 auto; transition: width 180ms ease; }
+.cf-rules { background: var(--blue); }
+.cf-history { background: var(--sky); }
+.cf-files { background: var(--yellow); }
+.cf-tools { background: var(--ok); }
+.cf-legend { margin-top: 0.6rem; }
+.cf-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border: 1px solid var(--line); border-radius: 2px; margin-right: 0.4rem; }
+@media (max-width: 400px) {
+  .id-transcript .vd-line { grid-template-columns: 1fr; gap: 0.15rem; }
+  .id-transcript .vd-who { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-extra *, .ix-extra *::before, .ix-extra *::after { animation: none !important; transition: none !important; }
+}

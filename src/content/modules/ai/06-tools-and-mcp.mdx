@@ -1,0 +1,204 @@
+---
+title: Tools, tool calling and MCP
+part: ai
+order: 6
+summary: How a model uses tools, how to write one, and how MCP lets any agent use your tools.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Letting an agent run our own product"
+  product: "Localization OS"
+outline:
+  - "The story: letting an agent run our own product"
+  - "Tool calling: the model asks, your code acts"
+  - "Anatomy of a tool: name, description, inputs"
+  - Write a tool the model can use well
+  - "MCP: one standard plug for any agent"
+  - Local and remote MCP servers
+  - "Scope access: only what the agent needs"
+  - In the real world
+  - "Try it: connect an MCP server"
+agentPrompt: |
+  I want to connect one MCP server to you so you can use a service I already rely on. Please:
+  1. Ask me which service I want to connect (for example my project tracker, notes app, calendar or database) and what I want you to do with it.
+  2. Find the official MCP server for that service, from the service's own website or documentation. Tell me who publishes it, whether it runs on my computer or remotely, and what access it asks for. Do not install anything from an unknown source.
+  3. Suggest the narrowest access that does the job (read-only if possible, one project or folder instead of everything).
+  4. Show me the exact command or settings change to add it, and wait for my OK before running it. Never paste API keys into chat: tell me where to put them myself.
+  5. After it's connected, list the tools it gives you and run one harmless, read-only call to prove it works.
+  Ask before creating accounts, granting permissions or spending money.
+videos:
+  - title: What is Tool Calling? Connecting LLMs to Your Data
+    url: https://www.youtube.com/watch?v=h8gMhXYAv1k
+    creator: IBM Technology
+    why: Explains how a model requests a tool and your code runs it.
+  - title: What is MCP? Integrate AI Agents with Databases & APIs
+    url: https://www.youtube.com/watch?v=eur8dUO9mvE
+    creator: IBM Technology
+    why: A beginner view of what MCP is and why it exists.
+  - title: Building Agents with Model Context Protocol - Full Workshop with Mahesh Murag of Anthropic
+    url: https://www.youtube.com/watch?v=kQmXtrmQ5Zg
+    creator: AI Engineer
+    why: A longer hands-on workshop from an Anthropic MCP team member.
+links:
+  - title: "Model Context Protocol: introduction"
+    url: https://modelcontextprotocol.io/docs/getting-started/intro
+    why: The official starting page for MCP.
+  - title: "MCP: architecture overview"
+    url: https://modelcontextprotocol.io/docs/learn/architecture
+    why: Hosts, clients, servers, the three server primitives and the two transports.
+  - title: "MCP: tools"
+    url: https://modelcontextprotocol.io/docs/concepts/tools
+    why: How MCP servers describe and expose tools.
+  - title: Tool use with Claude
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+    why: Official guide to tool calling with a model API.
+  - title: "Anthropic: writing effective tools for agents"
+    url: https://www.anthropic.com/engineering/writing-tools-for-agents
+    why: How to name, describe and test tools so models use them well.
+  - title: "Claude Code: connect to tools via MCP"
+    url: https://code.claude.com/docs/en/mcp
+    why: The commands to add, list and check MCP servers in Claude Code, plus scopes.
+  - title: "DeepLearning.AI: MCP course"
+    url: https://www.deeplearning.ai/short-courses/mcp-build-rich-context-ai-apps-with-anthropic/
+    why: Short course on building MCP servers and clients.
+quiz:
+  - q: "When a model 'uses a tool', who actually runs it?"
+    options: ["The model itself", "Your code or the harness, after the model asks with a structured tool call", "The user, by hand", "The model provider's staff"]
+    answer: 1
+    explain: "The model only writes a request: which tool, with which inputs. Your code runs it and sends back the result."
+  - q: "Your agent keeps calling the wrong tool. What do you fix first?"
+    options: ["Switch models", "The tool names and descriptions: make each one say clearly what it does and when to use it", "Add more tools", "Turn up the temperature"]
+    answer: 1
+    explain: "The model chooses tools by reading their descriptions. Vague or overlapping descriptions cause wrong picks."
+  - q: "What problem does MCP solve?"
+    options: ["It makes models smarter", "It's one standard way to plug a tool or data source into any AI app that supports it, instead of a custom connection for each", "It replaces APIs", "It stores your passwords"]
+    answer: 1
+    explain: "Build an MCP server once, and Claude, ChatGPT, VS Code, Cursor (Grok Build) and other hosts that support MCP can all use it."
+  - q: "You want your agent to look up tasks in your project tracker. Which access is best?"
+    options: ["Full admin access to the whole account", "Read-only access to the one project it needs", "Your personal password", "Access to every connected service at once"]
+    answer: 1
+    explain: "Give the least access that does the job. If the agent is tricked or makes a mistake, the damage stays small."
+  - q: "You found a free MCP server on a random website that promises to 'connect everything'. What do you do?"
+    options: ["Install it right away", "Prefer the official server from the service itself; check who publishes it and what access it asks for before installing", "Install it but only on weekends", "Give it your API keys to test"]
+    answer: 1
+    explain: "An MCP server runs code with real access. Treat it like any software download: known publisher, narrow access, then install."
+---
+
+## The story: letting an agent run our own product
+
+Localization OS, our translation management system, has a normal web interface where people click through their translation work. We wanted an AI agent to be able to do that work too, from a chat.
+
+So we gave Localization OS an **MCP server**: a small add-on that describes what the product can do, such as running a translation job, in a standard format any compatible agent understands. We did the same in reverse for our own work: our self-hosted project tracker is connected to Claude Code through MCP, so the agent can read and update tasks while it codes.
+
+The lesson: tools are how models touch the real world. With a standard plug, your product can be used by agents you never built.
+
+## Tool calling: the model asks, your code acts
+
+A model can only write text. **Tool calling** (also called function calling) is how it gets things done anyway:
+
+<Flow title="Tool calling, step by step" direction="across">
+
+1. **Send**: your code sends the model a message plus a list of **tools** it may use, each with a description.
+2. **Tool call**: if a tool would help, the model replies with a structured request naming the tool and its inputs, for example "get_weather, location: Denver."
+3. **Run**: your code runs the real function and sends back the **result**.
+4. **Answer**: the model uses the result to answer, or calls another tool.
+
+</Flow>
+
+<Video id="h8gMhXYAv1k" title="What is Tool Calling? Connecting LLMs to Your Data" creator="IBM Technology" why="Explains how a model requests a tool and your code runs it." />
+
+That is the loop from *Harnesses and agentic loops*, seen from the builder's side. Two things follow:
+
+- **The model never runs anything itself.** Your code decides whether to run each call. That is where you add checks and permissions.
+- **Tool results are context.** Whatever a tool returns goes into the window and costs tokens. Return what's useful, not everything.
+
+## Anatomy of a tool: name, description, inputs
+
+Every tool, in every major API, has three parts:
+
+- **Name**: short and specific. `search_orders`, not `do_stuff`.
+- **Description**: plain words on what it does, when to use it, and when not to. The model reads this to decide.
+- **Inputs**: a **schema** (a precise description of the expected fields and their types), such as "customer_email: text, required; since_date: date, optional."
+
+Here is what a tool definition looks like in plain words:
+
+| Part | Example |
+|---|---|
+| Name | `find_customer_orders` |
+| Description | "Find a customer's orders by their email address. Use this when the user asks about a specific customer's purchases. Returns at most 20 orders, newest first." |
+| Inputs | `email` (text, required), `since` (date, optional) |
+
+## Write a tool the model can use well
+
+The model is like a new colleague reading your tool's manual for the first time. Anthropic's guide to writing tools for agents (linked below) comes down to a few habits:
+
+- **Describe it fully.** What it does, what each input means, what it returns, and its limits. A few sentences, not a few words.
+- **Few, clear tools beat many overlapping ones.** If two tools sound alike, the model will mix them up.
+- **Return meaningful results.** Names and short summaries instead of long internal IDs, and a cap on size ("first 20 results, 143 more").
+- **Write helpful errors.** "No customer with that email. Check spelling, or search by name instead" lets the model fix its own mistake.
+- **Test with real tasks.** Watch which tools the model picks and where it stumbles, then fix the descriptions.
+
+## MCP: one standard plug for any agent
+
+Before MCP, every AI app needed its own custom connection to every service. **MCP** (Model Context Protocol) is an open standard for connecting AI applications to tools and data. Its own docs compare it to a USB-C port: one plug shape, many devices.
+
+- Anthropic introduced it in late 2024. In December 2025 it was donated to the Agentic AI Foundation, part of the Linux Foundation, alongside OpenAI's AGENTS.md and Block's goose.
+- It is supported by Claude, ChatGPT, VS Code, Cursor (Grok Build) and many other apps.
+
+<Video id="eur8dUO9mvE" title="What is MCP? Integrate AI Agents with Databases & APIs" creator="IBM Technology" why="A beginner view of what MCP is and why it exists." />
+
+Three words you'll see:
+
+<Cards title="Host, client and server">
+
+- **Host**: the AI app you use (Claude Code, Claude Desktop, VS Code).
+- **MCP server**: the add-on that offers capabilities, for example your project tracker's server.
+- **MCP client**: the connection inside the host, one per server.
+
+</Cards>
+
+A server can offer three kinds of things: **tools** (actions the model can call), **resources** (data to read, like a file or a database schema) and **prompts** (ready-made templates). Tools are the one you'll use most.
+
+## Local and remote MCP servers
+
+MCP servers run in one of two ways:
+
+- **Local**: a program on your own computer, started by your AI app, talking to it directly (the "stdio" transport). Good for files, local databases and tools on your machine.
+- **Remote**: a service on the internet that your app reaches over the web (the "Streamable HTTP" transport), usually with a sign-in. Many companies now offer an official remote MCP server for their product.
+
+In Claude Code, `claude mcp add` connects a server, `claude mcp list` shows them, and `/mcp` inside a session shows their status and handles sign-in. Other agents have similar settings screens. You choose whether a server is available in one project or in all of them.
+
+## Scope access: only what the agent needs
+
+An MCP server can act with real power: read your email, change your tracker, query your database. Treat each one like software you install and an employee you hire:
+
+- **Use official servers** from the service itself, or well-known open-source ones. An unknown server runs code on your machine.
+- **Least access**: read-only if reading is all you need, one project instead of the whole account, a separate API key you can revoke.
+- **Keep keys out of chat.** Put API keys in the server's settings or a `.env` file, never in a message.
+- **Prune.** Every connected server's tool list takes some context. Remove the ones you don't use.
+
+<Callout type="warn" title="Watch for injected instructions">
+
+A server that fetches web pages or emails can bring in text that tries to give your agent orders. Claude Code's docs warn about exactly this. Keep permission prompts on for actions that change or send things.
+
+</Callout>
+
+## In the real world
+
+- **GitHub's official MCP server** ([GitHub](https://github.com/github/github-mcp-server)): lets an agent read code, manage issues and open pull requests, either as a remote server GitHub hosts or locally. It has a read-only mode and lets you turn on only the groups of tools you need: least access, built in.
+- **Stripe's MCP server** ([Stripe docs](https://docs.stripe.com/mcp)): gives agents access to payments data and actions, and some actions, such as refunds, wait until a person approves them in Stripe's own dashboard. Stripe also tells you to keep tool approval on and watch for injected instructions when it runs next to other servers.
+
+## Try it: connect an MCP server
+
+<Checklist id="tools-and-mcp-try" title="Try it">
+
+- Pick one service you already use daily: a project tracker, notes app, calendar or database.
+- Look for its **official** MCP server on the service's own site or docs.
+- Give your coding agent the prompt below. It will explain what the server can access, suggest the narrowest setup, and show you the exact command before running it.
+- Approve it, then ask the agent to list the new tools and do one harmless read, like "show my three most recent tasks."
+- Write down in `DECISIONS.md` which servers you connected, with what access, so you can review or remove them later.
+
+</Checklist>

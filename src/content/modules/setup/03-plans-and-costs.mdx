@@ -1,0 +1,224 @@
+---
+title: Subscriptions, API credits and local models
+part: setup
+order: 3
+summary: What each way of paying for AI gets you, what it really costs, and what happens to your data.
+status: draft
+lastVerified: 2026-12-15
+minutes: 12
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Half of a $20 budget, gone in minutes"
+  product: "Patois Labs"
+outline:
+  - "The story: half of a $20 budget, gone in minutes"
+  - "Three ways to pay"
+  - "Subscriptions: what usage limits mean"
+  - "API credits: paying per token"
+  - "Plans that include both, and what each is for"
+  - "Can my personal plan run my product?"
+  - "Watch your spend"
+  - "Your data"
+  - "In the real world"
+  - "Try it: price one real task three ways"
+agentPrompt: |
+  Help me understand what my AI use costs. Please:
+  1. Ask me which AI subscriptions and API keys I have today, and what I pay each month.
+  2. Pick one real task from this project (for example, "summarize 100 customer emails" or "answer 1,000 questions about my documents") and estimate how many input and output tokens it would use. Show your working.
+  3. Look up today's prices on the official pricing pages and estimate the cost three ways: with my subscription, with an API key, and with a local model. Give me the links and the date you checked.
+  4. Tell me where to set a monthly spend limit and a usage alert for each API account I have. Do not change any setting yourself.
+  5. Check the data and training settings for each account I use, tell me what they are set to, and what you'd recommend.
+  Write the results to COSTS.md. Do not buy credits, upgrade a plan or create accounts. Ask me first.
+videos:
+  - title: LLM Pricing Explained (OpenAI API Pricing)
+    url: https://www.youtube.com/watch?v=ooNRL9FJSuk
+    creator: Tommy Eberle
+    why: Plain explanation of tokens and why input and output cost different amounts.
+  - title: "Codex CLI vs Claude Code vs Cursor: Beginner Guide"
+    url: https://www.youtube.com/watch?v=xSjF0ownP70
+    creator: Thetips4you
+    why: Compares what each tool costs to start and how limits feel.
+links:
+  - title: Claude plans and pricing
+    url: https://claude.com/pricing
+    why: Official subscription tiers and what they include. (checked 2026-12-15)
+  - title: Claude API pricing
+    url: https://platform.claude.com/docs/en/about-claude/pricing
+    why: Per-token prices for paying by usage. (checked 2026-12-15)
+  - title: "Claude API: spend limits and rate limits"
+    url: https://platform.claude.com/docs/en/api/rate-limits
+    why: How to set your own monthly spend limit in the Claude Console. (checked 2026-12-15)
+  - title: Codex pricing
+    url: https://learn.chatgpt.com/docs/pricing
+    why: How Codex is included in ChatGPT plans or paid per use. (checked 2026-12-15)
+  - title: OpenAI API pricing
+    url: https://openai.com/api/pricing/
+    why: Per-token prices for OpenAI models. (checked 2026-12-15)
+  - title: Gemini API pricing
+    url: https://ai.google.dev/gemini-api/docs/pricing
+    why: "Google's free and paid API tiers. (checked 2026-12-15)"
+  - title: Cursor (Grok Build) pricing
+    url: https://grok.com/pricing
+    why: Cursor is now sold as Grok Build inside Grok's plans. (checked 2026-12-15)
+  - title: "Is my data used for model training? (Anthropic Privacy Center)"
+    url: https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-training
+    why: "How Anthropic treats consumer and commercial data. (checked 2026-12-15)"
+  - title: "Data controls FAQ (OpenAI)"
+    url: https://help.openai.com/en/articles/7730893-data-controls-faq
+    why: "How to turn off training on your ChatGPT conversations. (checked 2026-12-15)"
+  - title: "Your data (OpenAI API docs)"
+    url: https://developers.openai.com/api/docs/guides/your-data
+    why: "How OpenAI treats data sent through the API. (checked 2026-12-15)"
+  - title: "Gemini API additional terms"
+    url: https://aistudio.google.com/docs/terms
+    why: "How Google treats free-tier and paid API data differently. (checked 2026-12-15)"
+quiz:
+  - q: "You're building your product most days and want predictable costs. What usually fits best?"
+    options: ["An API key with no limit", "A subscription plan for your coding agent", "Buying a GPU server", "Free tiers only"]
+    answer: 1
+    explain: "A subscription has a fixed price and a usage allowance. When you hit the limit you wait; you don't get a surprise bill."
+  - q: "Your product's AI feature will answer customer questions. How should it pay for AI?"
+    options: ["Through your personal subscription", "With an API key, with a spend limit and an alert set", "With a free-tier key", "It doesn't matter"]
+    answer: 1
+    explain: "Subscriptions are for you, the person. Software you build uses API keys, paid per token. Cap them before anything runs unattended."
+  - q: "An automated test suite calls a paid API in a loop overnight. What's the risk, and the fix?"
+    options: ["No risk, tests are free", "It can burn through your budget in minutes; use a mock or a local model for big runs, and paid calls only for targeted tests", "The tests will be too slow", "The API will refuse to run at night"]
+    answer: 1
+    explain: "That's exactly what happened to us with a $20 test budget. Loops multiply costs fast."
+  - q: "You're using a free API tier to test your app with real customer documents. What should you check first?"
+    options: ["Nothing, free is free", "Whether the free tier lets the provider use or review your data; some do, and paid tiers often don't", "Whether the API is fast enough", "Whether you can get more free credits"]
+    answer: 1
+    explain: "Google's terms, for example, say unpaid Gemini API data may be used to improve products and read by human reviewers. Don't send private data there."
+  - q: "On a pricing page, output tokens cost several times more than input tokens. What does that mean for you?"
+    options: ["Nothing", "Long answers cost more than long questions, so asking for shorter answers saves money", "Questions are free", "You should send fewer files"]
+    answer: 1
+    explain: "Input is what you send; output is what the model writes. Output is usually priced higher, so verbosity has a cost."
+---
+
+## The story: half of a $20 budget, gone in minutes
+
+We once put $20 on an API key for testing. An **API key** is a secret code that lets software use an AI model and charges your account for each use. Then we started an automated test run and walked away.
+
+The tests called the paid model over and over, in a loop. Within minutes, **half the budget was gone**. Nothing was broken; the tests just did what they were told, very fast.
+
+Since then we have a rule: long unattended loops and big test suites use a free **mock** (a fake stand-in that returns canned answers) or our own local server. Paid calls are only for targeted tests. 
+<Callout type="key" title="The lesson for you">
+
+Know which way you're paying, and put a cap on anything that can run without you.
+
+</Callout>
+
+## Three ways to pay
+
+There are three ways to pay for AI, and most builders end up using all three:
+
+<Cards title="Three ways to pay">
+
+- **Subscription**: a fixed monthly price. Best for you, building with a coding agent or chat app. Risk: you hit a limit and wait.
+- **API credits**: pay per token, as you use it. Best for the AI features inside your product and automation. Risk: no natural ceiling, so costs grow with use.
+- **Local model**: you pay for hardware and electricity. Best for private data and heavy background work. Risk: slower, less capable, setup time.
+
+</Cards>
+
+A **token** is the small chunk of text models read and write, often part of a word. Everything on the API side is counted in tokens.
+
+## Subscriptions: what usage limits mean
+
+A subscription is like a phone plan: a fixed price with an allowance. Examples (checked 2026-12-15):
+
+- **Claude**: Free plan at $0 (does not include Claude Code); **Pro** at $20 a month billed monthly, which includes Claude Code; **Max** from $100 a month for heavier use. ([claude.com/pricing](https://claude.com/pricing))
+- **ChatGPT**: Free at $0 and Go at $8 a month for lighter use; **Plus** at $20 a month; **Pro** from $100 a month. All include Codex. ([Codex pricing](https://learn.chatgpt.com/docs/pricing))
+
+What the allowance means in practice:
+
+- It **resets over time**, often every few hours plus a weekly ceiling. When you hit it, you wait for the reset (some plans let you pay for extra usage instead).
+- Heavy agent work (big projects, long sessions, many files) uses it up much faster than chat.
+- With **no extra usage turned on**, you can't get a surprise bill from usage alone: you just wait. Turning on paid extra usage, or using a separate pay-per-use API account, brings that risk back. Predictable cost is the main reason to build with a subscription.
+
+The exact limits change often and are explained on each company's pricing and help pages. Check them yourself before you choose.
+
+## API credits: paying per token
+
+With an API key you pay for exactly what you use. A pricing page lists prices per **million tokens**, usually split into:
+
+- **Input**: what you send (your question, the documents, the instructions).
+- **Output**: what the model writes back. Usually several times more expensive than input.
+- **Cached input**: input the provider has seen recently and stored, often much cheaper. Useful when you send the same long instructions every time.
+- **Batch**: jobs you don't need answered right away, usually at a discount.
+
+To read any pricing page, find these four things: the model name, the input price, the output price, and any discounts (cached or batch). Bigger, smarter models cost more per token; small models can cost a small fraction as much and are often good enough for simple jobs.
+
+Rough rule: a page of English is somewhere around 500 to 1,000 tokens. Ask your agent to estimate a task's tokens, then multiply.
+
+<Video id="ooNRL9FJSuk" title="LLM Pricing Explained (OpenAI API Pricing)" creator="Tommy Eberle" why="Plain explanation of tokens and why input and output cost different amounts." />
+
+## Plans that include both, and what each is for
+
+Some products blur the line:
+
+- **Codex** can run on your ChatGPT plan or on an API key; API-key sessions are billed at API rates, separately from your plan's allowance (checked 2026-12-15).
+- **Claude Code** can sign in with a Claude plan or use a Claude Console account billed per use.
+- **Cursor (Grok Build)** is sold inside Grok's plans: a free plan with limited agent requests, then Plus at $8 a month, with bigger plans for more usage ([Grok pricing](https://grok.com/pricing), checked 2026-12-15). Other companies' models inside it are billed separately on the bigger plans.
+
+<Video id="xSjF0ownP70" title="Codex CLI vs Claude Code vs Cursor: Beginner Guide" creator="Thetips4you" why="Compares what each tool costs to start and how limits feel." />
+
+A good default split:
+
+- **Subscription for you**: your coding agent and chat, every day, at a fixed price.
+- **API keys for your product**: the AI features your customers use, each with a cap.
+- **Local for the background**: big test runs, bulk jobs and anything private, once it's worth the hardware (see *Local AI*).
+
+## Can my personal plan run my product?
+
+No. A personal subscription (Claude Pro or Max, ChatGPT Plus or Pro) is for you, a person, using the company's own apps. It may not power a product your customers use. What the official pages say (checked 2026-12-15):
+
+- **Anthropic**: the [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) cover Free, Pro and Max, and do not allow automated access except through an API key. The [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says developers building products should use API keys, and that routing requests through Free, Pro or Max credentials on behalf of their users is not permitted. The [Usage Policy](https://www.anthropic.com/legal/aup) also bans services that route requests through consumer subscriptions.
+- **OpenAI**: the [Terms of Use](https://openai.com/policies/terms-of-use/) for ChatGPT do not allow automatically or programmatically pulling out output, and do not let you share your account. They say the APIs are covered by separate business terms.
+
+So your product calls the **API** with its own key, paid per use, with a spend limit and an alert set. Your subscription stays what it is for: you, building. This is not legal advice; if your setup is unusual, ask the provider's sales team.
+
+## Watch your spend
+
+API costs don't warn you by themselves. Set these up **before** anything runs unattended:
+
+- **A monthly spend limit**: a hard ceiling. In the Claude Console, for example, you can set your own monthly spend limit below your account's cap, and requests stop when you reach it ([docs](https://platform.claude.com/docs/en/api/rate-limits), checked 2026-12-15). Look for the equivalent setting in every provider you use.
+- **Usage alerts**: an email when you pass a set amount.
+- **One key per project**: so you can see what each one costs, and switch off one without breaking the others.
+- **A dashboard habit**: look at the usage page once a week. Spikes tell you about loops and bugs.
+
+<Callout type="warn" title="No uncapped keys">
+
+Never give an unattended loop an uncapped key. The *Protecting your API bill* lesson goes further.
+
+</Callout>
+
+## Your data
+
+Each provider treats your data differently depending on the plan. What we found on the official pages (checked 2026-12-15):
+
+- **Anthropic consumer plans** (Free, Pro, Max): chats and coding sessions are used for training only in limited cases, chiefly if the **Model Improvement** setting allows it. Check that setting in your privacy settings. **Commercial products** (the API, Claude for Work) are not used for training by default.
+- **ChatGPT personal plans** (Free, Plus, Pro): sharing for training is **on by default**. Turn it off in Settings, Data controls, "Improve the model for everyone". Business and Enterprise workspaces are not used for training by default.
+- **OpenAI API**: not used for training by default, but kept for up to 30 days for abuse monitoring.
+- **Gemini API free tier**: Google may use what you send to improve its products, and human reviewers may read it; Google tells you not to send sensitive or personal information there. The paid tier is not used to improve its products.
+
+The pattern: **free and personal plans are looser; paid business and API plans are stricter.** Before you put customer data anywhere, read that provider's current terms. If it's sensitive or regulated, a local model keeps it at home. This is not legal advice: if you handle regulated data, talk to a professional.
+
+## In the real world
+
+- **[Anthropic's new weekly limits, explained by Simon Willison](https://simonwillison.net/2025/Jul/28/anthropic/)**: in July 2025 Anthropic added weekly limits to its Pro and Max plans because a few people ran Claude Code nonstop in the background. It expected fewer than 5 percent of subscribers to be affected. Subscription allowances are real limits, and they can change, so check them before you plan around them.
+- **[Google Cloud: create a budget](https://docs.cloud.google.com/billing/docs/how-to/budgets)**: Google's own documentation says an alerts-only budget does not cap your usage or spending. An alert tells you; only a real cap stops the bill. Check which one each provider gives you.
+
+## Try it: price one real task three ways
+
+<Checklist id="plans-and-costs-try" title="Price one real task three ways">
+
+- Pick one real job your product or business will do often. For example: "answer 1,000 customer questions about our documents each month".
+- Paste the **Tell your agent** prompt below. It estimates the tokens and looks up today's prices.
+- Compare the three answers: on your subscription (is it even allowed for a product?), on an API key, and on a local model.
+- Log in to each API account you have and set a monthly spend limit and an alert yourself. The agent can show you where; the click is yours.
+- Open your chat apps' data settings and choose your training preference on purpose.
+
+</Checklist>
+
+Keep `COSTS.md`. Update it whenever you add a provider.

@@ -1,0 +1,162 @@
+---
+title: Pull requests, reviews and releases
+part: setup
+order: 9
+summary: The workflow that keeps unfinished work from going live, even when an agent writes all the code.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: a passing run and Brent's go"
+  - A pull request gives you a review point
+  - Put gates between editing and going live
+  - Review behavior as well as code
+  - Regression testing checks what used to work
+  - A simple release pipeline
+  - In the real world
+  - "Try it: prove a gate blocks a bad change"
+story:
+  title: A passing run and Brent's go
+  product: Patois Labs
+agentPrompt: |
+  Help me set up a review and release process for this project.
+  1. Inspect the repository, current checks and deployment triggers. Explain every path that can publish the app.
+  2. Propose a small pull-request checklist and checks tied to the exact version under review.
+  3. Identify available branch protection and deployment approval controls for this account. Check official plan documentation and do not purchase an upgrade.
+  4. Configure authorized local checks and prepare any remote settings for my review. Explain where hooks can be bypassed and where credentials need separation.
+  5. Demonstrate in a disposable local test that a failing check blocks the intended action, then restore the test setup.
+  6. Write a release and rollback checklist. Ask before spending money, creating accounts or publishing. Do not deploy during this exercise.
+quiz:
+  - q: An agent has passed tests and opened a pull request. What should happen next?
+    options: [Publish immediately, Review the behavior and release requirements, Delete the branch history, Disable deployment approval]
+    answer: 1
+    explain: Passing checks provide evidence. They do not replace your decision that the change is ready for customers.
+  - q: Why is a local Git hook insufficient as the only release gate?
+    options: [It always costs money, It cannot run tests, It can be bypassed or absent in another checkout, It makes commits public]
+    answer: 2
+    explain: Hooks are useful local safeguards. Remote controls and restricted credentials protect paths the hook cannot govern.
+  - q: After fixing uploads you check that downloads still work. What is that?
+    options: [Regression testing, A database migration, A release note, Formatting]
+    answer: 0
+    explain: Regression testing checks that a change has not broken behavior that worked before.
+  - q: You approved a preview, then the agent changed another file. Which version should be released?
+    options: [Whatever is newest without checks, Any version with the same branch name, Yesterday's untested build, A version checked and approved after the change]
+    answer: 3
+    explain: Approval and test evidence belong to specific changes. A branch name can point to different code later.
+videos:
+  - title: "How pull requests actually work (visualized)"
+    url: https://www.youtube.com/watch?v=24bJBqjjvBs
+    creator: "The Modern Coder"
+    minutes: 3
+    why: "A three-minute animation of what a pull request is."
+  - title: "CI/CD Explained in 5 Minutes"
+    url: https://www.youtube.com/watch?v=ddDJxFnv-qs
+    creator: "TechWorld with Nana"
+    minutes: 5
+    why: "Build, test and deploy gates in five minutes."
+  - title: "How to create a pull request in 4 min | GitHub for Beginners"
+    url: https://www.youtube.com/watch?v=nCKdihvneS0
+    creator: "GitHub"
+    minutes: 4
+    why: "GitHub shows the clicks to open a pull request."
+---
+
+## The story: a passing run and Brent's go
+
+At Patois Labs, an agent finishing its work does not mean anything goes live. Git hooks stand in the way. A **hook** is a small script Git runs at a set moment, such as just before a merge or a push. One hook refuses a merge into the main branch without a passing test run. Another refuses a push without a passing full run. The results come from the test ledger on the Strix Halo (our home AI server, a small mini PC).
+
+Then there is a gate no script can pass: every deploy needs a passing run **plus Brent's explicit go**.
+
+<Callout type="key">
+
+"Ready for review" and "approved to go live" are two different states. Make your tools keep them apart.
+
+</Callout>
+
+## A pull request gives you a review point
+
+A **pull request**, or PR, proposes merging changes from a working branch into another branch, usually `main`. A branch is a separate line of work in Git. Main usually represents the shared version the team builds from.
+
+The PR collects a diff, discussion and automated check results in one place. It is useful even if your team is you and an agent. You get a clear pause between "the agent changed files" and "these changes are accepted." Larger teams use the same pause to coordinate their work.
+
+Keep the PR focused on one understandable result. Its description should explain the problem, what changes for users, how it was checked and what remains uncertain. "Added upload support; tested a valid file and an invalid file; large files remain untested" is more useful than "All done."
+
+A draft PR can show work in progress. The draft label is a communication aid, not a security boundary. It does not automatically prevent every deployment integration from publishing a preview. Know what your connected hosting service does when a branch changes.
+
+<Video id="24bJBqjjvBs" title="How pull requests actually work (visualized)" creator="The Modern Coder" minutes={3} why="A three-minute animation of what a pull request is." />
+
+## Put gates between editing and going live
+
+A **release gate** is a condition that must be met before software moves closer to customers. There are several boundaries to protect: merging into main, building a release, and publishing it to **production**, the version real customers use. They are related actions, but one does not have to trigger all the others.
+
+Start by asking your agent to draw the actual route from a file edit to production. Include hosting dashboards, command-line tools and deployment keys. A deployment key is a credential that permits publishing. If the agent can use it directly, a polite rule in a Markdown file is not the only control you need.
+
+Useful gates include required status checks, restrictions on direct pushes, and a deployment approval step controlled by you. Check [GitHub's protected-branch documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) for feature availability under your repository type and account plan (checked 2026-12-15). Do not assume every private repository has every protection.
+
+Local hooks catch mistakes early, but someone can bypass them, modify them or use a checkout without them. Prefer enforcement at the shared repository and hosting service where available. If your plan lacks a desired gate, keep production credentials outside the agent's environment and release manually. Do not call a local hook an equivalent replacement.
+
+<Callout type="warn" title="Check bypass permissions">
+
+A protection that excludes the administrator may not stop an agent acting through your administrator account. Approval should come from a person or identity that the agent cannot impersonate through its existing access.
+
+</Callout>
+
+<Video id="ddDJxFnv-qs" title="CI/CD Explained in 5 Minutes" creator="TechWorld with Nana" minutes={5} why="Build, test and deploy gates in five minutes." />
+
+## Review behavior as well as code
+
+You do not have to understand every line to review a small change. Ask the agent to explain the user-visible result, show the relevant screen, and identify changes to access, billing, data or outside services. Open the preview and try the main task yourself.
+
+A **preview** is a temporary version for checking a change before release. Keep it separate from real customer data. A preview URL may be accessible to others, so verify access controls before putting private information there.
+
+An agent review can find suspicious code, missing tests and inconsistencies. Give the reviewer the actual diff and requirements. Its agreement is evidence, not proof. A reviewer that makes the same assumptions as the writer can miss the same bug.
+
+Spend your attention where a wrong decision matters most: sign-in, permissions, payments, deletion, exports and database changes. For a text correction, a quick visual check may be enough. For an account deletion feature, require evidence about whose data is deleted and how mistakes are prevented.
+
+## Regression testing checks what used to work
+
+A **regression** is something that worked before and breaks after a change. **Regression testing** repeats checks for existing behavior to catch those breaks. Fixing uploads and then checking that downloads still work is a simple example.
+
+Build a small list of important journeys: sign in, create something, save it, reopen it and export it. Add a focused test when a real bug exposes a gap. That test should fail when the bug is present and pass after the fix.
+
+Check the proposed combined version, not only a branch from before other work merged. If code changes after a passing run, the old result does not cover the new edit. Keep the tested commit identifier with the PR and release record.
+
+Tests can miss things. A test saying "the button exists" does not prove it saves data. Review what the test actually checks and pair automated results with a short human walk through the important flow.
+
+## A simple release pipeline
+
+A **pipeline** is a repeatable sequence of checks and actions. Start with one you can describe in a few steps:
+
+<Flow title="From a branch to a checked release" direction="down">
+
+1. **Propose**: make a focused change on a branch and open a PR.
+2. **Test**: run required checks and regression tests on the proposed version.
+3. **Review**: inspect the diff and preview, then accept the change if the evidence is sufficient.
+4. **Build and tag**: identify the release. Check the final combined version if it changed during merging.
+5. **Approve and deploy**: give explicit approval and deploy that checked release.
+6. **Smoke test**: briefly check that the live app starts and its core flow works. Watch errors and be ready to roll back.
+
+</Flow>
+
+A rollback returns to a known working version. Keep its build available and understand how database changes affect recovery. Restoring older code does not automatically restore older data. Name the person who can stop the release and the evidence that would make them do so.
+
+## In the real world
+
+- **[Google's code review guide](https://google.github.io/eng-practices/review/)**: Google's public guide to how it reviews code: what reviewers look for and how to keep changes small. Your reviewer may be an agent, but the same checklist applies.
+- **[GitLab's database outage postmortem](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/)**: in 2017 GitLab lost several hours of production data, including projects, comments and user accounts, and found that its regular database backups had been failing without anyone noticing. A rollback plan is only as good as a backup you have actually restored.
+
+## Try it: prove a gate blocks a bad change
+
+<Checklist id="prs-and-releases-try" title="Prove a gate blocks a bad change">
+
+- Ask your agent to list all current deployment triggers and who can use them.
+- Choose a required check and document what it proves.
+- Prepare branch and deployment controls appropriate to your account, keeping production credentials separate.
+- In a disposable local test, make the check fail and verify the intended action is refused.
+- Restore the test setup, then document the release and rollback steps.
+
+</Checklist>
+
+Do not test the gate by sending a broken release to customers. The exercise succeeds when you see both the refusal and the passing path, and know which controls still require configuration on the host.

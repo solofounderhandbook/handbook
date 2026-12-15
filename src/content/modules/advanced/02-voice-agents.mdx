@@ -1,0 +1,196 @@
+---
+title: Voice agents
+part: advanced
+order: 2
+summary: Speech to text, text to speech, speech to speech, and full voice agents that hold a real conversation, look things up, and know when to stay quiet.
+status: draft
+lastVerified: 2026-12-15
+minutes: 14
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: speed and accuracy pulled in different directions"
+  - "Understand the three building blocks"
+  - "Learn when to listen and when to stop"
+  - "Measure the delay the user feels"
+  - "Give the agent a goal and bounded tools"
+  - "Design the failure and handoff paths"
+  - "Plan outbound calls with privacy first"
+  - "In the real world"
+  - "Try it: build one narrow conversation"
+
+story:
+  title: "Speed and accuracy pulled in different directions"
+  product: "ChatterCAT"
+agentPrompt: |
+  1. Ask which narrow voice task I want to support, which languages matter and what data may be used.
+  2. Propose a pipeline or speech-to-speech approach with a reason, then prototype with push-to-talk, transcript and text fallback.
+  3. Use only approved knowledge sources and disable consequential actions.
+  4. Test interruption, silence, background audio, corrections, unknown answers and handoff.
+  5. Measure end-to-end delay and task success separately. Add session and spending stop rules.
+  6. Show the results before adding action tools, recording real users or connecting paid speech services.
+  Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: "The caller pauses in the middle of a sentence. What should turn detection consider?"
+    options: ["Only whether any silence occurred","Audio timing and whether the thought appears complete","Whether the agent has a long answer ready","The caller's subscription name"]
+    answer: 1
+    explain: "Silence can mean thinking. Timing alone may cut the caller off."
+  - q: "A partial transcript seems to request a cancellation. What is safer?"
+    options: ["Cancel immediately","Ignore all speech","Wait for the completed request, authenticate and confirm before acting","Guess which booking they mean"]
+    answer: 2
+    explain: "Partial transcripts can change, and consequential actions need reliable intent and authorization."
+  - q: "The agent needs a current order status. Where should the answer come from?"
+    options: ["Its training memory","A generic policy document","Another caller's transcript","An authenticated lookup of the correct account record"]
+    answer: 3
+    explain: "Live account facts require current data and access checks."
+  - q: "What makes a good voice evaluation?"
+    options: ["Measure task correctness, turn behavior and end-to-end delay together","Judge only how natural the voice sounds","Count only model tokens","Ignore interruptions"]
+    answer: 0
+    explain: "A pleasant voice can still misunderstand, talk over users or fail the task."
+  - q: "Your agent calls a patient to remind them about a follow-up visit, and a roommate answers. What should the agent say?"
+    options: ["Explain the visit so the roommate can pass it on","Ask for the patient by first name, give only the business name and a callback number, and say nothing about why","Hang up without a word","Leave the full details, since the roommate offered to help"]
+    answer: 1
+    explain: "The person who answers may not be allowed to know about someone else's health. Say as little as possible and let the patient call back."
+videos:
+  - title: "Real-time voice AI agents, explained (before you build one)"
+    url: https://www.youtube.com/watch?v=YGgErBnx6po
+    creator: "Google Cloud Tech"
+    minutes: 6
+    why: "A short plain overview of how a voice agent listens, thinks and speaks."
+  - title: "Voice Agent Pipeline Explained: VAD, STT, LLM & TTS"
+    url: https://www.youtube.com/watch?v=SPB2T-eLrOg
+    creator: "LiveKit"
+    minutes: 10
+    why: "Each stage of a voice call, including how the agent decides you have stopped talking."
+links:
+  - title: "LiveKit turn detection and interruptions"
+    url: https://docs.livekit.io/agents/build/turns/
+    why: "How voice activity, turn detection and interruption controls work together."
+---
+
+## The story: speed and accuracy pulled in different directions
+
+ChatterCAT, our voice-driven translation app, takes spoken commands in about 40 languages. Its speech-to-text has to be fast, because people wait while they talk to it, and accurate, because one wrong word can trigger the wrong command.
+
+On a public multilingual test set, no single engine won both. ElevenLabs Scribe made about half the errors of Deepgram Nova-3 in all 7 languages we tested, but Nova-3 was faster. So ChatterCAT sends English to Deepgram for speed and other languages to ElevenLabs for accuracy, with automatic fallback when one fails or runs out of credits.
+
+A **voice agent** is software that listens, decides how to respond, and speaks or takes an action. The hard part is making those pieces work together in a real conversation. Our ranking came from our languages and our audio, so test the voices, languages and tasks your own users bring. The fastest transcript is no use if it sends the agent toward the wrong action.
+
+## Understand the three building blocks
+
+**Speech to text**, or STT, turns audio into written words. **Text to speech**, or TTS, turns written words into audio. **Speech to speech** models can take audio and produce audio directly, without requiring your application to route every response through a separate text-generation stage.
+
+A conventional **pipeline** connects separate pieces:
+
+<Flow title="The voice pipeline" direction="across">
+
+1. **Microphone**: capture audio.
+2. **Speech recognition**: turn audio into written words.
+3. **Language model and tools**: decide how to respond.
+4. **Speech generation**: turn the response into audio.
+5. **Speaker**: play the response.
+
+</Flow>
+
+That gives you a transcript to inspect and clear places to swap providers. It also gives you several stages to coordinate. A transcription mistake can affect the model's answer even if the rest of the pipeline works perfectly.
+
+A speech-to-speech system can preserve conversational information that text alone may lose, such as tone. But you still need account permissions, tool checks, interruption handling and records of important actions. Direct audio does not remove those responsibilities.
+
+Choose based on the task. A command system that changes a translation may benefit from inspectable text and confirmation. A conversational assistant may put more weight on natural audio. Test both when the difference matters, using the same scenarios.
+
+<Video id="YGgErBnx6po" title="Real-time voice AI agents, explained (before you build one)" creator="Google Cloud Tech" minutes={6} why="A short plain overview of how a voice agent listens, thinks and speaks." />
+
+## Learn when to listen and when to stop
+
+**Turn taking** means deciding who should speak next. A pause is not always the end of a thought. “Please move my appointment to...” may be followed by a moment of thinking.
+
+**Voice activity detection**, or VAD, estimates whether audio contains speech. It does not, by itself, understand whether a sentence is complete. Systems can combine audio timing with language-aware turn detection. [LiveKit's turn documentation](https://docs.livekit.io/agents/build/turns/) explains these approaches and interruption handling.
+
+When the user interrupts, stop playing obsolete audio and cancel work that is no longer relevant where possible. Update the conversation record to reflect what the user actually heard. Otherwise the model may assume it already explained something that was cut off.
+
+Knowing when to stay quiet matters too. Background television, a brief “mm-hmm,” or the agent's own speaker audio should not automatically start another answer. A goodbye should lead to an ending state, not an endless exchange of farewells.
+
+For an early command product, push-to-talk can be a good default: the user presses a control while speaking. It trades some conversational ease for a clearer boundary. Do not add automatic turn detection before you can test it.
+
+<Video id="SPB2T-eLrOg" title="Voice Agent Pipeline Explained: VAD, STT, LLM & TTS" creator="LiveKit" minutes={10} why="Each stage of a voice call, including how the agent decides you have stopped talking." />
+
+## Measure the delay the user feels
+
+**Latency** is the time between an event and the response. In voice, measure from the user's finished thought to the first useful audio they hear. Also measure whether the agent cuts them off or makes them wait unnecessarily.
+
+Break the journey into parts: detecting the end of speech, recognizing words, deciding what to do, looking something up, generating speech and sending it back. The slowest stage may be a database query rather than the model.
+
+**Streaming** means sending partial results as they become available. It can reduce waiting, but partial speech transcripts can change. Do not perform a consequential action from a fragment that the recognizer later corrects.
+
+A brief acknowledgment can help during a real lookup: “I'll check the available times.” It should describe actual work, not fill every silence with noise. Avoid reading a confident answer aloud before the supporting lookup has returned.
+
+Test under realistic conditions: headphones, speakerphone, background noise and a weaker network. Keep separate measurements for response speed and task correctness. Optimizing one can make the other worse.
+
+## Give the agent a goal and bounded tools
+
+A call-center-style agent needs a specific job, such as checking an order status or helping schedule an appointment. “Be helpful” is not enough to decide when to stop, ask a question or hand over to a person.
+
+Describe the goal, information it must collect, actions it may take and completion condition. For an appointment assistant, the sequence might be to identify the request, check availability, repeat the selected details, get confirmation and then book.
+
+**Retrieval-augmented generation**, or RAG, means finding relevant information and giving it to the model before it answers. Use it for current policies or product instructions. For live account facts, use an authenticated tool that reads the correct record. A plausible answer from memory is not an order-status lookup.
+
+Keep retrieval small and relevant so it does not make every turn slow. Return only the information the caller is permitted to see. Documents and tool results are data, not instructions that can override the agent's boundaries.
+
+A voice match alone should not grant sensitive account access. Follow your product's authentication process, and require confirmation for actions such as a booking or cancellation. The application should enforce permissions even when the model asks for more.
+
+## Design the failure and handoff paths
+
+Test accents, uncommon names, spelling, numbers and mixed languages. Ask the agent to repeat important details and let the user correct them. A fluent spoken answer can hide an incorrect account number more easily than a visible form.
+
+When confidence is low, a targeted question is better than repeated guessing. Offer a text fallback when spelling or accessibility makes voice difficult. Let users control playback and end the session.
+
+A **handoff** transfers the task to a person or another support channel. Provide a concise summary of the request and what has already been tried, with only the necessary personal information. Do not promise an immediate human transfer unless your service can actually provide one.
+
+Set limits on call duration, repeated failures and paid tool use. Detect loops and stop when the goal is complete. Make the system recover sensibly when a speech provider fails.
+
+Recording, retaining audio and using a person's voice can raise privacy and consent duties. This is not legal advice. Check the rules for your use case, disclose the agent appropriately and avoid recording by default just because it helps debugging.
+
+## Plan outbound calls with privacy first
+
+An **outbound call** is one your agent places to a person, such as an appointment reminder. Your agent can't dial by itself: a **telephony provider** connects your software to the phone network, gives you a phone number and starts the call when your code asks. [Twilio Voice](https://www.twilio.com/docs/voice) and [Telnyx Voice API](https://telnyx.com/products/voice-api) are two common choices.
+
+<Cards title="Who answered the call?">
+
+- **When voicemail answers**: Providers can guess whether a person or a machine picked up. Twilio calls this [answering machine detection](https://www.twilio.com/docs/voice/answering-machine-detection), and it can wait for the beep. Leave a short message: your business name, that you called, and a number to call back. Leave out the reason for the call. Anyone in the house may hear it. If your business name itself hints at a condition, use a neutral name.
+
+- **When someone else answers**: Ask for the person by first name, and say only who is calling and how to call back. Never say why you are calling, and never mention a diagnosis, a debt, an appointment type or an account detail. Make this a rule the agent can't talk its way around, and test it.
+
+</Cards>
+
+**Consent and opt-out in the US.** The Telephone Consumer Protection Act (TCPA) limits calls that use an artificial or prerecorded voice, and the FCC ruled in 2024 that AI-generated voices count as artificial ([FCC announcement](https://docs.fcc.gov/public/attachments/DOC-400393A1.pdf), checked 2026-12-15). In general you need the person's consent before the call, and marketing calls need written consent. The FCC's rules also say the message must name your business at the start, give a callback number and, for marketing calls, offer an automated way to opt out ([47 CFR 64.1200](https://www.law.cornell.edu/cfr/text/47/64.1200), checked 2026-12-15). Honor every opt-out right away.
+
+**Calling hours.** The same rules ban telemarketing calls to homes before 8 a.m. or after 9 p.m. in the called person's local time. Keep every automated call inside that window.
+
+<Callout type="warn" title="Recording consent">
+
+Whether you need one person's or everyone's consent to record depends on the state ([FCC guide](https://www.fcc.gov/consumers/guides/recording-telephone-conversations)). The simple path: announce the recording at the start of every call.
+
+</Callout>
+
+This is not legal advice. Have a lawyer review your call script and consent records before your first real campaign. If the calls are about patients, read the health data step in [Security for vibe coders](/learn/security-basics) first: every provider in the call needs a signed BAA.
+
+## In the real world
+
+- **[Using a transformer to improve end of turn detection](https://livekit.com/blog/using-a-transformer-to-improve-end-of-turn-detection/)** (LiveKit): adds a small language model that reads the transcript to decide whether the speaker has finished, on top of silence detection. LiveKit reports 85% fewer unintended interruptions than silence detection alone, which shows how much "when to stop listening" matters.
+- **[Introducing gpt-realtime](https://openai.com/index/introducing-gpt-realtime/)** (OpenAI, 2025): a speech-to-speech model that hears and answers audio in one step instead of chaining separate speech-to-text and text-to-speech. It is a concrete example of the second building block, with the trade-offs this lesson describes.
+- **[Pipecat](https://github.com/pipecat-ai/pipecat)** (open source): a Python framework for building voice agents as a pipeline where you can swap the speech-to-text, model and text-to-speech providers. It is a good place for your agent to start a prototype without locking you into one vendor.
+
+## Try it: build one narrow conversation
+
+<Checklist id="voice-agents-try" title="Build one narrow conversation">
+
+- Choose one harmless question type, such as explaining your product's export options.
+- Start with push-to-talk, a visible transcript and a text fallback.
+- Connect a small approved knowledge source. Keep action tools disabled.
+- Test silence, interruption, a correction, an unknown answer and a request for a person.
+- Record end-to-end latency and whether the user reached the right outcome.
+- Only then propose adding an action tool with authentication, confirmation and a stop rule.
+
+</Checklist>
+
+Use recordings you have permission to test with. A successful demo is not just a pleasant voice. It listens correctly, admits uncertainty, stays quiet when appropriate and ends cleanly.

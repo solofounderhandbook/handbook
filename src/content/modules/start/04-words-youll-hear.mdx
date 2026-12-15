@@ -1,0 +1,179 @@
+---
+title: Words you'll hear
+part: start
+order: 4
+summary: "Plain-word definitions for the terms every agent and tutorial will throw at you: repo, commit, PR, CI/CD, regression and more."
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+  - "Code words"
+  - "Shipping words"
+  - "Testing words"
+  - "AI words"
+  - "Money words"
+  - "In the real world"
+  - "Try it: one word, your project"
+agentPrompt: |
+  I'm learning the vocabulary of building software. Using this project folder (or a made-up example if the folder is empty):
+  1. Pick five words from this list that matter most for my project right now: repo, commit, branch, pull request, build, deploy, rollback, test, regression, CI/CD, token, context, API key, rate limit.
+  2. For each, give me one plain sentence and one example taken from this project (a real file, commit or setting if there is one).
+  3. Show me where I would see each one: which file, command or web page.
+  4. Add the five words with your plain definitions to a GLOSSARY.md file in this folder.
+  Do not change any other file.
+videos:
+  - title: "7 AI Terms You Need to Know: Agents, RAG, ASI & More"
+    url: https://www.youtube.com/watch?v=VSFuqMh4hus
+    creator: "IBM Technology"
+    minutes: 11
+    why: "The AI jargon founders hear most, in plain language."
+  - title: "DevOps CI/CD Explained in 100 Seconds"
+    url: https://www.youtube.com/watch?v=scEDHsr3APg
+    creator: "Fireship"
+    minutes: 2
+    why: "A 100-second picture of what CI/CD and deploy mean."
+  - title: "AI Simplified: 6 Concepts You Need to Know About Modern AI"
+    url: https://www.youtube.com/watch?v=mUw27wG7uFA
+    creator: "IBM Technology"
+    minutes: 9
+    why: "A short summary of the main ideas behind modern AI."
+links:
+  - title: "GitHub Docs: About Git"
+    url: https://docs.github.com/en/get-started/using-git/about-git
+    why: "GitHub's own plain-language introduction to repos, commits and branches."
+  - title: "MDN glossary"
+    url: https://developer.mozilla.org/en-US/docs/Glossary
+    why: "Mozilla's dictionary of web terms, for any word not covered here."
+quiz:
+  - q: "Your agent says 'I fixed the bug, but it caused a regression in the login page.' What happened?"
+    options: ["The login page got faster", "Something that used to work on the login page is now broken", "The login page was deleted", "Nothing important"]
+    answer: 1
+    explain: "A regression is an old feature that breaks because of a new change. Tests exist mostly to catch these."
+  - q: "A deploy went wrong and customers see errors. What do you ask for first?"
+    options: ["A new feature", "A rollback to the last version that worked", "A bigger server", "A new repo"]
+    answer: 1
+    explain: "Rolling back puts the last good version live while you find the bug calmly."
+  - q: "What's the difference between a rate limit and a quota?"
+    options: ["They're the same", "A rate limit caps how fast you can use something (per minute); a quota caps how much in total (per day or month)", "A quota is only for free plans", "A rate limit is a price"]
+    answer: 1
+    explain: "Think speed limit versus a monthly data plan. Hitting either one makes requests fail until it resets."
+  - q: "Why does 'context' matter when you work with an agent?"
+    options: ["It's the AI's personality", "It's everything the model can see right now; what isn't in it, the model doesn't know", "It's the price per token", "It's the project's folder name"]
+    answer: 1
+    explain: "The model only works with what is in its context. Good notes and clear prompts put the right things there."
+  - q: "Someone asks you for your API key so they can 'help debug'. What do you do?"
+    options: ["Send it, they're helping", "Never share it; treat it like a password and make a separate limited key if someone truly needs access", "Post it in a chat channel", "Put it in the README"]
+    answer: 1
+    explain: "An API key spends your money. Anyone with it can run up your bill."
+---
+
+## Code words
+
+These describe how your project's files are kept and changed.
+
+<Cards title="Code words">
+
+- **Repository (repo)**: a project folder whose full history is tracked. *Example: your `ask-my-docs` folder, with every past version saved inside it.*
+- **Commit**: a saved snapshot of the project with a short note about what changed. *Example: "Add the upload button", saved at 3:14 pm, which you can return to any time.*
+- **Branch**: a separate copy of the project for trying something without touching the main version. *Example: a `new-homepage` branch where the agent redesigns the page while the real site stays as it is.*
+- **Main**: the branch that holds the official, working version. *Example: what your customers are actually using.*
+- **Pull request (PR)**: a request to bring a branch's changes into main, with a page that shows every change for review. *Example: "Redesign the homepage: 6 files changed", waiting for you to read and approve.*
+- **Merge**: combining a branch's changes into another branch, usually main. *Example: you approve the PR, and the new homepage becomes part of main.*
+- **Issue**: a to-do item or bug report attached to a repo. *Example: "The upload button does nothing on a phone."*
+
+</Cards>
+
+## Shipping words
+
+These describe getting your product from your computer to your users.
+
+<Cards title="Shipping words">
+
+- **Build**: turning your source files into the finished form that actually runs. *Example: like printing a book from the manuscript.*
+- **Deploy**: putting a build onto a server so people can use it. *Example: the new version goes live at your web address.*
+- **Release**: a named version you announce to users, often with notes on what changed. *Example: "Version 1.2: you can now upload PDFs."*
+- **Environment**: a separate place your app runs, such as your own computer, a test server or the live site. *Example: a "staging" site where you try a change before customers see it.*
+- **Production (prod)**: the live environment real customers use. *Example: the site at your real domain.*
+- **Rollback**: going back to the previous working version after a bad deploy. *Example: the new version breaks checkout, so you put yesterday's version back in two minutes.*
+
+</Cards>
+
+<Video id="scEDHsr3APg" title="DevOps CI/CD Explained in 100 Seconds" creator="Fireship" minutes={2} why="A 100-second picture of what CI/CD and deploy mean." />
+
+## Testing words
+
+These describe how you know your product still works.
+
+<Cards title="Testing words">
+
+- **Bug**: something the software does that it shouldn't, or fails to do. *Example: the total on the invoice is off by one cent.*
+- **Test**: a small program that checks one thing your product should do and reports pass or fail. *Example: "upload a PDF and check that the answer mentions it".*
+- **Regression**: something that used to work and broke because of a newer change. *Example: you add dark mode and the login button disappears.*
+- **CI/CD** (continuous integration and continuous delivery): a robot that runs your tests on every change, and can then deploy automatically if they pass. *Example: you save a change, and ten minutes later you get a green check or a red cross.*
+- **Linter**: a tool that reads code and flags likely mistakes and messy style without running it. *Example: a spell checker, but for code.*
+- **Eval** (evaluation): a test for the AI parts of your product, scoring answers against examples you know are right. *Example: 50 real questions about your documents, and how many the app answered correctly.*
+
+</Cards>
+
+## AI words
+
+These describe how the AI inside your agent (and your product) works.
+
+<Cards title="AI words">
+
+- **Model** (or **LLM**, large language model): the AI itself, trained on huge amounts of text to predict what comes next. *Example: Claude, GPT and Gemini are families of models.*
+- **Token**: the small chunk of text a model reads and writes, often part of a word. Prices and limits are counted in tokens. *Example: "unbelievable" might be three tokens: "un", "believ", "able".*
+- **Context** (or **context window**): everything the model can see at one moment: your instructions, the conversation, the files it opened. *Example: like a desk; once it is full, older papers get summarized or pushed off.*
+- **Compaction**: when the context fills up, the tool summarizes it and starts over with the summary, losing some detail. *Example: replacing a stack of notes with a one-page summary.*
+- **Embedding**: a list of numbers that captures what a piece of text means, so similar meanings can be found. *Example: "refund policy" and "how do I get my money back" land close together.*
+- **Harness**: the program around a model that gives it tools, rules and a loop, turning a chatbot into an agent. *Example: Claude Code and Codex are harnesses.*
+- **Trace**: a recording of every step an AI took: what it was asked, which tools it used, what it answered. *Example: a flight recorder you open after something goes wrong.*
+- **MCP** (Model Context Protocol): a standard way to plug outside tools and apps into an AI. *Example: connecting your agent to your project tracker so it can update tasks.*
+- **Hallucination**: when a model states something false as if it were true. *Example: inventing a setting that doesn't exist, with exact instructions for using it.*
+
+</Cards>
+
+<Video id="VSFuqMh4hus" title="7 AI Terms You Need to Know: Agents, RAG, ASI & More" creator="IBM Technology" minutes={11} why="The AI jargon founders hear most, in plain language." />
+
+## Money words
+
+These describe how using AI and online services is paid for and limited.
+
+<Cards title="Money words">
+
+- **Subscription**: a monthly plan with a usage allowance. *Example: a phone plan with a set amount of data.*
+- **API**: a door one program offers so other programs can use it directly. *Example: your app sends a question to a model's API and gets an answer back.*
+- **API key**: a secret code that identifies you to an API and charges your account. Treat it exactly like a password. *Example: a long string starting with a few letters, kept in a `.env` file, never in a commit.*
+- **Usage**: how much you have used, usually counted in tokens or requests. *Example: the usage page shows 2 million tokens used this month.*
+- **Rate limit**: a cap on how fast you can use a service, such as requests per minute. *Example: a speed limit; go faster and requests are refused for a moment.*
+- **Quota** (or **cap**): a cap on how much you can use in total over a day or month. *Example: a monthly data plan; when it's gone, it's gone until it resets.*
+- **Spend limit**: a monthly ceiling on money you allow an account to spend. *Example: "stop all API calls at $20 this month".*
+
+</Cards>
+
+<Callout type="warn" title="Guard your API key">
+
+An API key spends your money. Anyone who has it can run up your bill, so never paste it into a chat, a README or a commit.
+
+</Callout>
+
+## In the real world
+
+- **[The Linux kernel on GitHub](https://github.com/torvalds/linux)**: one of the most famous repositories in the world. Open its commit history and you will see real commits, each with a short message saying what changed and why: the same words from this lesson, at huge scale.
+- **[CrowdStrike's post-incident review](https://www.crowdstrike.com/blog/falcon-content-update-preliminary-post-incident-report/)**: in July 2024 a faulty update from a security company crashed Windows computers around the world. CrowdStrike reverted it about 78 minutes later and promised more testing and a staggered rollout that starts with a small "canary" group of computers. Deploy, regression and rollback, all in one real event.
+
+## Try it: one word, your project
+
+Words stick when you see them in your own work.
+
+<Checklist id="words-try" title="Try it">
+
+- Open your coding agent in your project folder (or any empty folder).
+- Paste the **Tell your agent** prompt below.
+- Read the five words it picks and the examples it finds in your project.
+- For one of them, ask a follow-up: *"Show me this happening right now."* For example, ask it to make a commit, open the history, or show you where an API key would live.
+- Keep the `GLOSSARY.md` it writes. Add a word every time your agent uses one you don't know.
+
+</Checklist>

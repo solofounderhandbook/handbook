@@ -1,0 +1,167 @@
+---
+title: Commits, CI/CD and rollback
+part: setup
+order: 8
+summary: Why agents make thousands of commits, why free CI minutes run out, and how to keep a history you can roll back.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: pushing every small step"
+  - Make commits you can explain
+  - CI/CD turns checks into a repeatable process
+  - Workflow runs consume the allowance
+  - Tags help you find a release again
+  - Run long checks on your own hardware
+  - In the real world
+  - "Try it: design a sensible checkpoint"
+story:
+  title: Pushing every small step
+  product: The Strix Halo
+agentPrompt: |
+  Help me make this project's history and checks manageable.
+  1. Inspect the current Git status and test commands without changing history or other work.
+  2. Explain a sensible commit boundary and propose a message for one completed change. Never include secrets or unrelated files.
+  3. Inspect workflow triggers and identify duplicate or unnecessary runs. Explain current hosted billing from official sources without assuming an old minute allowance still applies.
+  4. Propose fast checks at each checkpoint and a full overnight run on available hardware, tied to an exact commit.
+  5. Write a rollback plan covering the release tag, built files and any database changes. Do not rewrite shared history or deploy.
+  6. Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: You make ten commits locally without pushing. What uses hosted Actions compute?
+    options: [Each saved file, Each local commit automatically, A workflow run triggered on GitHub, Writing a commit message]
+    answer: 2
+    explain: Local commits do not start hosted jobs by themselves. Workflow events and job duration determine usage.
+  - q: Which commit message will help you understand a future bug?
+    options: [Stuff, Fix duplicate invoices on retry, Changes again, Agent checkpoint]
+    answer: 1
+    explain: Name the behavior that changed. A useful message makes history easier to inspect and selectively undo.
+  - q: A release tag exists. Does that guarantee a safe rollback?
+    options: [Yes for every database change, Yes without any backups, Only if the tag name is short, No because data and configuration may also need recovery]
+    answer: 3
+    explain: A tag identifies code. It does not undo changed data or restore external settings.
+  - q: An overnight test passed before the agent made another edit. Can that result approve the new version?
+    options: [No because the result belongs to the tested version, Yes if the edit looks small, Yes if the agent is confident, Yes after renaming the tag]
+    answer: 0
+    explain: Test evidence must identify the exact version it checked. New changes need the appropriate checks again.
+videos:
+  - title: Git and GitHub for Beginners - Crash Course
+    url: https://www.youtube.com/watch?v=RGOj5yH7evk
+    creator: freeCodeCamp.org
+    why: Full beginner walk through of commits and GitHub.
+  - title: DevOps CI/CD Explained in 100 Seconds
+    url: https://www.youtube.com/watch?v=scEDHsr3APg
+    creator: Fireship
+    why: The fastest way to grasp what CI/CD means.
+  - title: Git Explained in 100 Seconds
+    url: https://www.youtube.com/watch?v=hwP7WQkmECE
+    creator: Fireship
+    why: A quick mental model for version control.
+links:
+  - title: GitHub Actions billing
+    url: https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions
+    why: Official rules for free and paid minutes. (checked 2026-12-15)
+  - title: Understanding GitHub Actions
+    url: https://docs.github.com/en/actions/about-github-actions/understanding-github-actions
+    why: What Actions is and how workflows run.
+  - title: About Git
+    url: https://docs.github.com/en/get-started/using-git/about-git
+    why: Official explanation of Git.
+---
+
+## The story: pushing every small step
+
+A **commit** saves a version of your project on your computer. A **push** sends your commits to a shared host such as GitHub. Early on, Patois Labs pushed after every small step, and the automated test runs on GitHub Actions came along with each push. Within a month, GitHub's free 2,000 Actions minutes were gone.
+
+Two changes fixed it. First, push at checkpoints, about once a day, with many small commits inside each push. Second, a test pipeline on the Strix Halo (our home AI server, a small mini PC): a `ci` command runs the tests there and records pass or fail for each version in a small ledger. Git hooks refuse a merge into main without a passing test run, and a push without a passing full run.
+
+<Callout type="key">
+
+Saving your work and running every check are different events. Commit often, and run the expensive checks at checkpoints.
+
+</Callout>
+
+## Make commits you can explain
+
+A **commit** is a saved snapshot with an identifier, a message and a link to earlier history. It gives you a place to compare changes, investigate a bug or recover earlier code. It does not prove the code works; tests provide separate evidence.
+
+An agent can produce many changes quickly. Ask it to commit at meaningful boundaries: a completed fix with its test, a small feature, or an isolated cleanup. "Meaningful" does not mean enormous. Combining unrelated fixes makes review harder and makes undoing one of them more awkward.
+
+Before a commit, review the **diff**, the list of differences from the earlier version. Include only the intended files. A shared working folder may contain someone else's unfinished edits. Secrets, local settings and generated clutter should stay out of the snapshot.
+
+Use messages that name the result: `Reject empty uploads` or `Keep draft text after a failed save`. Add a short explanation when the reason is not obvious. `Fix stuff` tells your future self almost nothing.
+
+You can make several useful local commits and push them together. **Squashing** combines commits into one, often when merging a branch. It can tidy a noisy history, but does not refund workflow runs that already happened. Avoid rewriting history that other people are using without an agreed plan.
+
+## CI/CD turns checks into a repeatable process
+
+**Continuous integration**, or CI, means regularly combining changes and checking that the combined project still works. Automated checks might format-check code, look for type errors, run tests and build the app. A **build** produces the files that will run or be published.
+
+**Continuous delivery** keeps a checked version ready to release, with a person deciding when it goes live. **Continuous deployment** publishes passing changes automatically. Both are often shortened to CD. For a first product, a manual release decision is a useful default.
+
+GitHub Actions runs a **workflow**, a recipe containing jobs and the events that start them. A **runner** is the computer executing a job. A push, pull request, schedule or manual request can start a workflow if you configure it that way.
+
+Ask your agent to show the sequence in plain language: "On a pull request, run these checks; after approval, build this version; publish only when I release it." You should understand the trigger before enabling it. A working test workflow should not quietly grant permission to deploy.
+
+<Flow title="A workflow with a manual release decision">
+
+1. **Pull request**: run the configured checks.
+2. **Approval**: review the result before proceeding.
+3. **Build**: produce the files for this version.
+4. **Release**: publish when you decide to release it.
+
+</Flow>
+
+<Video id="scEDHsr3APg" title="DevOps CI/CD Explained in 100 Seconds" creator="Fireship" why="The fastest way to grasp what CI/CD means." />
+
+## Workflow runs consume the allowance
+
+GitHub now states the free allowance as money, not minutes. GitHub Free includes $12 of compute a month for private repositories, taken out at each runner's per-minute rate. Standard GitHub-hosted runners on public repositories are free and don't use the allowance. See [GitHub Actions billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions) (checked 2026-12-15).
+
+Old tutorials quote minute counts that may no longer apply. Look at your own plan, runner type, usage screen and spending controls. Stored build results and caches can have their own costs too. A cache saves reusable files to speed up later runs.
+
+As a made-up planning example, twenty separate pushes starting a ten-minute job mean two hundred runner-minutes. One push containing twenty commits may start that job only once, depending on its triggers. Multiple jobs, retries and operating systems change the total.
+
+Reduce waste by canceling superseded runs, avoiding duplicate push and pull-request checks, and reserving expensive suites for meaningful checkpoints. Keep fast feedback frequent. Skipping every check until release day merely moves the risk later.
+
+## Tags help you find a release again
+
+A **tag** gives a commit a memorable label, such as `v0.1.0`. A **release** records a version you intend people to use, often with notes and downloadable build files. A **rollback** restores a previous working release after a problem.
+
+Tag the version you actually tested. Preserve its build output and enough information to identify its dependencies and settings. Do not move an existing release tag to make a failed version look as if it never existed.
+
+A tag is a signpost, not a complete recovery system. A database migration changes stored data or its structure. Older code may not understand the new structure. Before releasing such a change, decide whether recovery means restoring a backup, using a compatible earlier version or shipping a forward fix. Practice with test data before relying on the plan.
+
+## Run long checks on your own hardware
+
+You can run the same test command on a spare computer overnight, or configure a self-hosted runner to receive jobs from GitHub Actions. You supply the machine, updates, electricity and maintenance. Start with a local scheduled command if it meets your needs.
+
+Use a clean checkout, a separate copy of the project at the chosen commit. Record the commit identifier, command, result and logs. A passing run from yesterday's version does not approve today's edits. Queue heavy work so several agents do not fight over the same machine.
+
+<Callout type="warn" title="Tests execute code">
+
+Do not run untrusted contributions on a home runner that can reach your private files, network or production credentials.
+
+</Callout>
+
+Keep test data separate and use fake responses for routine paid-service tests. A machine you own can still generate an outside API bill.
+
+## In the real world
+
+- **[How to Write a Git Commit Message](https://cbea.ms/git-commit/)**: a widely shared 2014 guide with seven rules, such as a short subject line written as a command, like `Reject empty uploads` above, and a body that explains what changed and why. Ask your agent to follow it.
+- **[Playing with Fire: a supply chain attack on PyTorch](https://johnstawinski.com/2024/01/11/playing-with-fire-how-we-executed-a-critical-supply-chain-attack-on-pytorch/)**: security researchers showed that PyTorch's self-hosted runners would run code from outside pull requests, and used that to steal access tokens. They reported it through Meta's bug bounty program. Never let strangers' code run on a machine that holds your keys.
+
+## Try it: design a sensible checkpoint
+
+<Checklist id="commits-ci-cd-try" title="Design a sensible checkpoint">
+
+- Ask your agent to inspect one completed change and suggest a focused commit message.
+- List which events currently run checks, including duplicate triggers.
+- Choose fast local checks, pull-request checks and a full overnight sweep if needed.
+- Decide how each result will identify the exact tested version.
+- Write a release-tag and rollback plan, including data changes.
+
+</Checklist>
+
+Try the check command on a small change before scheduling it. Your first success is a repeatable result you can inspect, not a complicated pipeline you cannot explain.

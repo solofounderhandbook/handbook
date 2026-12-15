@@ -1,0 +1,196 @@
+---
+title: The vision prompt
+part: build
+order: 2
+summary: Write the whole vision, the expected result and the evals first, then let your agent ask you questions.
+status: draft
+lastVerified: 2026-12-15
+minutes: 9
+skipIfKnows: []
+productTypes: []
+outline:
+- 'The story: scope before code'
+- Describe the full journey
+- Make the expected result observable
+- Put evals beside the promise
+- Write the vision prompt
+- Let the agent ask, then decide
+- In the real world
+- 'Try it: write your own vision'
+videos:
+- title: Prompting for Agents | Code w/ Claude
+  url: https://www.youtube.com/watch?v=XSZP9GhhuAc
+  creator: Anthropic
+  why: Anthropic on writing clear instructions for agents.
+- title: How To Get The Most Out Of Vibe Coding | Startup School
+  url: https://www.youtube.com/watch?v=BJjsfNO5JTo
+  creator: Y Combinator
+  why: YC advice on planning and prompting when building with AI.
+- title: Prompting 101 | Code w/ Claude
+  url: https://www.youtube.com/watch?v=ysPbXH0LpIE
+  creator: Anthropic
+  why: Basics of structuring a good prompt.
+links:
+- title: Claude Code best practices
+  url: https://code.claude.com/docs/en/best-practices
+  why: Official tips, including asking the agent to plan first.
+- title: Prompt engineering overview
+  url: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview
+  why: Anthropic's guide to writing clear prompts.
+story:
+  title: Scope before code
+  product: CAT OS
+agentPrompt: |
+  Help me write a vision prompt for my own product before implementing it.
+  1. Interview me about the user, problem, full journey, expected result, and failure behavior.
+  2. Separate the long-term vision from the smallest first proof and list excluded features.
+  3. Draft observable success criteria and eval examples using agent/templates/EVALS.md as a guide.
+  4. Ask clarifying questions about missing decisions. For technical questions I cannot answer, recommend a simple option with tradeoffs and record the assumption.
+  5. Save the agreed vision and a small build plan in this project. Do not start implementation in this exercise.
+  6. Ask before spending money, creating accounts, or publishing.
+quiz:
+- q: Why describe the full vision if the first build is tiny?
+  options:
+  - To build everything immediately
+  - To help the agent make choices that fit the eventual journey
+  - To avoid all questions
+  - To guarantee there will be no changes
+  answer: 1
+  explain: The vision supplies direction while the first milestone keeps implementation small.
+- q: Which result is easiest to verify?
+  options:
+  - Make it magical
+  - Make it professional
+  - Show a supported answer and the source passage
+  - Use the best technology
+  answer: 2
+  explain: Observable behavior gives both you and the agent a clear check.
+- q: You do not know which database to use. What is a useful answer?
+  options:
+  - Choose for me and explain the simplest suitable option
+  - Invent a requirement
+  - Approve all proposed subscriptions
+  - Stop planning forever
+  answer: 0
+  explain: You can delegate a reversible technical choice and record the reason.
+- q: Where should the missing-answer behavior go?
+  options:
+  - Only in a future redesign
+  - Nowhere
+  - Only in marketing copy
+  - In the vision and the eval cases
+  answer: 3
+  explain: Failure behavior is part of the product, so describe and test it early.
+---
+
+## The story: scope before code
+
+A vision prompt describes the product you want and what success looks like before an agent starts building it. CAT OS, our translator's workspace app, was built under a scope-first rule: plan the whole thing before any code is written.
+
+That did not mean building the whole product at once. It meant giving the agent enough of the destination to choose a sensible first step. A translator's workspace has a bigger purpose than whichever button happens to get built first, and the agent needs to know that purpose to make choices that won't have to be torn out later.
+
+<Callout type="key" title="Give direction and a boundary">
+
+For your project, explain the whole journey, then agree on a small first proof.
+
+</Callout>
+
+## Describe the full journey
+
+Start with the person using the product. What are they trying to accomplish, and what do they do today? Describe a real task in ordinary words rather than listing technologies you have heard about.
+
+For Ask my docs, the user has information scattered across notes. They want to ask a question, see an answer supported by their documents, and open the passage to check it. That journey is more useful than "build an AI dashboard."
+
+Include what happens before and after the AI call. How do documents arrive? How does the user know they are ready? What should happen if a file cannot be read? Can the user remove it later? These are product decisions even if the agent chooses the underlying code.
+
+Describe the eventual vision separately from the first milestone. The eventual product might organize several document collections. The first milestone can use one harmless text file. Mark later features as later so the agent does not treat the whole vision as today's task list.
+
+<Flow title="The Ask my docs journey" direction="across">
+
+1. **Add**: bring in documents.
+2. **Ask**: enter a question about the notes.
+3. **Read**: see an answer supported by the documents.
+4. **Check**: open the exact source passage.
+
+</Flow>
+
+## Make the expected result observable
+
+Replace adjectives with behavior you can inspect. "Fast and accurate" expresses a wish. "Show the supporting passage beside the answer, and show a clear error when the model is unavailable" describes something you can check.
+
+Write a short example of the input and the result you expect. Invent a sample document with a fact, such as a workshop happening on Tuesday. Ask when the workshop happens. The answer should say Tuesday and point to that passage. If you ask about parking and the note says nothing, the product should say it did not find the answer.
+
+Describe the failure states too. A **failure state** is what the user sees when the requested work cannot finish. It might be a missing answer, unsupported file, or unavailable service. Decide whether the user should retry, edit the input, or contact you.
+
+You do not need to prescribe colors, layouts, and every technical detail. Choose the behaviors that make the product useful and trustworthy. Let the agent recommend a simple interface that makes those behaviors visible.
+
+## Put evals beside the promise
+
+An **eval** is a repeatable test of AI behavior. It belongs in the vision because it defines what you mean by "works." If your promise is answers grounded in documents, your tests must check support from the documents.
+
+For Ask my docs, start with a supported question, a paraphrased question, a missing answer, conflicting documents, and an instruction hidden inside a document. Name the expected behavior for each. Use the handbook's `agent/templates/EVALS.md` to organize these examples in your own project.
+
+Ask the agent which checks ordinary code can enforce and which require a person or model grader. A model grader is another AI call that judges an answer against written criteria. It needs checking too. A citation can exist without supporting the claim next to it.
+
+Keep important rules explicit: no invented citations, no answer from another user's documents, and no claim that an unrun test passed. A passing average must not hide one failure that violates a core promise.
+
+## Write the vision prompt
+
+Here is a complete starting point. Replace its details with your own before giving it to an agent:
+
+```text
+I am building Ask my docs for people who waste time searching their own notes.
+The full vision: add documents, ask a question, receive an answer supported by
+those documents, and open the exact source passage to verify it.
+
+Expected result: an answer grounded in the selected documents, with a usable
+citation. If evidence is missing, say it was not found. If sources conflict,
+show the conflict. Explain unreadable files and unavailable services clearly.
+
+First milestone: one harmless local text file, one question box, an answer,
+and its supporting passage. Keep it local and single-user for this experiment.
+No logins, payments, public deployment, or complex document formats yet.
+
+Evals: supported fact, paraphrase, missing fact, conflicting sources, and hidden
+instructions in a document. Write expected outcomes before implementation.
+Separate mock checks from tests of the real model. Report actual results.
+
+Ask me clarifying questions before writing code. If I cannot answer a technical
+question, recommend the simplest suitable choice, explain the tradeoff, and
+record the assumption. Then propose a small plan with checks at each step.
+Ask before spending money, creating accounts, or publishing.
+```
+
+This prompt states the full destination and the first boundary together. It gives the agent room to make implementation choices without silently expanding the product.
+
+<Video id="XSZP9GhhuAc" title="Prompting for Agents | Code w/ Claude" creator="Anthropic" why="Anthropic on writing clear instructions for agents." />
+
+## Let the agent ask, then decide
+
+Questions are part of the work. Answer what you know about the user, data, budget, and business. If you do not know whether private documents may leave the computer, resolve that before authorizing an external model call. The agent cannot grant consent on your behalf.
+
+For technical questions, say: "I do not know. Recommend a default and explain what would make us change it." Ask whether the decision is easy to reverse and what ongoing work it creates. A local text file may be enough for a proof even when the future product will need a database, a system for storing and finding structured records.
+
+Research decisions with meaningful consequences. Ask for current official documentation when comparing providers, security controls, or licenses. For a routine reversible choice, accept a reasonable recommendation and move on. Endless planning is another way to avoid learning from a working result.
+
+Have the agent record decisions and open questions in the project. A future session should be able to distinguish what you chose, what the agent assumed, and what remains unresolved.
+
+## In the real world
+
+- **[Working backwards](https://www.allthingsdistributed.com/2006/11/working_backwards.html)** (Werner Vogels, Amazon's CTO, 2006): Amazon teams write the press release, the FAQ and the user guide for a product before they build it. It is the same idea as a vision prompt: if you can't describe the finished result clearly, you are not ready to build it.
+- **[Spec-driven development with AI](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/)** (GitHub, September 2025): GitHub released Spec Kit, a free toolkit that has coding agents start from a written spec of user journeys and success criteria, then a plan, then small tasks. It shows that "describe the destination first" is becoming the standard way to work with coding agents, not just a beginner's habit.
+
+## Try it: write your own vision
+
+<Checklist id="vision-prompt-try" title="Write your own vision">
+
+- Write one paragraph about the user and the task they need to complete.
+- Describe the full journey, including the result and the important ways it can fail.
+- Choose the smallest first milestone and list what it excludes.
+- Add concrete eval cases before naming implementation tools.
+- Ask your coding agent to interview you, recommend answers to unfamiliar technical questions, and revise the prompt.
+- Save the agreed vision and a short plan in your own project before building.
+
+</Checklist>
+
+Read the final version as if you were trying the product for the first time. Can you tell what to enter, what should come back, and how to spot a wrong result? If not, clarify that part. The best vision prompt is one you and the agent can both use to judge the next piece of work.

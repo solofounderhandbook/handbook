@@ -1,0 +1,168 @@
+---
+title: Don't build it yourself
+part: build
+order: 7
+summary: 'Payments, sign-in, email sending: use proven services, not vibe-coded versions.'
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+- 'The story: billing was never the product'
+- Why payments are the last thing to invent
+- Choose a payment model, then a provider
+- Your integration still needs tests
+- Reuse sign-in, keep your access rules
+- Email and storage have hidden work too
+- In the real world
+- 'Try it: choose what you will reuse'
+videos:
+- title: Get Paid with Stripe in 100 Seconds
+  url: https://www.youtube.com/watch?v=7edR32QVp_A
+  creator: Fireship
+  why: A very quick look at how a payments service fits into an app.
+links:
+- title: Stripe payments docs
+  url: https://docs.stripe.com/payments
+  why: See how much a real payments service already handles for you.
+- title: 'GitHub: about secret scanning'
+  url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
+  why: Why keys for these services must never land in your code.
+story:
+  title: Billing was never the product
+  product: ChatterCAT
+agentPrompt: |
+  Help me choose established services or maintained open-source tools for my own product.
+  1. Inventory payments, sign-in, email, and storage needs. Separate product-specific work from commodity infrastructure.
+  2. Compare suitable options using current official docs, including availability, responsibilities, export paths, and maintenance.
+  3. Link pricing pages and date any confirmed amounts. Leave out unconfirmed fees or quotas.
+  4. Recommend the simplest fitting options and record reasons and unresolved questions.
+  5. Plan sandbox tests for payment confirmation, duplicate events, access checks, and failed email delivery. Use fake data and do not move money.
+  6. Ask before spending money, creating accounts, or publishing. Do not accept agreements or send real email for this exercise.
+quiz:
+- q: What should confirm paid access?
+  options:
+  - A visit to the success page
+  - A claim from the browser
+  - A verified provider event checked by your server
+  - A screenshot of checkout
+  answer: 2
+  explain: The server must verify the payment state instead of trusting browser navigation.
+- q: A payment notification arrives twice. What should happen?
+  options:
+  - Grant the purchase once
+  - Charge again
+  - Create a second subscription
+  - Ignore all future notifications
+  answer: 0
+  explain: Repeated delivery must not repeat the business effect.
+- q: A user is signed in. Does that prove they may read every workspace?
+  options:
+  - 'Yes'
+  - Only on mobile
+  - Only if the model agrees
+  - No, the app must check access to each workspace
+  answer: 3
+  explain: Authentication establishes identity; authorization controls access.
+- q: Why is maintained open-source sign-in different from inventing your own?
+  options:
+  - It needs no updates
+  - It gives you existing security machinery, but you still operate it
+  - It eliminates all security risk
+  - It automatically hosts itself
+  answer: 1
+  explain: Reuse can save implementation work without removing maintenance responsibility.
+---
+
+## The story: billing was never the product
+
+Some parts of your app create its value. Other parts are necessary machinery that does serious damage when it fails. Payments and sign-in usually belong in the second group.
+
+When we planned ChatterCAT, the hosted voice version of CAT OS, we chose not to build those parts ourselves. Accounts go through Amazon Cognito. For billing, the plan is Stripe, never a home-built payment system. Every hour not spent on password resets and card forms is an hour spent on what translators actually come for.
+
+For your product, build the distinctive workflow and choose established machinery for money and identity.
+
+## Why payments are the last thing to invent
+
+Taking a payment involves more than a card form. You need to handle failed attempts, refunds, disputes, subscription changes, and messages that arrive late or more than once. Mistakes affect real money and customer trust.
+
+Use a provider's hosted checkout or supported payment components. [Stripe Checkout](https://docs.stripe.com/payments/checkout) offers a prebuilt payment page, including a hosted option. That reduces the payment interface you need to build. It does not remove your responsibilities for the integration, customer communication, or applicable obligations.
+
+Keep raw card details out of your own database and logs. Let the payment provider collect them through its supported flow. A checkout page that looks convincing is not evidence that it handles payment data correctly.
+
+This lesson is general product guidance, not legal, tax, or financial advice. Ask a qualified professional about obligations that depend on your business, customers, and location.
+
+<Video id="7edR32QVp_A" title="Get Paid with Stripe in 100 Seconds" creator="Fireship" why="A very quick look at how a payments service fits into an app." />
+
+## Choose a payment model, then a provider
+
+A **payment processor** helps move payments. A **merchant of record** is the seller of record for the transaction and takes on specified responsibilities under its agreement, often including transaction tax handling. Those arrangements differ, so compare the contract as well as the checkout screen.
+
+[Stripe's payments documentation](https://docs.stripe.com/payments) describes its payment tools. [Paddle](https://www.paddle.com/) presents its service as a merchant-of-record offering for digital products. Whether either fits depends on what you sell, where your business operates, and which responsibilities you want the provider to handle.
+
+Older recommendations may include Lemon Squeezy. Its [official page](https://www.lemonsqueezy.com/) says it is winding down and directs readers to Stripe Managed Payments (checked 2026-12-15). Check current availability rather than treating an old comparison as a list of services accepting new business.
+
+Fees and limits change. Use the [Stripe pricing page](https://stripe.com/pricing) and each candidate's current commercial terms instead of copying a number from a tutorial. Compare refunds, disputes, international payments, payouts, and migration as well as the headline fee. Record the date and source for any amount used in your budget.
+
+## Your integration still needs tests
+
+A **webhook** is a message a service sends your application when something happens, such as a completed payment. Your **server** is the part of the app that runs trusted business logic outside the customer's browser.
+
+Do not grant paid access merely because a browser reached a success page. Have the server verify the provider's payment event and match it to the correct account and purchase. Stripe documents [signature verification and webhook handling](https://docs.stripe.com/webhooks), checked 2026-12-15. A signature helps establish that the message came from the expected sender.
+
+Treat event delivery as something that can repeat or arrive out of order. **Idempotency** means repeating the same operation does not repeat its business effect. Processing the same completed-payment event twice should not grant two purchases or issue two receipts.
+
+Ask your agent to test successful payment, failed payment, cancellation, refund, repeated notification, and interrupted processing using the provider's test environment. Keep test keys and live keys separate. A fake event is useful for local logic, but test the official integration before allowing real money through it.
+
+<Callout type="key" title="Verify before granting access">
+
+Do not grant paid access merely because a browser reached a success page. Verify the provider's event on the server and match it to the correct account and purchase.
+
+</Callout>
+
+## Reuse sign-in, keep your access rules
+
+<Cards title="Two separate access questions">
+
+- **Authentication**: who is the user? A sign-in service helps establish identity.
+- **Authorization**: what may that user access? Your app must check this at every protected operation.
+
+</Cards>
+
+Managed identity services can handle account flows. Maintained open-source software is another option: [Keycloak](https://www.keycloak.org/) provides identity and access management. Self-hosting it means you operate updates, backups, availability, and configuration yourself.
+
+Do not ask an agent to invent password storage, reset tokens, or cryptography because a custom login form looks easy. Use established tools and documented flows. A reset link and a session cookie are security mechanisms, not just interface details.
+
+Even with a provider, test that one user's account cannot read another user's documents by changing a record identifier. Signing in successfully is not permission to read the whole database. Keep administrative roles narrow and test what happens when a session expires or access is revoked.
+
+## Email and storage have hidden work too
+
+**Transactional email** is mail triggered by an action, such as a receipt or password reset. Providers handle delivery machinery, while you remain responsible for correct recipients, appropriate content, and avoiding duplicate sends. [Resend's documentation](https://resend.com/docs/introduction) describes one email API option; compare alternatives against your needs.
+
+Start with draft messages or a test mailbox. Keep sending separate from generating the text. Handle delivery failures, and do not turn a retry loop into repeated messages to a customer. Configure the provider's domain verification rather than assuming an email API key is enough.
+
+For file storage, prefer a managed service or a maintained storage system over inventing one. Check private access, expiration of shared links, deletion, backups, and restore behavior. A hard-to-guess file address is not a substitute for an access check.
+
+Open source can be the right choice when control matters and you can operate it. Hosted services can save operational work. Neither option removes your responsibility to protect keys, limit access, and understand where customer data goes.
+
+## In the real world
+
+- **[Adobe credentials and the serious insensitivity to poor security practices](https://www.troyhunt.com/adobe-credentials-and-serious/)** (Troy Hunt, 2013): when about 150 million Adobe accounts leaked, the passwords turned out to be weakly encrypted instead of hashed (the standard, one-way method), and the password hints were not protected at all. Even a giant company got password storage wrong, which is why you let a proven sign-in service do it.
+- **[Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)** (Stripe, 2017): Stripe's engineers explain how a retried request can charge a customer twice, and how a unique key on each request makes the retry safe. This is the "repeated events" problem from this lesson, explained by the people who handle it at scale.
+- **[Vibe coding MenuGen](https://karpathy.bearblog.dev/vibe-coding-menugen/)** (Andrej Karpathy, 2025): even using established services for sign-in and payments, much of the work on his small app went into setting them up, and the AI's first version matched payments to users by email address, which could fail. Reuse saves you from inventing the machinery, not from testing how you connect it.
+
+## Try it: choose what you will reuse
+
+<Checklist id="dont-build-it-try" title="Choose what to reuse">
+
+- List the parts of your product involving money, identity, email, and stored files.
+- Mark which behavior is unique to your product and which can use an existing service or maintained open-source project.
+- Ask your agent for a short comparison based on current official documentation, availability, maintenance, and data export.
+- Record a preferred option, why it fits, and the conditions that would make you switch.
+- Write a test plan for failures and repeated requests before connecting live services.
+- Review costs and agreements yourself before account creation or paid activation.
+
+</Checklist>
+
+Include an exit plan. Ask how you would export records, revoke credentials, and replace the integration if the provider changes direction. You do not need to solve every future migration today, but you should know which parts of your product depend on someone else's service.

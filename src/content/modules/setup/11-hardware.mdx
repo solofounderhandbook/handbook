@@ -1,0 +1,176 @@
+---
+title: What hardware do you need?
+part: setup
+order: 11
+summary: A laptop is enough to start. When a bigger machine or a home server starts paying for itself.
+status: draft
+lastVerified: 2026-12-15
+minutes: 11
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: moving the long test sweep"
+  - Start with the computer you have
+  - Find the part that makes you wait
+  - Choose a machine for its job
+  - Give overnight work a safe home
+  - Test on the devices your customers use
+  - In the real world
+  - "Try it: write an upgrade trigger"
+story:
+  title: Moving the long test sweep
+  product: The Strix Halo
+agentPrompt: |
+  Help me decide whether this project needs different hardware.
+  1. Ask what computer and test devices I already own, and which tasks interrupt my work.
+  2. Measure a representative local build or test run using safe test data. Inspect processor, memory and disk pressure without exposing private system details.
+  3. Try a scheduling or software improvement before recommending a purchase.
+  4. Compare keeping my laptop, a desktop, a Mac Studio and a mini PC server for the measured task. Check current official specifications rather than guessing model names or prices.
+  5. Propose an overnight test plan with an exact version, logs, timeouts, separate test data and no production credentials.
+  6. Record an upgrade trigger in DECISIONS.md. Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: Your app feels slow while several agents and tests run. What should you do first?
+    options: [Buy the biggest graphics card, Rewrite the app immediately, Measure the bottleneck and try reducing competing work, Delete the tests]
+    answer: 2
+    explain: Processor load, memory pressure, storage and outside services cause different delays. Measure before choosing hardware.
+  - q: Why might a separate mini PC help even if it is not faster than your laptop?
+    options: [It can run scheduled work without interrupting your laptop, It removes the need for backups, It makes tests correct automatically, It prevents all API bills]
+    answer: 0
+    explain: Separating background jobs from interactive work can be useful by itself. The server still needs maintenance and safe settings.
+  - q: What should an overnight test report identify?
+    options: [Only the machine color, Only how many files exist, Only the agent's confidence, The exact tested version and results]
+    answer: 3
+    explain: You need to know which code the result covers, including failures and logs.
+  - q: A phone simulator passes your camera test. What remains useful before release?
+    options: [Nothing, Testing permissions and behavior on a real supported phone, Buying every phone model, Removing the camera feature]
+    answer: 1
+    explain: A simulator is useful but does not reproduce every device, permission or operating-system behavior.
+videos:
+  - title: Windows Handles Local LLMs… Before Linux Destroys It
+    url: https://www.youtube.com/watch?v=7RTXliAe4DI
+    creator: Alex Ziskind
+    why: Compares setups for running local models.
+  - title: Dev Workloads and LLMs… under $1000
+    url: https://www.youtube.com/watch?v=Cmsx01H-0xY
+    creator: Alex Ziskind
+    why: Shows what a budget machine can do.
+  - title: Run your own AI (but private)
+    url: https://www.youtube.com/watch?v=WxYC9-hBM_g
+    creator: NetworkChuck
+    why: A beginner-friendly look at running a model on your own computer.
+links:
+  - title: Ollama
+    url: https://ollama.com
+    why: Free tool to run models on your own machine.
+  - title: LM Studio
+    url: https://lmstudio.ai
+    why: A friendly app for downloading and chatting with local models.
+  - title: "Tailscale: what is it"
+    url: https://tailscale.com/kb/1151/what-is-tailscale
+    why: Reach a home server from anywhere.
+---
+
+## The story: moving the long test sweep
+
+The office desktop at Patois Labs is an ordinary PC with a 6-core processor. With several agents working at once, it sat at 99 percent, and a full test sweep took about 90 minutes.
+
+The sweep moved to the Strix Halo. There it takes 4 to 5 minutes, and the tests no longer compete with everything else happening on the office computer.
+
+That desktop was a **bottleneck**: the one part of a job that limits how fast the whole job finishes. The lesson for you: **measure what makes you wait before you decide another machine would help.**
+
+## Start with the computer you have
+
+You can begin with a laptop that runs your editor, browser and the tools your project needs. A coding agent using a hosted model sends its AI work to an outside service. Your computer still runs commands, builds and tests, but it does not need to run that model itself.
+
+That distinction matters. Buying AI hardware is a different decision from buying a development computer. The [Local AI lesson](/learn/local-ai) covers model memory, graphics cards and other AI-specific choices. Here, the question is what lets you build and check your product comfortably.
+
+<Video id="WxYC9-hBM_g" title="Run your own AI (but private)" creator="NetworkChuck" why="A beginner-friendly look at running a model on your own computer." />
+
+Before shopping, try a normal work session. Open the editor, start the app, use the browser and run a representative test. Notice whether the machine becomes unresponsive, whether tasks fail, and how long you actually wait. Record that baseline so an upgrade has a measurable purpose.
+
+Protect the basics first. Keep a remote copy of your code, back up important local data, and leave enough free storage for builds and test results. A powerful machine with the only copy of your work is still a fragile setup.
+
+## Find the part that makes you wait
+
+Three resources commonly matter during development:
+
+<Cards title="Find the busy resource">
+
+- **Processor**, often called CPU: executes instructions. Building code and running many tests can keep it busy.
+- **Memory**, often called RAM: holds the programs and data currently in use. When it fills, the system may move work to slower storage.
+- **Storage**: holds files permanently. Dependency downloads, build files and large test inputs can consume space and disk activity.
+
+</Cards>
+
+Use Task Manager on Windows, Activity Monitor on macOS or the equivalent Linux tools while the slow task runs. Your agent can help interpret the result. Ask for a plain explanation rather than a list of impressive-looking numbers.
+
+High processor use during a build may be normal. Long pauses while memory is full suggest a different problem. Waiting for a remote API may not improve with any local hardware purchase. Poorly written tests can also waste time on unnecessary waits or repeated setup.
+
+Try scheduling first. Close unused tools, run fewer agents at once, or move a long sweep out of your working hours. Ask whether tests can reuse setup safely or run only the relevant subset during editing. Keep the full checks before release. If those changes solve the interruption, you may not need another computer yet.
+
+## Choose a machine for its job
+
+<Cards title="Match the machine to the job">
+
+- **Existing laptop**: portable everyday development with no new purchase. Check heat, sustained performance, memory and sleep settings.
+- **Desktop PC**: sustained builds, more storage or components you can replace. Check noise, power use and which parts are actually upgradeable.
+- **Mac Studio**: substantial macOS work or Apple-platform builds at a fixed desk. Check current model specifications, software compatibility and total setup cost.
+- **Mini PC server**: a separate home for scheduled jobs and internal tools. Check cooling, storage, networking and recovery after a restart.
+
+</Cards>
+
+A Mac Studio is a desktop Mac, not a requirement for building a website. A smaller existing Mac may cover your Apple development needs. Check Apple's [current Mac Studio specifications](https://www.apple.com/mac-studio/specs/) before comparing configurations; do not choose from an old article's chip names.
+
+A mini PC describes a size, not a performance class. Some are suitable for light monitoring; others handle substantial development work. The Strix Halo works well for Patois Labs, but that doesn't mean every small box beats a desktop.
+
+Choose the operating system your tools and target platform need. Linux is a useful home for unattended services. Windows may be the right daily environment for a Windows desktop app. Apple-platform builds need access to Apple's supported tooling. Check the exact build and testing requirements before buying anything.
+
+## Give overnight work a safe home
+
+**CI**, continuous integration, runs repeatable checks on changes. You can run those checks on your own hardware through a scheduled command or a self-hosted automation runner. GitHub describes the runner approach in its [self-hosted runner documentation](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners).
+
+Start simply. A **log** is a record of what the program did.
+
+<Flow title="An overnight test run">
+
+1. **Select**: choose an exact commit and use a clean copy of the project.
+2. **Check**: run the documented checks.
+3. **Record**: save the result with logs.
+4. **Notify**: send a short notification when the job finishes or fails.
+
+</Flow>
+
+Do not let the test process publish the product as a side effect.
+
+Set a timeout so a stuck job cannot run indefinitely. Use test data and separate settings. Keep production credentials away from the runner, and do not execute strangers' proposed changes on a machine with access to your personal files. Tests run code, including code that can read files or contact services.
+
+Your laptop can do overnight work too, but it must stay awake and have appropriate power and ventilation. A dedicated server avoids taking background jobs with you when you close your laptop. It still needs updates, backups and a plan for power or network failures.
+
+Local execution does not remove outside charges. An overnight suite that repeatedly calls a paid AI API can still spend money. Prefer mock responses, which stand in for real service responses, for routine checks. Reserve paid calls for approved tests that need the real service.
+
+## Test on the devices your customers use
+
+A **simulator** or **emulator** imitates a device for development. These tools help you test screen layouts and common flows without owning every device. They do not reproduce every camera, microphone, permission prompt or background behavior.
+
+For a mobile app, use a real supported phone before release. For a web app, try narrow screens, touch input and the browsers you promise to support. For a desktop app, check installation and updates on the intended operating systems, not just the developer's machine.
+
+Choose devices from customer needs. You do not need a drawer full of flagship phones on day one. An ordinary supported device can reveal problems that a fast development computer hides. Record what you have tested and where coverage is still missing.
+
+## In the real world
+
+- **[We're moving continuous integration back to developer machines (DHH)](https://world.hey.com/dhh/we-re-moving-continuous-integration-back-to-developer-machines-3ac6c611)**: in April 2024 the company 37signals dropped its remote test servers because a modern desktop ran the checks for its email app, HEY, in less than half the time. Measure before you rent or buy.
+- **[Rails 8.1 release notes](https://rubyonrails.org/2025/10/22/rails-8-1)**: the Ruby on Rails framework now ships a local test runner. The post says HEY's test suite used to take over 10 minutes in the cloud and now takes 1 minute 23 seconds on a Framework Desktop AMD Linux machine. A desk machine can beat rented servers for the job that makes you wait.
+
+## Try it: write an upgrade trigger
+
+<Checklist id="hardware-try" title="Write an upgrade trigger">
+
+- List your current computer, relevant devices and the tasks that interrupt you.
+- Measure one representative build or test sweep while watching resource use.
+- Try one software or scheduling change, then measure again.
+- Write the condition that would justify buying hardware, such as repeated waiting that still blocks daily work.
+- Record which machine would address that specific bottleneck and what maintenance it adds.
+
+</Checklist>
+
+If overnight tests are the real need, run one safe overnight trial before shopping. A clear result from the computer you own is a better starting point than a speculative equipment list.

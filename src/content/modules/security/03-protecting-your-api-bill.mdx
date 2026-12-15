@@ -1,0 +1,190 @@
+---
+title: Protecting your API bill
+part: security
+order: 3
+summary: "Stop strangers from running up your AI bill: keys on the server, rate limits, per-user caps and spend limits at the provider."
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+story:
+  title: "AI that stops at the allowance"
+  product: "ChatterCAT"
+outline:
+  - "The story: AI that stops at the allowance"
+  - How a cheap plan plus an AI feature costs thousands
+  - Keys never go in the browser or the app
+  - Know what one request costs you
+  - "Rate limits: slow down any one visitor"
+  - Per-user caps and a daily budget
+  - Spend alerts and hard limits at the provider
+  - In the real world
+  - "Try it: set a cap and test that it trips"
+agentPrompt: |
+  Help me protect my AI bill in this project. Ask me before changing any account settings, spending money or deploying.
+  1. Find every place the app calls a paid API (AI models, speech, images). Check that no API key is in browser code, a mobile app, or anything committed to Git. If one is, tell me which key to rotate and move the call to the server.
+  2. Estimate what one typical request costs and what my heaviest realistic user would cost per month. Show your math and link the provider's pricing page.
+  3. Add a rate limit per user (and per IP address for visitors who are not logged in) on every route that calls a paid API.
+  4. Add a per-user monthly allowance and a whole-app daily budget, stored in the database. When a user hits their allowance, stop the AI feature for them with a friendly message; when the app hits its daily budget, stop all paid calls and alert me.
+  5. Write tests that prove both caps trip, using a mock instead of real paid calls.
+  6. Walk me through setting a spend limit and alert in each provider's console. I will click the buttons myself.
+videos:
+  - title: How to Burn Money in the Cloud // Avoid AWS, GCP, Azure Cost Disasters
+    url: https://www.youtube.com/watch?v=N6lYcXjd4pg
+    creator: Fireship
+    why: Real ways cloud bills explode and how to guard against them.
+  - title: What is Rate Limiting / API Throttling? | System Design Concepts
+    url: https://www.youtube.com/watch?v=9CIjoWPwAhU
+    creator: Be A Better Dev
+    why: A clear picture of what a rate limit is and why you add one.
+  - title: when your serverless computing bill goes parabolic...
+    url: https://www.youtube.com/watch?v=SCIfWhAheVw
+    creator: Fireship
+    why: A short cautionary tale about surprise usage bills.
+links:
+  - title: Anthropic API rate limits and spend limits
+    url: https://platform.claude.com/docs/en/api/rate-limits
+    why: "How Anthropic's monthly spend caps work and how to set your own lower limit. (checked 2026-12-15)"
+  - title: OpenAI production best practices
+    url: https://developers.openai.com/api/docs/guides/production-best-practices
+    why: "Covers spend alerts, hard spend limits and keeping keys safe. (checked 2026-12-15)"
+  - title: OpenAI rate limits guide
+    url: https://platform.openai.com/docs/guides/rate-limits
+    why: How a provider limits usage and how to handle it.
+  - title: Cloudflare rate limiting rules
+    url: https://developers.cloudflare.com/waf/rate-limiting-rules/
+    why: A way to slow down abusive visitors before they reach your app.
+  - title: AWS Budgets
+    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html
+    why: Set spend alerts so a surprise bill never lands.
+quiz:
+  - q: "You want your web page to call an AI model directly from the browser, to keep things simple. What's the problem?"
+    options: ["It's slower", "Anyone can open the page's code, copy your key and use it on your bill", "Browsers can't call APIs", "Nothing, if the repo is private"]
+    answer: 1
+    explain: "Everything sent to a browser can be read. Keys stay on your server, and the browser asks your server."
+  - q: "You charge $10 a month for unlimited AI chat. One user scripts it to run all day. What protects you?"
+    options: ["Nothing, unlimited means unlimited", "A per-user monthly allowance, with a clear message when it runs out", "A bigger server", "A longer privacy policy"]
+    answer: 1
+    explain: "Never sell unlimited AI for a flat fee. An allowance per user keeps any one person from costing more than they pay."
+  - q: "What's the difference between a rate limit and a spend cap?"
+    options: ["They're the same", "A rate limit slows how fast requests come in; a spend cap stops spending at a set amount", "A rate limit is only for free users", "A spend cap is only for AWS"]
+    answer: 1
+    explain: "A rate limit stops floods. A cap stops slow leaks that add up. You want both."
+  - q: "Your app's daily AI budget trips at 3 p.m. What should happen?"
+    options: ["Keep going and email you next week", "Paid calls stop, users see a friendly message, and you get an alert right away", "The app crashes with no message", "It silently switches to a more expensive model"]
+    answer: 1
+    explain: "A cap that stops quietly is half a cap. Stop the spending, tell users what's happening, and tell yourself loudly."
+  - q: "Why set a spend limit at the provider if your app already has caps?"
+    options: ["You don't need to", "It's a last line of defense if your own code has a bug or a key leaks", "It makes requests faster", "Providers require it"]
+    answer: 1
+    explain: "Your caps live in your code, and code has bugs. The provider's limit works even when your app doesn't."
+---
+
+## The story: AI that stops at the allowance
+
+When we designed the plans for ChatterCAT, the hosted, voice-driven version of our translator's workspace, one word was off the table: "unlimited." Every voice command means paid speech and AI calls, so a flat fee with no limit would let one heavy user cost more than the plan brings in.
+
+So the plans were designed with an **AI allowance at cost**, and the AI **stops at the allowance** unless the user turns on "keep going at cost." There is also a cheaper plan for people who bring their own API keys. During the beta, each workspace had **monthly caps** on AI and speech spend. For you, the rule is simple: never let any one user, or any one stranger, spend without a limit.
+
+## How a cheap plan plus an AI feature costs thousands
+
+Most software costs almost nothing per extra user. AI doesn't. Every request is a bill from the provider, and it grows with how much text goes in and comes out.
+
+Here is how it goes wrong, with made-up numbers for illustration:
+
+- You charge $10 a month. A typical user costs you $2 in AI.
+- One user writes a script that hits your AI feature all day. They cost you $400.
+- Or a stranger finds your API key in your web page's code and uses it for their own project. There is no ceiling at all.
+
+<Callout type="money" title="One script, one month">
+
+At a $10 price and $2 of AI per typical user, one scripted user costing $400 wipes out the margin from 50 normal customers.
+
+</Callout>
+
+Three things cause almost every surprise bill: **keys in the wrong place**, **no limits per user**, and **no limit for the whole app**. This lesson fixes all three.
+
+<Video id="N6lYcXjd4pg" title="How to Burn Money in the Cloud" creator="Fireship" why="Real ways cloud bills explode and how to guard against them." />
+
+## Keys never go in the browser or the app
+
+An **API key** is a password that lets a program use a paid service on your account. Anything you send to a browser or put inside a mobile app can be read by anyone who looks. Bots scan public websites and GitHub for keys around the clock.
+
+The fix is always the same shape:
+
+<Flow title="Where the key lives">
+
+1. **Browser or app**: asks your server. It never holds the key.
+2. **Your server**: checks who is asking and whether they're under their limits.
+3. **AI provider**: only then does your server call it, with the key it keeps in its secret settings.
+
+</Flow>
+
+<Callout type="warn" title="A leaked key is a stolen key">
+
+If a key has ever been in browser code or a public repo, treat it as stolen: **rotate** it (make a new one, delete the old one) today.
+
+</Callout>
+
+## Know what one request costs you
+
+You can't set sensible limits until you know your costs. Ask your agent to work out, from your real prompts and the provider's pricing page:
+
+- What **one typical request** costs (input plus output tokens, or minutes of audio).
+- What your **heaviest realistic user** would cost in a month.
+- What your **whole app** would cost on a busy day.
+
+Prices change often, so link the pricing page in your notes instead of copying the numbers. Then compare: does your price cover the heavy user? If not, you need an allowance (or a different price; see *Pricing AI products*). This isn't financial advice: it's arithmetic you should do before you launch.
+
+## Rate limits: slow down any one visitor
+
+A **rate limit** caps how many requests one person can make in a short time, like 20 a minute. It stops floods: scripts, bots and buggy loops.
+
+- Limit **logged-in users** by their account.
+- Limit **visitors who aren't logged in** by IP address (their internet address), and keep that limit low, or require a login before any AI feature.
+- Your host may offer this at the edge: Cloudflare, for example, has rate limiting rules that block floods before they reach your app.
+
+When someone hits the limit, return a polite "slow down" message, not an error page.
+
+<Video id="9CIjoWPwAhU" title="What is Rate Limiting / API Throttling?" creator="Be A Better Dev" why="A clear picture of what a rate limit is and why you add one." />
+
+## Per-user caps and a daily budget
+
+Rate limits stop floods. **Caps** stop slow leaks that add up over a month. Add two:
+
+- **A per-user allowance**: each account gets a monthly amount of AI (in dollars, tokens or requests). When it runs out, the feature pauses with a clear message, and maybe an option to upgrade or pay at cost.
+- **A daily budget for the whole app**: if total spend today passes a number you choose, all paid calls stop and you get an alert. This catches the problems you didn't think of.
+
+Store usage in your database as it happens, so the check is instant. And offer **bring your own key** for power users: they paste their own API key, and their usage goes on their bill instead of yours.
+
+## Spend alerts and hard limits at the provider
+
+Your caps live in your code, and code has bugs. Set a last line of defense at each provider too:
+
+<Cards title="Last line of defense">
+
+- **Anthropic** puts a monthly spend cap on every usage tier and lets you set your own lower limit in the Claude Console. When you reach it, requests stop until the next month or until you raise it ([source](https://platform.claude.com/docs/en/api/rate-limits), checked 2026-12-15).
+- **OpenAI** lets you set spend alerts and hard spend limits that stop API traffic when tracked spend reaches the limit ([source](https://developers.openai.com/api/docs/guides/production-best-practices), checked 2026-12-15).
+- **AWS** and other clouds have budgets that email you at a threshold. See the *Kill switches* lesson for budgets that take action on their own.
+
+</Cards>
+
+Use **one key per app and per environment** (testing vs live), so you can see which one is spending and turn off just that one.
+
+## In the real world
+
+- **[LLMjacking: stolen cloud credentials used in new AI attack](https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/)** (Sysdig, May 2024): attackers stole cloud credentials from an outdated web app and used them to run AI models on the victim's account, then sold that access to others. Sysdig estimated the worst case at over $46,000 a day. A leaked key is not just a privacy problem; it is a blank check.
+- **[Taking legal action to protect the public from abusive AI-generated content](https://blogs.microsoft.com/on-the-issues/2025/01/10/taking-legal-action-to-protect-the-public-from-abusive-ai-generated-content/)** (Microsoft, January 2025): a criminal group scraped customer credentials that had been exposed on public websites, used them to get into AI services, and resold the access. Microsoft sued them. Bots really do search public pages for keys, which is why keys never belong in the browser.
+
+## Try it: set a cap and test that it trips
+
+<Checklist id="api-bill-try" title="Try it">
+
+- Give your agent the prompt in **Tell your agent** below.
+- Check its cost estimate against the provider's pricing page yourself.
+- Set a **low** test allowance (a few cents) on your own test account and use the feature until it trips. Confirm you see the friendly message and that no more paid calls go out.
+- Set the spend limit and alert in each provider's console. Pick a number that would hurt but not sink you.
+- Write the limits in your project notes, so you remember to raise them on purpose, not by accident.
+
+</Checklist>

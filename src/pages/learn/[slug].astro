@@ -1,0 +1,170 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StaleBanner from '../../components/StaleBanner.astro';
+import AgentPrompt from '../../components/AgentPrompt.astro';
+import Quiz from '../../components/Quiz.tsx';
+import Flow from '../../components/visual/Flow.astro';
+import Cards from '../../components/visual/Cards.astro';
+import Callout from '../../components/visual/Callout.astro';
+import Checklist from '../../components/visual/Checklist.astro';
+import Video from '../../components/visual/Video.astro';
+import { getModules, slugOf, fmtDate } from '../../lib/content';
+import { PARTS } from '../../data/site';
+
+export async function getStaticPaths() {
+  const mods = await getModules();
+  return mods.map((m, i) => ({
+    params: { slug: slugOf(m) },
+    props: { m, prev: mods[i - 1] ?? null, next: mods[i + 1] ?? null },
+  }));
+}
+
+const { m, prev, next } = Astro.props;
+const { Content } = await render(m);
+const d = m.data;
+const part = PARTS.find((p) => p.id === d.part)!;
+const slug = slugOf(m);
+---
+<Base title={d.title} description={d.summary} current="learn">
+  <div class="wrap">
+    <header class="lesson-head read">
+      <div class="lesson-meta">
+        <a href="/learn/">Part {part.n}: {part.title}</a>
+        <span>·</span>
+        {d.minutes && <span>{d.minutes} min</span>}
+        <span class={`chip ${d.status}`}>{d.status === 'outline' ? 'Outline' : d.status === 'draft' ? 'Draft' : 'Ready'}</span>
+        <span>Last checked {fmtDate(d.lastVerified)}</span>
+      </div>
+      <h1>{d.title}</h1>
+      <p class="muted" style="font-size:1.1rem">{d.summary}</p>
+      <StaleBanner lastVerified={d.lastVerified} />
+    </header>
+
+    <div class="lesson-layout" data-lesson={slug}>
+      <nav class="step-nav" aria-label="Steps in this lesson"><ol data-step-list></ol></nav>
+      <article>
+        {d.status === 'outline' && (
+          <div class="outline-box read">
+            <strong>This lesson is still an outline.</strong> Here is what it will cover:
+            <ul>{d.outline.map((o) => <li>{o}</li>)}</ul>
+          </div>
+        )}
+
+        <section class="stepper" aria-label="Lesson steps">
+          <div class="stepper-top no-js-hide">
+            <span class="stepper-count" data-step-count></span>
+            <div class="stepper-bar" aria-hidden="true"><span data-step-bar></span></div>
+            <button class="link-btn" type="button" data-show-all>Read as one page</button>
+          </div>
+          <div class="lesson-body">
+            <Content components={{ Flow, Cards, Callout, Checklist, Video }} />
+          </div>
+          <div class="stepper-controls no-js-hide">
+            <button class="btn secondary" type="button" data-prev>← Back</button>
+            <button class="btn" type="button" data-next>Next step →</button>
+            <span class="stepper-end" data-step-end hidden>That was the last step. "Tell your agent" and the quiz are just below.</span>
+          </div>
+        </section>
+
+        <h2 class="after-steps read">After the steps</h2>
+
+        {d.agentPrompt && <div class="read" style="margin:2rem 0"><AgentPrompt prompt={d.agentPrompt} /></div>}
+
+        {d.quiz.length > 0 && (
+          <section class="read" style="margin:2rem 0">
+            <h2>Check yourself</h2>
+            <Quiz client:visible questions={d.quiz} id={slug} />
+          </section>
+        )}
+
+        {(d.videos.length > 0 || d.links.length > 0) && (
+          <section class="read" style="margin:2rem 0">
+            <h2>Go deeper</h2>
+            <ul>
+              {d.videos.map((v) => (
+                <li><a href={v.url} rel="noopener">▶ {v.title}</a> <span class="muted">({v.creator}{v.minutes ? `, ${v.minutes} min` : ''})</span>: {v.why}</li>
+              ))}
+              {d.links.map((l) => (
+                <li><a href={l.url} rel="noopener">{l.title}</a>: {l.why}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div class="read lesson-done">
+          <button class="btn" type="button" data-mark-done>Mark lesson done</button>
+        </div>
+
+        <nav class="lesson-pager" aria-label="Other lessons">
+          {prev ? <a class="pager prev" href={`/learn/${slugOf(prev)}/`}><small>← Previous lesson</small><span>{prev.data.title}</span></a> : <span />}
+          {next && <a class="pager next" href={`/learn/${slugOf(next)}/`}><small>Next lesson →</small><span>{next.data.title}</span></a>}
+        </nav>
+      </article>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      const wrap = document.querySelector('[data-lesson]');
+      const slug = wrap.dataset.lesson;
+      const steps = [...wrap.querySelectorAll('.lesson-body > .step')];
+      const list = wrap.querySelector('[data-step-list]');
+      const count = document.querySelector('[data-step-count]');
+      const bar = document.querySelector('[data-step-bar]');
+      const endNote = document.querySelector('[data-step-end]');
+      const nextBtn = document.querySelector('[data-next]');
+      const prevBtn = document.querySelector('[data-prev]');
+      const allBtn = document.querySelector('[data-show-all]');
+      const doneBtn = document.querySelector('[data-mark-done]');
+      const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify(v)); } catch { return {}; } };
+      const progress = store('sfh-progress');
+      const setDoneLabel = () => { doneBtn.textContent = progress[slug] ? '✓ Done (click to undo)' : 'Mark lesson done'; };
+      setDoneLabel();
+      doneBtn.addEventListener('click', () => { progress[slug] = !progress[slug]; store('sfh-progress', progress); setDoneLabel(); });
+
+      if (steps.length < 2) return;
+      root.classList.add('js-steps');
+      const seen = new Set();
+      let i = 0;
+      list.insertAdjacentHTML('beforebegin', '<p class="step-nav-title">In this lesson</p>');
+      const buttons = steps.map((s, k) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = s.dataset.title;
+        b.addEventListener('click', () => { if (root.classList.contains('show-all')) { steps[k].scrollIntoView({ behavior: 'smooth' }); return; } go(k); });
+        li.appendChild(b); list.appendChild(li);
+        return b;
+      });
+      function go(k) {
+        i = Math.max(0, Math.min(steps.length - 1, k));
+        seen.add(i);
+        const pos = store('sfh-step'); pos[slug] = i; store('sfh-step', pos);
+        steps.forEach((s, n) => s.classList.toggle('active', n === i));
+        buttons.forEach((b, n) => { b.toggleAttribute('aria-current', n === i); if (n === i) b.setAttribute('aria-current', 'step'); b.classList.toggle('done', seen.has(n) && n !== i); });
+        count.textContent = `Step ${i + 1} of ${steps.length}`;
+        bar.style.width = `${((i + 1) / steps.length) * 100}%`;
+        prevBtn.disabled = i === 0;
+        const last = i === steps.length - 1;
+        nextBtn.hidden = last; endNote.hidden = !last;
+        if (!last) nextBtn.textContent = `Next: ${steps[i + 1].dataset.title} →`;
+      }
+      // Changing steps never scrolls the page: the step swaps in place.
+      nextBtn.addEventListener('click', () => go(i + 1));
+      prevBtn.addEventListener('click', () => go(i - 1));
+      document.addEventListener('keydown', (e) => {
+        if (root.classList.contains('show-all') || e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (e.key === 'ArrowRight' && i < steps.length - 1) go(i + 1);
+        if (e.key === 'ArrowLeft' && i > 0) go(i - 1);
+      });
+      allBtn.addEventListener('click', () => {
+        const on = root.classList.toggle('show-all');
+        allBtn.textContent = on ? 'One step at a time' : 'Read as one page';
+      });
+      const resume = store('sfh-step')[slug];
+      go(Number.isInteger(resume) ? resume : 0);
+    })();
+  </script>
+</Base>

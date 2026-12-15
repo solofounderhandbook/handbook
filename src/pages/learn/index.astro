@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getModules, slugOf } from '../../lib/content';
+import { PARTS, FIRST_WEEK } from '../../data/site';
+
+const mods = await getModules();
+const lessonInfo = Object.fromEntries(mods.map((m) => [slugOf(m), { title: m.data.title, minutes: m.data.minutes ?? 0 }]));
+const routeData = JSON.stringify({ rules: FIRST_WEEK, lessons: lessonInfo });
+---
+<Base title="Learn" description="Every lesson in the handbook, filtered to your path." current="learn">
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:0">
+      <h1>Your learning map</h1>
+      <p class="lede">Eight parts, from your first hour to life after launch. Lessons you've marked done turn green.</p>
+      <p class="muted" data-path-note>Showing every lesson. <a href="/path/">Choose your path</a> to hide what you already know.</p>
+    </section>
+
+    <section class="route card" id="route" data-route aria-labelledby="route-title">
+      <div class="route-head">
+        <div>
+          <p class="route-kicker">Your first week</p>
+          <h2 id="route-title" style="margin:0" data-route-title>Start here</h2>
+          <p class="muted" style="margin:.3rem 0 0" data-route-sub></p>
+        </div>
+        <a class="btn" href="/learn/welcome/" data-route-continue>Start</a>
+      </div>
+      <ol class="route-list" data-route-list></ol>
+      <p class="muted route-foot">Built from your answers on <a href="/path/">Choose your path</a>. Everything else is in the map below, whenever you want it.</p>
+    </section>
+    <script type="application/json" id="route-data" set:html={routeData} />
+
+    <div id="map"></div>
+    {PARTS.map((p) => {
+      const list = mods.filter((m) => m.data.part === p.id);
+      return (
+        <section class="part">
+          <div class="part-head"><span class="n">PART {p.n}</span><h2 style="margin:0">{p.title}</h2></div>
+          <p class="muted">{p.blurb}</p>
+          <div class="grid">
+            {list.map((m) => (
+              <a
+                class="card module-card"
+                href={`/learn/${slugOf(m)}/`}
+                data-module={slugOf(m)}
+                data-skip={m.data.skipIfKnows.join(' ')}
+                data-products={m.data.productTypes.join(' ')}
+              >
+                <div class="row">
+                  <span class={`chip ${m.data.status}`}>{m.data.status === 'outline' ? 'Outline' : m.data.status === 'draft' ? 'Draft' : 'Ready'}</span>
+                  {m.data.minutes && <span class="muted" style="font-size:.85rem">{m.data.minutes} min</span>}
+                  <span class="done-mark" hidden style="color:var(--ok);font-weight:600">✓ Done</span>
+                </div>
+                <h3>{m.data.title}</h3>
+                <p>{m.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+      const progress = read('sfh-progress') || {};
+      const path = read('sfh-path');
+      let hidden = 0;
+      document.querySelectorAll('[data-module]').forEach((card) => {
+        if (progress[card.dataset.module]) { card.classList.add('is-done'); card.querySelector('.done-mark').hidden = false; }
+        if (!path) return;
+        const skip = card.dataset.skip.split(' ').filter(Boolean);
+        const products = card.dataset.products.split(' ').filter(Boolean);
+        const known = skip.some((s) => (path.knows || []).includes(s));
+        const chosen = path.products || [];
+        const notMine = products.length > 0 && chosen.length > 0 && !chosen.includes('unsure') && !products.some((p) => chosen.includes(p));
+        if (known || notMine) { card.classList.add('is-hidden'); hidden++; }
+      });
+      // First-week route
+      const { rules, lessons } = JSON.parse(document.getElementById('route-data').textContent);
+      const wants = [...((path && path.needs) || []), ...((path && path.products) || [])];
+      const knows = (path && path.knows) || [];
+      const route = rules.filter((r) => lessons[r.slug] && (!r.when || r.when.some((w) => wants.includes(w))) && !(r.unlessKnows || []).some((k) => knows.includes(k)));
+      const list = document.querySelector('[data-route-list]');
+      const total = route.reduce((n, r) => n + lessons[r.slug].minutes, 0);
+      const doneCount = route.filter((r) => progress[r.slug]).length;
+      route.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.className = progress[r.slug] ? 'done' : '';
+        li.innerHTML = `<a href="/learn/${r.slug}/"><span class="route-n">${progress[r.slug] ? '✓' : i + 1}</span><span><strong></strong><span class="muted"></span></span><span class="route-min">${lessons[r.slug].minutes} min</span></a>`;
+        li.querySelector('strong').textContent = lessons[r.slug].title;
+        li.querySelector('.muted').textContent = r.why;
+        list.appendChild(li);
+      });
+      const next = route.find((r) => !progress[r.slug]);
+      const cont = document.querySelector('[data-route-continue]');
+      if (next) { cont.href = `/learn/${next.slug}/`; cont.textContent = doneCount ? `Continue: ${lessons[next.slug].title} →` : 'Start the first lesson →'; }
+      else { cont.href = '#map'; cont.textContent = 'Route done: pick from the map ↓'; }
+      document.querySelector('[data-route-title]').textContent = path ? 'Your route for the first week' : 'A good place to start';
+      document.querySelector('[data-route-sub]').textContent = `${route.length} lessons, about ${Math.round(total / 5) * 5} minutes in all${doneCount ? `, ${doneCount} done` : ''}.${path ? '' : ' Choose your path to tailor it.'}`;
+
+      if (path) {
+        const note = document.querySelector('[data-path-note]');
+        note.innerHTML = `Filtered to your path: ${hidden} lesson${hidden === 1 ? '' : 's'} hidden. <a href="/path/">Change your path</a> · <button class="icon-btn" type="button" data-toggle-hidden>Show hidden</button>`;
+        note.querySelector('[data-toggle-hidden]').addEventListener('click', (e) => {
+          const on = document.body.classList.toggle('show-hidden');
+          e.target.textContent = on ? 'Hide them again' : 'Show hidden';
+        });
+      }
+    })();
+  </script>
+</Base>

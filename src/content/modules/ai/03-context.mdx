@@ -1,0 +1,197 @@
+---
+title: "Context: the only thing the model sees"
+part: ai
+order: 3
+summary: Why context is the whole game, why bigger is not better, and what happens when the window fills up.
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows:
+  - llm-basics
+productTypes: []
+story:
+  title: "The run that kept summarizing itself"
+  product: "The Strix Halo"
+outline:
+  - "The story: the run that kept summarizing itself"
+  - "Working memory: if it is not in the context, it does not exist"
+  - Too much, too little, and just right
+  - Why most good context is small
+  - "Compaction: what happens when the window fills up"
+  - "Small models, small windows: give them small jobs"
+  - "Measure it: evals tell you if your context is working"
+  - In the real world
+  - "Try it: watch the context meter while your agent works"
+agentPrompt: |
+  I want to understand and improve the context you work with in this project. Please:
+  1. Tell me how to see how full your context window is right now in this tool (for example `/context` in Claude Code), and what is taking up the most space.
+  2. List the files that load automatically at the start of every session (rules files, memory files, tool lists) and roughly how big each one is.
+  3. Point out anything in those files that is out of date, repeated, or only useful for one part of the project, and suggest a shorter version. Show me the changes before you make them.
+  4. Suggest one habit for my next long task that keeps the context small, for example starting a fresh session per task or writing a short plan file first.
+  Do not delete any file without asking me first.
+videos:
+  - title: "What is a Context Window? Unlocking LLM Secrets"
+    url: https://www.youtube.com/watch?v=-QVoIxEpFkM
+    creator: "IBM Technology"
+    minutes: 11
+    why: "The simplest explanation of the context window."
+  - title: "Context Engineering for AI Agents: 4 Failure Modes to Avoid"
+    url: https://www.youtube.com/watch?v=BwXremQ-i6I
+    creator: "IBM Technology"
+    minutes: 10
+    why: "The four ways context goes wrong."
+  - title: "What Is Context Engineering? Why It Matters for AI Agents"
+    url: https://www.youtube.com/watch?v=Qx0fCqpkBus
+    creator: "IBM Technology"
+    minutes: 10
+    why: "Why choosing what goes into the context beats stuffing everything in."
+links:
+  - title: "Anthropic: effective context engineering for AI agents"
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    why: How a model lab thinks about keeping context small and useful, including compaction and notes.
+  - title: "Claude Code: explore the context window"
+    url: https://code.claude.com/docs/en/context-window
+    why: An interactive look at what loads into a coding agent's context, and when.
+  - title: "Claude Code: how it works (context section)"
+    url: https://code.claude.com/docs/en/how-claude-code-works
+    why: Official explanation of auto-compaction, /context and /compact.
+  - title: "Claude Code: reduce token usage"
+    url: https://code.claude.com/docs/en/costs
+    why: Practical habits that keep context, and your bill, small.
+quiz:
+  - q: "Your agent keeps using the old company name, even though you renamed the product last week. What is the most likely reason?"
+    options: ["The model is broken", "The old name is still in a file it reads at the start, or the new one was never put in its context", "It needs a higher temperature", "Renames take a week to reach the model"]
+    answer: 1
+    explain: "The model only knows what is in its context right now. Fix the notes or rules file it reads, and the behavior follows."
+  - q: "You paste your entire 300-page product manual into every request 'just in case'. What usually happens?"
+    options: ["Answers get better because it knows everything", "Answers get slower, cost more, and often worse, because the important part is buried", "Nothing changes", "The model refuses"]
+    answer: 1
+    explain: "More context is not more understanding. Models pay less attention to details buried in a huge window, and you pay for every token."
+  - q: "A long coding session has been compacted three times and the agent starts ignoring a rule you gave it in the first hour. What is the best fix?"
+    options: ["Repeat the rule louder", "Put the rule in the project's rules file so it loads every session, and start a fresh session for the next task", "Switch to a bigger monitor", "Turn compaction off"]
+    answer: 1
+    explain: "Summaries lose early details. Rules that must always hold belong in a file the harness loads every time."
+  - q: "You want a small local model to help with customer emails. Which job fits it best?"
+    options: ["Read the whole inbox and plan next quarter", "Label each email as billing, bug or other, one email at a time", "Rewrite your whole website", "Answer anything a customer might ask"]
+    answer: 1
+    explain: "Small models do well with one clear task and a small input. Big open-ended jobs need a bigger model or a better split."
+  - q: "You trimmed your rules file and removed old notes. How do you know the agent is actually better now?"
+    options: ["It feels faster", "Run the same set of test tasks before and after and compare the results", "Ask the agent if it's better", "Check the file size"]
+    answer: 1
+    explain: "That is an eval. Without the same tests before and after, you're guessing."
+---
+import ContextFill from '../../../components/interactives/ContextFill.tsx';
+
+## The story: the run that kept summarizing itself
+
+You met this run in *How LLMs work*. One night, a coding model on the Strix Halo (our home AI server, a small mini PC) was working on a real task. A setting made it think out loud far more than it needed, and all that thinking filled its context window. The tool did what tools do when the window is full: it summarized the conversation and started again from the summary.
+
+Then the window filled up again. And again. On one task, about two-thirds of the time went to summarizing and restarting, with no code edits at all. The model was capable. It just never had room to work.
+
+The lesson: what is in the context decides what the model can do. Keep it small and useful, and watch what happens when it fills up.
+
+## Working memory: if it is not in the context, it does not exist
+
+The **context** is everything the model sees for one answer: the instructions, the conversation so far, files and search results the tool added, and its own answer as it writes. The **context window** is the maximum size of that, counted in tokens.
+
+Think of it as the model's **working memory**, like the papers spread on a desk. Anything not on the desk does not exist for the model at that moment:
+
+- Your company name, unless a file or message mentions it.
+- Yesterday's conversation, unless the tool saved notes and put them back.
+- Your latest code change, unless the agent read the file again.
+
+<Callout type="key" title="First question when an AI does something odd">
+
+What was in its context? Most "the AI is dumb" moments are "the AI was never told."
+
+</Callout>
+
+This is the most useful idea in this whole part of the handbook.
+
+<ContextFill client:visible />
+
+<Video id="-QVoIxEpFkM" title="What is a Context Window? Unlocking LLM Secrets" creator="IBM Technology" minutes={11} why="The simplest explanation of the context window." />
+
+## Too much, too little, and just right
+
+There are two ways to get context wrong:
+
+<Cards title="Getting context right">
+
+- **Too little**: the model guesses. Ask "write a welcome email" with no product, audience or tone, and you get a generic email.
+- **Too much**: the important part gets buried. Paste 300 pages "just in case" and the model may miss the one paragraph that matters, while you pay for every token.
+- **Just right**: the task, what done looks like, the few facts it truly needs, and where to find more.
+
+</Cards>
+
+Researchers call the second problem **context rot**: as the window fills, models get worse at finding and using any single detail in it. A bigger window lets you fit more. It does not make the model pay equal attention to all of it.
+
+**Just right** means: the task, what done looks like, the few facts it truly needs, and where to find more if it needs it.
+
+<Video id="BwXremQ-i6I" title="Context Engineering for AI Agents: 4 Failure Modes to Avoid" creator="IBM Technology" minutes={10} why="The four ways context goes wrong." />
+
+## Why most good context is small
+
+Good context is usually a page or two, not a book. A few habits keep it that way:
+
+- **One task per session.** Start fresh for each new job instead of piling everything into one endless conversation.
+- **Point, don't paste.** Tell the agent which file or folder holds the answer. Let it read what it needs.
+- **Short rules files.** The rules your agent loads every session (see *Rules for your agent*) cost tokens every single time. Claude Code's own docs suggest keeping each CLAUDE.md under about 200 lines.
+- **Hand off big side jobs.** Many agents can send a sub-task to a **subagent**, a helper with its own fresh context, which returns only a short report.
+
+## Compaction: what happens when the window fills up
+
+When a long session nears the limit, coding agents **compact**: they ask the model to summarize the conversation so far, then continue from the summary. Claude Code does this automatically, and you can also run `/compact` yourself, optionally with a focus such as "keep the API changes."
+
+<Flow title="Compaction" direction="across">
+
+1. **Window fills up**: a long session nears the limit.
+2. **Summarize**: the model writes a short summary of the conversation so far.
+3. **Continue**: the agent carries on from the summary, with a mostly empty window.
+
+</Flow>
+
+Compaction is useful, but every summary loses detail. Things that tend to vanish:
+
+- Instructions you gave early on.
+- Exact error messages and file names.
+- Why a decision was made.
+
+What to do about it:
+
+- **Put lasting rules in a rules file**, which the tool reloads every time, not in chat.
+- **Write progress to a file** (a short plan or notes file) so the next session or summary can pick it up.
+- **Start a fresh session** when a task is done, instead of letting one session compact over and over. If you see it compacting again and again with little progress, stop it: that is the story above.
+
+## Small models, small windows: give them small jobs
+
+Models you run at home usually have smaller windows and weaker attention over long inputs than the big cloud models (see *Local AI*). That is fine if you match the job to the model:
+
+- **One clear task**: classify this ticket, extract these five fields, summarize this page.
+- **A small input**: one email, one document, one function.
+- **A short, fixed output**: a label, a JSON object, three bullet points.
+
+A big job can often be split into many small ones. Instead of "read all 500 reviews and tell me what customers think," do "label each review with one topic," then count the labels with plain code.
+
+## Measure it: evals tell you if your context is working
+
+Changing context changes results, sometimes in ways you don't expect. Trimming a rules file might fix one thing and break another. The only way to know is to measure.
+
+An **eval** is a repeatable test for AI output: a small set of inputs with what a good answer looks like. Run it before and after you change the context and compare. Even five examples you check by hand beat a gut feeling. *Evals from day one* shows how to build them.
+
+## In the real world
+
+- **Lost in the Middle** ([Stanford paper on arXiv](https://arxiv.org/abs/2307.03172)): researchers found that models use information best when it sits at the start or end of a long input, and do noticeably worse when it's buried in the middle. It's the reason "paste everything" often gives worse answers than a short, focused prompt.
+- **Context rot** ([Chroma research report](https://www.trychroma.com/research/context-rot)): Chroma tested 18 models, from OpenAI, Anthropic, Google and others, and found they all became less reliable as inputs got longer, even when the task stayed just as easy. A bigger window is room to fit more, not a promise the model will use it well.
+
+## Try it: watch the context meter while your agent works
+
+<Checklist id="context-try" title="Try it">
+
+- Open your coding agent in a project and start a normal task.
+- Ask it how full the context is. In Claude Code, type `/context` to see what is using space: system instructions, rules files, tool lists, the conversation.
+- Look at what loads before you even type: rules files, memory files and tool definitions. Is any of it stale, repeated or only useful for one corner of the project?
+- Give your agent the prompt below to suggest a shorter setup. Review the changes before you accept them.
+- Next time a session runs long, watch for compaction. Afterward, check whether it still follows the rules you gave it early on. If not, move those rules into the rules file.
+
+</Checklist>

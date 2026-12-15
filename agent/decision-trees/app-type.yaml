@@ -1,0 +1,27 @@
+# Decision tree: web, mobile, desktop, API or local.
+id: app-type
+lesson: choosing-a-stack
+lastVerified: 2026-12-15
+status: draft
+questions:
+  - id: devices
+    ask: "Reuse intake question 6: which devices, and where?"
+    options: [phone, laptop, both, "a server only (no screen)", "only my own computer"]
+  - id: needs_phone_hardware
+    ask: "Does it need things only a phone app can do well: push notifications that must arrive, the camera all day, working offline, background location?"
+    options: [yes, no, unsure]
+recommend:
+  - when: { devices: "only my own computer" }
+    pick: "A local app or script that runs only on your computer"
+    why: "No hosting, no logins, no app store. The fastest way to something useful."
+  - when: { devices: "a server only (no screen)" }
+    pick: "An API or background service"
+    why: "Nobody clicks it; other software or a schedule calls it."
+  - when: { needs_phone_hardware: yes }
+    pick: "A mobile app (start with one platform, or a cross-platform tool)"
+    why: "Some phone features only work properly in a real app. Expect app store fees and reviews."
+  - default: true
+    pick: "A web app that works well on a phone"
+    why: "One app for phone and laptop, no app store, instant updates. You can add a phone app later if you truly need one."
+then:
+  - "Record the choice and reason in DECISIONS.md."

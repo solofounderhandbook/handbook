@@ -1,0 +1,176 @@
+---
+title: Rules for your agent
+part: setup
+order: 7
+summary: "CLAUDE.md and AGENTS.md, file size limits, linters and formatters: keep the code tidy from day one."
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: rules that grew from real corrections"
+  - Put instructions where your agent reads them
+  - Write rules that lead to observable actions
+  - Use file size as a warning
+  - Let automatic checks handle routine details
+  - Record every correction in the right place
+  - In the real world
+  - "Try it: write a small rules file"
+story:
+  title: Rules that grew from real corrections
+  product: Patois Labs
+agentPrompt: |
+  Help me create practical agent instructions for this project.
+  1. Read existing instructions and identify which files this agent actually loads. Preserve useful conventions.
+  2. Draft about ten short rules covering purpose, commands, scope, secrets, testing and approvals. Explain where AGENTS.md and CLAUDE.md fit for my tools.
+  3. Propose a soft source-file size guideline with exceptions for generated files and test fixtures. Do not split working code just to hit a number.
+  4. Use the existing formatter, linter and type checker where available. Run focused checks and report failures without disabling rules.
+  5. Record corrections as reusable rules or linked notes. Show me how to verify a fresh session reads them.
+  6. Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: An agent repeats a mistake you corrected yesterday. What is the useful next step?
+    options: [Repeat the same complaint, Write a specific project rule and verify it loads, Make every file read-only, Replace all the code]
+    answer: 1
+    explain: A conversation correction may disappear from context. A short loaded rule gives the next session the instruction too.
+  - q: A generated data file exceeds your source-file guideline. What should happen?
+    options: [Split it randomly, Delete rows until it fits, Apply the documented exception, Disable every check]
+    answer: 2
+    explain: File-size rules help organize human-maintained code. Generated files need an explicit exception rather than arbitrary edits.
+  - q: Which tool decides spaces and line wrapping consistently?
+    options: [A formatter, A deployment service, A database, A password manager]
+    answer: 0
+    explain: A formatter handles presentation. A linter flags selected suspicious patterns; neither proves the app works.
+  - q: Your rules say never deploy without approval. Is that enough protection?
+    options: [Yes because the file blocks all tools, Yes if written in capitals, Only if the file is long, No because credentials and permissions also need restrictions]
+    answer: 3
+    explain: Instructions guide behavior. Access controls limit which actions an agent can take.
+videos:
+  - title: Want to Run Your Agents For Hours? Use These 12 Rules for Claude.md
+    url: https://www.youtube.com/watch?v=D4uBfIe7SzA
+    creator: Better Stack
+    why: Concrete tips for rules files that agents actually follow.
+  - title: How I Write My AGENTS.md Files - Best Practices
+    url: https://www.youtube.com/watch?v=6w88NVf2_lY
+    creator: NeuralNine
+    why: A working developer shows a real rules file.
+  - title: Claude Code best practices | Code w/ Claude
+    url: https://www.youtube.com/watch?v=gv0WHhKelSE
+    creator: Anthropic
+    why: Official guidance on setting up your project for an agent.
+links:
+  - title: AGENTS.md
+    url: https://agents.md
+    why: The shared rules file format and examples.
+  - title: Claude Code memory and CLAUDE.md
+    url: https://code.claude.com/docs/en/memory
+    why: How CLAUDE.md files are loaded.
+  - title: Ruff
+    url: https://docs.astral.sh/ruff/
+    why: A fast Python linter and formatter.
+  - title: Prettier
+    url: https://prettier.io
+    why: The common formatter for web code.
+---
+
+## The story: rules that grew from real corrections
+
+Patois Labs did not write its agent rules in one sitting. Each rule started as a correction during real work, written down so the next session would not need the same correction again:
+
+- No em dashes in public text.
+- Push once a day.
+- One heavy job at a time on the graphics card.
+- Ask before anything that costs money.
+
+None of these is clever. Each one is short, specific and easy to check: you can see at a glance whether the agent followed it.
+
+<Callout type="key">
+
+When a correction matters beyond today, turn it into a rule the next session can find.
+
+</Callout>
+
+## Put instructions where your agent reads them
+
+A **rules file** is a short set of project instructions your coding agent reads before it starts work. `AGENTS.md` is a shared convention for project instructions supported by multiple coding tools. `CLAUDE.md` is Claude Code's project instruction file. They are plain text in Markdown, the same readable format used for headings and lists in this handbook.
+
+A file's name alone is not proof that a particular tool loads it. Ask your agent which instruction files apply to the current folder and how it found them. Check that answer against the [AGENTS.md guidance](https://agents.md/) and [Claude Code memory documentation](https://code.claude.com/docs/en/memory).
+
+If you use both tools, keep one shared set of project rules and use the tool's supported reference or import mechanism where appropriate. Claude Code supports importing another file into `CLAUDE.md`. Have the agent configure and test that connection. Two independently edited copies tend to disagree over time.
+
+Folder-specific rules can help a larger project, but start at the project root. Before adding another instruction file, decide what it applies to and whether it conflicts with the main rules. Ask a fresh session to identify the applicable rules without making changes.
+
+## Write rules that lead to observable actions
+
+"Write great code" gives the agent no way to know when it has succeeded. "Run the documented test command before calling a change done, and report tests you could not run" is something you can check.
+
+<Video id="D4uBfIe7SzA" title="Want to Run Your Agents For Hours? Use These 12 Rules for Claude.md" creator="Better Stack" why="Concrete tips for rules files that agents actually follow." />
+
+Start with a compact file covering these subjects:
+
+- What the product does and who it serves.
+- Which language and framework the project uses.
+- How to start the app and run existing checks.
+- Which folders the agent may edit for a task.
+- Where settings belong and how secrets stay out of Git.
+- Which actions require your approval.
+- What evidence the agent should return when it finishes.
+
+Keep changing project status in a separate note, such as `NOW.md`. Keep long explanations and decisions in linked documents. A rules file should not become a transcript of every conversation or a second copy of your whole README.
+
+Never put passwords or API keys in instructions. The agent may load that text into an outside model. Write where the secret is configured, not its value. Also avoid commands copied from another project until the agent has checked that they actually exist here.
+
+## Use file size as a warning
+
+A source file is a file of code that people and agents maintain. When it handles screens, storage, email and billing all together, every change becomes harder to understand. Smaller files with clear responsibilities let you inspect one idea at a time.
+
+A starter house rule might be: "When a hand-written source file grows past about 300 lines, explain whether it should be split before adding more." That is an example guideline you choose, not a platform limit or a scientific threshold. A short file doing five unrelated jobs can still need cleanup.
+
+A **refactor** changes the organization of code while preserving what it does. Ask for one when responsibilities are tangled, and keep it separate from a major feature change when possible. Otherwise a reviewer has to untangle behavior changes and file moves together.
+
+Make exceptions for generated files, dependency lockfiles and large test inputs. A lockfile records exact dependency versions. A test input, often called a fixture, may need to stay intact to reproduce a bug. Splitting either blindly can make the project less reliable.
+
+Instruction files benefit from brevity too. Use links for detail and remove contradictions. Do not assume every agent has the same instruction-file loading limit; consult that tool's current documentation if important rules appear to be missing.
+
+## Let automatic checks handle routine details
+
+<Cards title="Three kinds of automatic checks">
+
+- **Formatter**: rewrites spacing and layout consistently.
+- **Linter**: flags selected patterns that may be mistakes or violate project rules.
+- **Type checker**: looks for mismatches between the kinds of values code expects, such as passing text where a number is required.
+
+</Cards>
+
+These checks answer different questions. [Ruff](https://docs.astral.sh/ruff/) provides linting and formatting for Python. [Prettier](https://prettier.io/) handles formatting for web code. Your project may already have suitable tools. Ask the agent to use them before adding alternatives.
+
+Run formatting while editing, focused checks before a commit, and required checks again before merging. If a check fails, understand the failure. Deleting the check or adding an unexplained exception just hides the signal.
+
+Automatic checks cannot tell you whether a button solves the right customer problem. They also cannot prove a program is secure. Keep behavioral tests and human review alongside them. Use one documented command for routine checks when possible, so you and the agent share the same definition of "checked."
+
+## Record every correction in the right place
+
+After a correction, ask: "Will the next session need this?" If yes, make it durable. Put repeated behavioral rules in the instruction file, design choices in `DECISIONS.md`, and temporary task facts in the current project note. Record a bug as an issue with a test that catches it.
+
+For example, "That button is wrong" is not reusable. "Use the shared button component for primary actions" is. Keep folder names, naming conventions and the preferred way to do common tasks consistent. A new pattern should have a reason beyond the agent preferring it today.
+
+Review the rules occasionally. Combine duplicates and remove obsolete commands. Explain the reason for a surprising rule in one sentence. Rules guide an agent, but they do not prevent it from using credentials it can access. Spending limits, protected branches and restricted deployment access provide separate controls.
+
+## In the real world
+
+- **[Apache Airflow's AGENTS.md](https://github.com/apache/airflow/blob/main/AGENTS.md)**: the rules file of a large open-source project. It covers setup, the commands for tests and linting, commit and pull request rules, and limits such as never pushing to main. A good model of what a real rules file contains.
+- **[Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)**: Anthropic advises keeping `CLAUDE.md` short, holding only what the agent can't work out from the code, and moving rules that must never be broken into hooks, which the tool enforces. It is the same split as this lesson: rules guide, controls enforce.
+
+## Try it: write a small rules file
+
+<Checklist id="rules-for-your-agent-try" title="Write a small rules file">
+
+- Ask the agent to read existing instructions and report the commands it can verify.
+- Draft about ten short rules using the subjects above. Add one correction you have already made.
+- Agree on a soft source-file size guideline and its exceptions.
+- Run the existing formatter, linter and type checks on a small change. Ask what each result proves.
+- Start a fresh session and ask it to summarize the applicable rules before editing anything.
+
+</Checklist>
+
+The result should fit your project. Keep the rules small enough that you can read them yourself and notice when the agent's behavior stops matching them.

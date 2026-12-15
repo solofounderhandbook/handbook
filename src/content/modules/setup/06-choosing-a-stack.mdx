@@ -1,0 +1,176 @@
+---
+title: Choosing a language and stack
+part: setup
+order: 6
+summary: "Python, TypeScript, Go, Rust, Kotlin, Swift: what to pick for the product you are building."
+status: draft
+lastVerified: 2026-12-15
+minutes: 10
+skipIfKnows: []
+productTypes: []
+outline:
+  - "The story: Python for the product, Rust for the engine"
+  - Start with the product and its users
+  - Web apps and what is popular now
+  - Desktop apps bring extra responsibilities
+  - Mobile means choosing what to share
+  - Keep one main language and record exceptions
+  - In the real world
+  - "Try it: prove the hardest requirement"
+story:
+  title: Python for the product, Rust for the engine
+  product: Bilingua
+agentPrompt: |
+  Help me choose a stack for this project.
+  1. Read the brief and existing code. Ask which devices customers use and which device features we need.
+  2. Compare a simple default with two realistic alternatives. Explain unfamiliar terms and maintenance tradeoffs.
+  3. Recommend one main language. Justify each additional language with a specific requirement.
+  4. Propose a small local experiment for the hardest requirement and explain how to judge it.
+  5. Record the choice, alternatives and reasons in DECISIONS.md. Ask before spending money, creating accounts or publishing.
+quiz:
+  - q: You are making a reading site with a few quizzes. Where should you start?
+    options: [A separate service for each quiz, A content website with small interactive pieces, Native apps for every phone, A new programming language]
+    answer: 1
+    explain: Choose tools for the product people need. A reading site does not need the machinery of a large application.
+  - q: Your agent wants to rewrite working Python in Rust because Rust is fast. What should you ask?
+    options: [Can we rewrite everything today?, Can we delete the tests first?, Which measured bottleneck would this fix?, Can we add Go too?]
+    answer: 2
+    explain: An extra language needs a specific benefit. Measure a slow task before adding another toolchain.
+  - q: You choose a cross-platform mobile framework. What work remains?
+    options: [Testing on each target platform, Nothing once Android works, Only choosing an icon, Removing all native features]
+    answer: 0
+    explain: Shared code reduces duplication, but permissions and device behavior still differ.
+  - q: A language tops a popularity survey. What does that tell you?
+    options: [It is best for every product, It guarantees correct agent output, You must migrate immediately, It has activity worth considering alongside your requirements]
+    answer: 3
+    explain: Popularity can help with examples and support. It does not decide whether a language fits your product.
+videos:
+  - title: TypeScript in 100 Seconds
+    url: https://www.youtube.com/watch?v=zQnBQ4tB3ZA
+    creator: Fireship
+    why: Quick look at the most common web language for agents.
+  - title: Tauri in 100 Seconds
+    url: https://www.youtube.com/watch?v=-X8evddpu7M
+    creator: Fireship
+    why: What Tauri is and why it makes small desktop apps.
+  - title: React Native in 100 Seconds
+    url: https://www.youtube.com/watch?v=gvkqT_Uoahw
+    creator: Fireship
+    why: How one codebase can become iPhone and Android apps.
+links:
+  - title: Tauri
+    url: https://tauri.app
+    why: Official site for the small desktop app framework.
+  - title: React Native
+    url: https://reactnative.dev
+    why: Official docs for cross-platform mobile apps.
+  - title: Kotlin for Android
+    url: https://developer.android.com/kotlin
+    why: Google's page for native Android with Kotlin.
+  - title: Astro
+    url: https://astro.build
+    why: A simple choice for content websites.
+---
+
+## The story: Python for the product, Rust for the engine
+
+Patois Labs builds its products in Python, a popular, readable language with strong tools for AI and data work. But one job is different. Every product has to read and write translation files in about 70 formats, quickly and exactly.
+
+That job went to Rust, a language built for fast, careful code. The result is Bilingua, one parsing engine shared by every product, which the Python products call when they need it. Rust also handles a few other hot paths: the small parts of a program where most of the time is spent.
+
+<Flow title="Python for the product, Rust for the engine" direction="across">
+
+1. **Python products**: readable, with strong tools for AI and data work.
+2. **Bilingua (Rust)**: one fast, exact parsing engine they all call.
+3. **Translation files**: about 70 formats read and written.
+
+</Flow>
+
+Nobody turned the products into Rust projects. Rust does specific jobs, and the reason for each one is clear. 
+<Callout type="key" title="The lesson for you">
+
+Pick one main language, and give every exception a job you can explain.
+
+</Callout>
+
+## Start with the product and its users
+
+Your **stack** is the set of languages and tools that work together to make your product. A **language** is how you write instructions for the computer. A **framework** supplies a structure and common building blocks, such as screens or ways to handle requests. The stack also includes storage, testing tools and the place the finished app will run.
+
+Start with questions about the customer. Do they open a link, install an app or use a company computer with installation blocked? Does the product need a camera, offline files or background audio? A browser may already handle enough of those needs. Test the important capability before promising a native app.
+
+Choose tools your agent can demonstrate, not just name. Ask it to build the smallest example of your hardest requirement, run a test and explain how to update it. A large supply of examples helps, but agents can still mix instructions from different versions. Official documentation and a working experiment are better evidence than confident prose.
+
+## Web apps and what is popular now
+
+A web app runs through a browser. Its **frontend** is the part the user sees. Its **backend** is code running on a server, often handling private data and business rules. A simple reading site may need no backend at all.
+
+For a new interactive web app, TypeScript is a reasonable default. It adds checks to JavaScript, the language browsers run, so tools can catch some mistakes before you click anything. React is one option for building interactive screens. Astro, used by this handbook, suits content sites with smaller interactive parts. You do not need both just because an agent lists them.
+
+<Video id="zQnBQ4tB3ZA" title="TypeScript in 100 Seconds" creator="Fireship" why="Quick look at the most common web language for agents." />
+
+What is popular now? GitHub's [2026 Octoverse report](https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) highlights TypeScript, Python and JavaScript as major centers of activity. That is evidence about GitHub contributors, not a ranking of what will work best for your customers. Other surveys measure different things.
+
+If your backend mostly saves records and calls outside services, using TypeScript there too can keep the project simpler. If the product depends on Python libraries for data processing or AI, a Python backend may be a sensible exception. Calling an AI service alone does not require Python. Go can suit a small server program; Rust can suit performance-sensitive work. Neither is a requirement for an ordinary first web app.
+
+## Desktop apps bring extra responsibilities
+
+A desktop app is installed on a computer. It can make sense for substantial local files, offline work or deeper access to the operating system. First ask whether a website would solve the same customer problem with less installation work.
+
+[Electron](https://www.electronjs.org/) packages web technology with Chromium, a browser engine, and Node.js, a way to run JavaScript outside the browser. This can let a team reuse web skills, but the bundled engine contributes to download size and memory use.
+
+[Tauri](https://tauri.app/) uses the operating system's web view to display the interface and a Rust core for native work. It can keep packages smaller, but introduces Rust tooling and differences between system web views. Choose it because those tradeoffs fit, not because small downloads are the only measure of quality.
+
+<Video id="-X8evddpu7M" title="Tauri in 100 Seconds" creator="Fireship" why="What Tauri is and why it makes small desktop apps." />
+
+Either choice brings installers, updates and platform testing. 
+<Callout type="tip" title="A window is only a prototype">
+
+Opening a window on your laptop is a prototype. Installing, updating and safely removing the app on someone else's computer are part of shipping it.
+
+</Callout>
+
+## Mobile means choosing what to share
+
+**Native development** uses a platform's own tools. **Cross-platform development** shares substantial code across platforms. Both can produce useful apps; they move the work around.
+
+<Cards title="Mobile approaches">
+
+- **Kotlin for Android**: choose it when Android is your first market and its device features matter. Work to account for: a separate iPhone implementation if needed later.
+- **Swift for Apple platforms**: choose it for close integration with Apple's platform features. Work to account for: separate Android work and Apple's build tools.
+- **React Native**: choose it for shared mobile code using React and JavaScript or TypeScript. Work to account for: platform-specific modules, testing and releases.
+- **Flutter**: choose it for a shared interface built with Flutter and Dart. Work to account for: another language and checks for needed device integrations.
+
+</Cards>
+
+Google provides [Kotlin guidance for Android](https://developer.android.com/kotlin), and Apple provides [Swift guidance](https://developer.apple.com/swift/). [React Native](https://reactnative.dev/) and [Flutter](https://flutter.dev/multi-platform) describe their shared-code approaches in their official documentation.
+
+Kotlin and Swift are natural starting points for different platforms. Cross-platform tools do not remove the need to test on both kinds of phone. Check the hardest feature, such as recording while the screen is locked, before committing to a framework.
+
+## Keep one main language and record exceptions
+
+Each extra language adds tools to install, dependencies to update and errors to understand. A **dependency** is outside code your project relies on. Fewer moving parts make it easier to reproduce a problem and ask another agent for help.
+
+"One main language" is a maintenance rule, not a ban on HTML, stylesheets or database queries. It means avoiding several competing ways to implement the same product logic. Keep the important calculation in one place rather than translating it into every interface.
+
+Write the decision in `DECISIONS.md`: what you chose, why it fits, what you rejected and what evidence would make you reconsider. "Our parser cannot meet the measured import target" is useful evidence. "A new framework is trending" usually is not.
+
+## In the real world
+
+- **[Why Discord is switching from Go to Rust](https://discord.com/blog/why-discord-is-switching-from-go-to-rust)**: Discord rewrote one service, the one that tracks which messages you have read, after measuring regular slowdowns caused by how Go cleans up memory. A second language earned its place by fixing a measured problem in one part, not by replacing the whole product.
+- **[Deconstructing the Monolith (Shopify Engineering)](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity)**: in 2019 Shopify chose to keep its large Ruby on Rails app as one codebase with clear internal boundaries, instead of splitting it into many separate services. One main stack, well organized, can carry a very large business.
+- **[pydantic-core](https://github.com/pydantic/pydantic-core)**: the popular Python library Pydantic does its core checking in Rust, and Python code calls it. It is the same pattern as Bilingua: Python for the product, Rust for the part that must be fast.
+
+## Try it: prove the hardest requirement
+
+<Checklist id="choosing-a-stack-try" title="Prove the hardest requirement">
+
+- Write the product's main user journey in one sentence and list the devices it must support.
+- Ask your agent for a simple default and two alternatives, with the maintenance cost of each.
+- Pick the requirement most likely to break that choice, such as offline editing or a device permission.
+- Build a small local experiment and try it on the intended device. Do not build the whole product yet.
+- Record what worked, what remains uncertain and the stack decision in `DECISIONS.md`.
+
+</Checklist>
+
+You are done when you can explain the choice without reciting a list of fashionable tools. Keep that explanation short enough to read again before the next big architectural change.
