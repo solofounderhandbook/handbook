@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { KNOWS, PRODUCT_TYPES, NEEDS } from '../data/site';
+import { KNOWS, LEVELS, PRODUCT_TYPES, NEEDS } from '../data/site';
 ---
 <Base title="Choose your path" description="Tell the handbook what you already know and what you're building. It hides the rest." current="path">
   <div class="wrap read">
@@ -25,9 +25,12 @@ import { KNOWS, PRODUCT_TYPES, NEEDS } from '../data/site';
         </div>
       </fieldset>
       <fieldset style="border:0;padding:0;margin:0">
-        <legend><h2 style="margin-top:0">What do you already know?</h2></legend>
-        <p class="muted">Lessons that only teach these get hidden. You can still open them any time.</p>
-        <div class="choices">
+        <legend><h2 style="margin-top:0">Where are you starting from?</h2></legend>
+        <p class="muted">Pick one. If you're not sure, pick the first: nothing is hidden and every lesson explains its words.</p>
+        <div class="choices levels">
+          {LEVELS.map((l, i) => <label><input type="radio" name="level" value={l.id} checked={i === 0} /> <span><strong>{l.label}</strong><br /><span class="muted">{l.hint}</span></span></label>)}
+        </div>
+        <div class="choices" style="margin-top:.75rem">
           {KNOWS.map((k) => <label><input type="checkbox" name="knows" value={k.id} /> {k.label}</label>)}
         </div>
       </fieldset>
@@ -39,19 +42,24 @@ import { KNOWS, PRODUCT_TYPES, NEEDS } from '../data/site';
     </form>
   </div>
 
-  <script is:inline>
+  <script is:inline define:vars={{ levels: LEVELS }}>
     (() => {
       const form = document.querySelector('[data-path-form]');
       const saved = (() => { try { return JSON.parse(localStorage.getItem('sfh-path') || 'null'); } catch { return null; } })();
       if (saved) {
-        form.querySelectorAll('input').forEach((i) => {
+        form.querySelectorAll('input[type=checkbox]').forEach((i) => {
           i.checked = (saved[i.name] || []).includes(i.value);
         });
+        const lvl = saved.level || (levels.slice().reverse().find((l) => l.knows.length && l.knows.every((k) => (saved.knows || []).includes(k))) || levels[0]).id;
+        const r = form.querySelector(`input[name=level][value="${lvl}"]`);
+        if (r) r.checked = true;
       }
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(form);
-        const path = { products: fd.getAll('products'), needs: fd.getAll('needs'), knows: fd.getAll('knows') };
+        const level = fd.get('level') || 'zero';
+        const fromLevel = (levels.find((l) => l.id === level) || levels[0]).knows;
+        const path = { products: fd.getAll('products'), needs: fd.getAll('needs'), level, knows: [...fromLevel, ...fd.getAll('knows')] };
         try { localStorage.setItem('sfh-path', JSON.stringify(path)); } catch {}
         location.href = '/learn/#route';
       });

@@ -23,13 +23,17 @@ export const PARTS = [
 ] as const;
 
 // Choices on the "Choose your path" page. Keys match skipIfKnows / productTypes in lessons.
+// "Where are you starting from?" Pick one level; each level stands for the skills it implies,
+// which hide lessons whose skipIfKnows lists one of them. Most readers should pick the first.
+export const LEVELS = [
+  { id: 'zero', label: "I'm starting from zero", hint: "I've never written code or used an AI coding tool. That's who this handbook is for.", knows: [] as string[] },
+  { id: 'tried', label: "I've tried an AI coding tool", hint: 'I used Claude Code, Codex, Cursor or similar to make something small.', knows: ['coding-agent'] },
+  { id: 'shipped', label: "I've built and launched software before", hint: "I use Git and the terminal, and I've put a website or app online.", knows: ['coding-agent', 'terminal', 'git', 'deployed'] },
+] as const;
+
+// Extra things a founder may already have, shown as simple checkboxes.
 export const KNOWS = [
-  { id: 'terminal', label: 'I use the terminal comfortably' },
-  { id: 'git', label: 'I use Git and GitHub' },
-  { id: 'coding-agent', label: 'I already use an AI coding agent' },
-  { id: 'llm-basics', label: 'I know how LLMs work (tokens, context, embeddings)' },
-  { id: 'deployed', label: "I've deployed a website or app before" },
-  { id: 'company', label: 'I already have a company set up' },
+  { id: 'company', label: 'I already have a company (an LLC or similar)' },
 ] as const;
 
 export const PRODUCT_TYPES = [
