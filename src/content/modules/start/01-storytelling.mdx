@@ -1,0 +1,275 @@
+---
+title: "Storytelling: your founder story"
+part: start
+order: 1.5
+summary: "Why a solo founder needs a clear story, three proven ways to build one, and how to practice it out loud with your coding agent as your coach."
+status: draft
+lastVerified: 2026-12-16
+minutes: 12
+doMinutes: 45
+skipIfKnows: []
+productTypes: []
+story:
+  title: "Three air mattresses"
+  product: "Airbnb"
+outline:
+  - "The story: three air mattresses"
+  - "Why a solo founder needs a story"
+  - "Three questions your story must answer"
+  - "Method 1: start with why"
+  - "Method 2: the story spine"
+  - "Method 3: show the change"
+  - "Build your story"
+  - "Practice out loud, with your agent as coach"
+  - "In the real world"
+  - "Try it: tell it ten times"
+goals:
+  - "Answer why this, why now, and why you on your own, in plain words"
+  - "Build a founder story under 90 seconds using a proven structure"
+  - "Record yourself, play it back, and improve it with feedback from your agent"
+remember:
+  - "People remember a story long after they forget your features."
+  - "Your story answers three questions: why this, why now, and why you, on your own."
+  - "Say it out loud, record it, listen, cut, and say it again. It gets good by practice, not by writing."
+agentPrompt: |
+  Be my pitch coach for my founder story. Work in a new folder called story-coach inside my project (create it if needed).
+  1. Ask me to paste my story text (from the handbook's story builder), and save it as STORY.md.
+  2. Build a small local tool, run from one command, that: records me from my microphone until I press Enter (or takes an audio file I give it, like a recording from my phone), saves the recording, transcribes it on my own computer with a free local speech-to-text model (faster-whisper, small model), and then plays the recording back to me.
+  3. After each take, give me feedback in plain words: how long I spoke, words per minute, filler words (um, uh, like, you know, basically) with a count, which of these I covered (who has the problem, what they put up with, how I saw it, what I'm building, why now, why me and why on my own, what changes for them), any jargon a customer wouldn't use, and the one change that would help most next take.
+  4. Keep a TAKES.md log with the date, length and your one suggestion for every take, so I can see myself improve.
+  Before installing anything, tell me what you'll install and how big the speech model download is, and wait for my yes. Keep every recording on my computer: do not upload audio anywhere.
+videos:
+  - title: "How great leaders inspire action"
+    url: https://www.youtube.com/watch?v=qp0HIF3SfI4
+    creator: Simon Sinek (TEDx)
+    minutes: 19
+    why: "The talk behind 'start with why': people buy why you do something, not what you do."
+  - title: "The secret structure of great talks"
+    url: https://www.youtube.com/watch?v=1nYFpuc2Umk
+    creator: Nancy Duarte (TEDx)
+    minutes: 18
+    why: "How great speakers move back and forth between what is and what could be."
+links:
+  - title: "Michael Seibel (Y Combinator): How to pitch your company"
+    url: https://www.ycombinator.com/blog/how-to-pitch-your-company/
+    why: "The two-sentence test, and why jargon loses listeners."
+  - title: "Kevin Hale (Y Combinator): How to pitch your startup (video, 28 min)"
+    url: https://www.youtube.com/watch?v=17XZGUX_9iM
+    why: "A longer talk on making a pitch clear and memorable."
+  - title: "Zuora: The greatest sales deck ever"
+    url: https://zuora.com/resource/best-sales-deck-ever
+    why: "The story structure that starts with a change in the world, not with your product."
+  - title: "Sequoia: Writing a business plan"
+    url: https://sequoiacap.com/article/writing-a-business-plan/
+    why: "A respected investor's outline for a pitch, including 'Why now?'."
+  - title: "faster-whisper on GitHub"
+    url: https://github.com/SYSTRAN/faster-whisper
+    why: "The free speech-to-text engine the coach prompt uses to transcribe your practice on your own computer."
+quiz:
+  - q: "Why does a solo founder need a clear story more than a big company does?"
+    options: ["Because stories are required by law", "Because with no team, no brand and no track record, your story is what makes customers, early users and partners trust you", "Because investors only fund stories", "They don't; features matter more"]
+    answer: 1
+    explain: "A big company has a name people know. You have you. Your story is how a stranger decides to give you a chance."
+  - q: "Which three questions should your founder story answer?"
+    options: ["How much, how fast, how big", "Why this problem, why now, and why you, on your own", "Which language, which cloud, which database", "Who are your competitors, what is your logo, what is your price"]
+    answer: 1
+    explain: "Why this, why now and why you are what listeners are quietly asking. For a solo founder, 'on your own' is part of 'why you'."
+  - q: "Your story says your product is a 'revolutionary AI-powered platform'. What is the problem?"
+    options: ["It's too short", "Those are buzzwords: they don't tell anyone what it does or for whom", "It should say 'blockchain' too", "Nothing, investors love that"]
+    answer: 1
+    explain: "Say what it actually does, for whom, in the words your customer would use."
+  - q: "What is the best way to get good at telling your story?"
+    options: ["Write it perfectly once and memorize it", "Say it out loud many times, record it, listen back, cut what doesn't land, and try again", "Only tell it to investors", "Let your agent tell it for you"]
+    answer: 1
+    explain: "Stories get good by being told. Recording and listening back shows you what your listener hears."
+---
+
+import StoryBuilder from '../../../components/interactives/StoryBuilder.tsx';
+
+## The story: three air mattresses
+
+In 2007 two friends sharing an apartment in San Francisco found out their rent was going up. A big design conference was coming to town and hotels were filling up, so they blew up three air mattresses and rented them out as "AirBed & Breakfast" ([the story, from Leigh Gallagher's book](https://www.penguin.co.uk/articles/2017/02/the-air-bnb-story)). That weekend became Airbnb.
+
+That story is still told years later, because it does three things at once. It shows a **real problem** (no rooms, a rent bill), a **moment** someone saw it (a full city and an empty floor), and **why those founders** (they were living the problem). Nobody remembers Airbnb's first feature list. Everybody remembers the air mattresses.
+
+Your product needs a story like that. Not a slogan: a short, true story about why you are building this, why now, and why you.
+
+## Why a solo founder needs a story
+
+<Guess q="A big company and a one-person company both launch the same app on the same day. Which one needs a better story, and why?">
+
+The one-person company. The big company has a name, a team and a track record people already trust. A solo founder has none of that yet. The story is how a stranger decides you are worth a try.
+
+</Guess>
+
+When you're on your own, your story does a lot of work:
+
+<Cards title="Who your story is for">
+
+- **Customers**: they decide in seconds whether you understand their problem.
+- **Your first users and testers**: they give you their time because they believe in why you're doing it.
+- **Partners and programs**: startup programs, investors and future hires all ask "why you?".
+- **You**: on a bad day, alone, your why is what keeps you going.
+
+</Cards>
+
+There is also a simple reason stories work: people remember them. In a classroom exercise described in the book *Made to Stick*, students gave one-minute talks; afterwards 63% of listeners remembered a story, but only 5% remembered any single statistic ([as reported here](https://mannerofspeaking.org/2009/10/13/making-it-stick-tell-stories/)). Facts and feature lists fade; a person, a problem and a change stick.
+
+## Three questions your story must answer
+
+Every listener is quietly asking three things. Answer them out loud before they have to ask.
+
+<Cards title="The three questions">
+
+- **Why this?** Who has the problem, and what do they put up with today? Use their words, not yours.
+- **Why now?** What changed that makes this possible or urgent today: a new technology, a new rule, a new habit?
+- **Why you, on your own?** What do you know or have lived that others don't? And why can one person do this now? (AI coding agents are a fair answer to the second part, if you say what you bring that AI can't.)
+
+</Cards>
+
+<QuickCheck answer={2}>
+
+Which sentence best answers "why you?"
+
+- "I'm very passionate about this space." :: Passion is good, but everyone says it. It doesn't tell anyone what you know that others don't.
+- "I ran a cleaning business for six years and spent two hours every night copying voicemails into a calendar." :: Right. It's specific, it's lived, and it shows you understand the problem better than an outsider.
+- "AI is the future." :: That's a "why now", and a vague one. It says nothing about you.
+
+</QuickCheck>
+
+## Method 1: start with why
+
+Simon Sinek's well-known talk argues that people respond to **why** you do something before **what** you do or **how**. Most founders explain it backwards: features first, reasons last.
+
+<Video id="qp0HIF3SfI4" title="How great leaders inspire action" creator="Simon Sinek (TEDx)" minutes={19} why="The talk behind 'start with why'. Watch the first five minutes if you're short on time." />
+
+<Flow title="Inside out, not outside in">
+
+1. **Why**: the belief or the problem that made you start.
+2. **How**: what's different about your approach.
+3. **What**: the product itself.
+
+</Flow>
+
+Try saying your first sentence as a why: "Small business owners lose their evenings to paperwork" lands better than "We built a voicemail parser."
+
+## Method 2: the story spine
+
+The **story spine** is a simple fill-in-the-blanks shape created by improv teacher Kenn Adams in the late 1980s ([NPR member station WUSF](https://www.wusf.org/2026-06-23/meet-the-creator-of-the-story-spine-an-8-sentence-tool-to-create-and-analyze-stories)). It became famous when a former Pixar story artist, Emma Coats, included it in her [22 rules of storytelling](https://www.openculture.com/2013/03/pixars_22_rules_of_good_storytelling.html). It works for any story, including yours.
+
+<Flow title="The story spine, founder version" direction="down">
+
+1. **Once upon a time**: who has the problem.
+2. **Every day**: what they put up with.
+3. **But one day**: the moment you saw it.
+4. **Because of that**: what you started building.
+5. **Because of that**: what it changes for them.
+6. **Until finally**: what their day looks like after.
+
+</Flow>
+
+You don't say "once upon a time" out loud. The shape just keeps your story in the right order: person, problem, moment, change.
+
+<QuickCheck answer={1}>
+
+Where does your product belong in the story spine?
+
+- In the middle, after the person and the problem :: Right. The listener has to care about the person and the problem first. Then your product is the answer.
+- First, so they know what it is right away :: Starting with the product skips the reason anyone should care.
+- At the very end, after the happy ending :: The ending is what changes for the customer. Your product is what causes that change.
+
+</QuickCheck>
+
+## Method 3: show the change
+
+Two more ideas help your story land:
+
+- **What is, and what could be.** Nancy Duarte found that great talks move back and forth between how things are today and how they could be. Your "every day" is what is; your "until finally" is what could be.
+- **Name the change in the world.** Andy Raskin's widely shared breakdown of a sales pitch, "The Greatest Sales Deck I've Ever Seen", opens with a big shift that's happening anyway and only later gets to the product ([Zuora's page on it](https://zuora.com/resource/best-sales-deck-ever)). That shift is your "why now".
+- **Pass the two-sentence test.** Y Combinator's Michael Seibel suggests writing what you do in two sentences, emailing it to a smart friend, and asking them to say it back. If they need to ask questions, keep cutting ([YC blog](https://www.ycombinator.com/blog/how-to-pitch-your-company/)).
+
+<Video id="1nYFpuc2Umk" title="The secret structure of great talks" creator="Nancy Duarte (TEDx)" minutes={18} why="What is versus what could be, shown with famous speeches." />
+
+<Callout type="key" title="Keep it short">
+
+Aim for 60 to 90 seconds out loud, about 150 to 200 words. If you can't say it in that time, you haven't found the heart of it yet.
+
+</Callout>
+
+## Build your story
+
+Fill in each part below in one or two short sentences. The builder puts them together, counts how long it takes to say, and flags sales-brochure words. It saves in your browser as you type, so you can come back.
+
+The seven parts are: who has the problem, what they put up with every day, how you saw it, what you're building, why now, why you and why on your own, and what their day looks like after.
+
+<StoryBuilder client:visible />
+
+<Callout type="tip" title="Write it the way you talk">
+
+Read each line out loud as you write it. If you wouldn't say it to a friend at a kitchen table, rewrite it until you would.
+
+</Callout>
+
+## Practice out loud, with your agent as coach
+
+A story on paper is not a story yet. It gets good when you say it, hear it, and fix it.
+
+1. **Record a take** with the builder above, or with your phone's voice recorder.
+2. **Play it back.** Most people hate hearing their own voice at first. That's normal, and it fades.
+3. **Notice three things:** how long it took, where you stumbled, and whether a stranger would understand what you do.
+4. **Cut one sentence** and try again.
+
+Then let your coding agent be your coach. The **Tell your agent** prompt below asks it to build a small tool on your computer that records you, writes down what you said using a free speech-to-text model that runs on your own machine (no audio leaves your computer), plays it back, and gives you feedback: your length and pace, your filler words, which parts of the story you covered, and the one thing to change next time. It keeps a log, so you can hear yourself improve over a week.
+
+<QuickCheck answer={3}>
+
+Your third take is 2 minutes 40 seconds long. What should you do?
+
+- Speak faster :: Rushing makes you harder to follow. The story is too long, not too slow.
+- Keep it; longer means more detail :: Listeners lose the thread after about a minute and a half.
+- Cut the parts a stranger doesn't need, until it's under 90 seconds :: Right. Keep the person, the problem, the moment, the change and why you. Cut the rest.
+
+</QuickCheck>
+
+## In the real world
+
+- **Airbnb** began with three air mattresses on a floor during a sold-out conference in San Francisco in 2007, a story the company still tells about itself.
+- **Spanx**: Sara Blakely started it on her own in 2000 with about $5,000 of her savings and no outside investors, after years of selling fax machines door to door ([Stanford GSB](https://gsb.stanford.edu/insights/sara-blakely-start-small-think-big-scale-fast)). Her own story became the brand's best advertisement.
+- **Y Combinator** asks every founder to explain the company in a sentence or two before anything else, because if you can't, nobody else can repeat it ([YC](https://www.ycombinator.com/blog/how-to-pitch-your-company/)).
+
+## Try it: tell it ten times
+
+<Checklist id="story-try" title="Try it">
+
+- Fill in all seven parts of the story builder.
+- Cut it until the builder says under 90 seconds.
+- Record a take and play it back.
+- Paste the **Tell your agent** prompt below into your coding agent, and let it set up your pitch coach.
+- Do three takes with the coach and read its feedback after each one.
+- Tell your story to three real people this week, and watch their faces.
+
+</Checklist>
+
+<Callout type="tip" title="Good place to stop">
+
+If you're short on time, stop after "Record a take and play it back". Your story is saved in this browser; pick up with the coach next time.
+
+</Callout>
+
+<Callout type="done">
+
+You can tell your story out loud in under 90 seconds without reading it, it answers why this, why now and why you, and your coach's log shows at least three takes.
+
+</Callout>
+
+<Stuck title="I hate hearing my own voice">
+
+Almost everyone does at first. Listen to the words, not the voice: did you say who it's for, what changes, and why you? After five or six takes you'll notice the story, not the sound.
+
+</Stuck>
+
+<Stuck title="My agent can't record, or I don't have a coding agent yet">
+
+Record on your phone's voice recorder. Then paste your story text into any AI chat with this request: "Here is my founder story. Tell me how long it is out loud, which of these it covers (who has the problem, what they put up with, the moment I saw it, what I'm building, why now, why me on my own, what changes for them), any jargon, and the one change that would help most."
+
+</Stuck>

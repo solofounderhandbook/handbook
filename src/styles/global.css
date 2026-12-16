@@ -466,3 +466,16 @@ button.stepper-count { all: unset; font: 700 0.95rem var(--font-head); white-spa
 @media (max-width: 760px) { .doors { grid-template-columns: 1fr; } }
 
 .choices label.choice-unsure { border-color: color-mix(in srgb, var(--blue-bright) 45%, transparent); background: var(--tint); }
+
+/* Story builder */
+.story-fields { display: grid; gap: 0.7rem; }
+.story-fields label { display: grid; grid-template-columns: 1.8rem 1fr; gap: 0.2rem 0.5rem; align-items: start; }
+.story-n { grid-row: span 2; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: grid; place-items: center; background: var(--tint-strong); font: 700 0.85rem var(--font-head); }
+.story-q { font-weight: 600; font-size: 0.97rem; }
+.story-fields textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.story-out, .story-rec { padding: 0.9rem 1rem; border-radius: 12px; background: var(--tint); }
+.story-text { font-size: 1.08rem; line-height: 1.6; margin: 0 0 0.6rem; }
+.story-out .btn { margin-top: 0.7rem; }
+.story-warn { margin: 0.5rem 0 0; color: var(--warn); font-size: 0.93rem; }
+.story-take { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 0.75rem; font-size: 0.93rem; }
+.story-take audio { max-width: 100%; height: 40px; }

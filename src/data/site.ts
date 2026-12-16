@@ -57,6 +57,7 @@ export const NEEDS = [
 // (any listed need or product), dropped when the reader already knows a listed skill.
 export const FIRST_WEEK: { slug: string; when?: string[]; unlessKnows?: string[]; why: string }[] = [
   { slug: 'welcome', why: 'How the handbook works and the one rule behind it.' },
+  { slug: 'storytelling', why: 'Your why: the short story every solo founder needs, practiced out loud.' },
   { slug: 'start-here', unlessKnows: ['coding-agent'], why: 'Get a coding agent running and let it install the rest.' },
   { slug: 'plans-and-costs', why: 'What you pay for and what can surprise you.' },
   { slug: 'choosing-your-agent', unlessKnows: ['coding-agent'], why: 'Pick one agent with four questions.' },
