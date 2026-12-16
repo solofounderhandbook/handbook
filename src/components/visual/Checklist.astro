@@ -27,7 +27,10 @@ const { id, title } = Astro.props;
           saved[n] = cb.checked; li.classList.toggle('checked', cb.checked); update();
           try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
         });
-        li.prepend(cb);
+        const text = document.createElement('span');
+        text.className = 'checklist-text';
+        while (li.firstChild) text.appendChild(li.firstChild);
+        li.append(cb, text);
       });
       update();
     });

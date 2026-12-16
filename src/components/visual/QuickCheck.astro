@@ -1,0 +1,49 @@
+---
+// One multiple-choice question inside a step, answered on the spot.
+// Written as Markdown so agents read it too:
+//   <QuickCheck answer={2}>
+//   Question?
+//   - First option :: why it is wrong
+//   - Second option :: why it is wrong
+//   - Third option :: why it is right
+//   </QuickCheck>
+// answer is the 1-based number of the right option. Text after " :: " is the explanation for that option.
+interface Props { answer: number }
+const { answer } = Astro.props;
+const html = await Astro.slots.render('default');
+const question = (html.match(/<p>([\s\S]*?)<\/p>/) ?? [])[1] ?? '';
+const items = [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => {
+  const raw = m[1].replace(/^\s*<p>|<\/p>\s*$/g, '').trim();
+  const [label, ...why] = raw.split(/\s*::\s*/);
+  return { label, why: why.join(' :: ') };
+});
+---
+<div class="qcheck" data-qcheck data-answer={answer}>
+  <p class="qcheck-label">Quick check</p>
+  <p class="qcheck-q" set:html={question} />
+  <div class="qcheck-options">
+    {items.map((it, i) => (
+      <button type="button" class="qcheck-opt" data-n={i + 1}>
+        <span set:html={it.label} />
+        <span class="qcheck-why" hidden set:html={it.why} />
+      </button>
+    ))}
+  </div>
+  <p class="qcheck-result" aria-live="polite"></p>
+</div>
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-qcheck]:not([data-ready])').forEach((box) => {
+      box.dataset.ready = '1';
+      const right = Number(box.dataset.answer);
+      const result = box.querySelector('.qcheck-result');
+      box.querySelectorAll('.qcheck-opt').forEach((b) => b.addEventListener('click', () => {
+        const ok = Number(b.dataset.n) === right;
+        b.classList.add(ok ? 'is-right' : 'is-wrong');
+        b.querySelector('.qcheck-why').hidden = false;
+        result.textContent = ok ? 'Right.' : 'Not quite. Try another answer.';
+        if (ok) box.querySelectorAll('.qcheck-opt').forEach((o) => { o.disabled = true; });
+      }));
+    });
+  })();
+</script>

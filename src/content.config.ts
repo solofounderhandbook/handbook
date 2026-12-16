@@ -50,6 +50,10 @@ const modules = defineCollection({
     links: z.array(link).default([]),
     quiz: z.array(quizQuestion).default([]),
     outline: z.array(z.string()).default([]),
+    // Shown in a box at the top: what the reader can do after this lesson (2 to 3 items).
+    goals: z.array(z.string()).default([]),
+    // Shown on the last step: the 3 things to keep.
+    remember: z.array(z.string()).default([]),
   }),
 });
 

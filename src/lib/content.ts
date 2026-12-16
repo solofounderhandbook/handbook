@@ -34,6 +34,14 @@ export function toAgentMarkdown(body: string, url: string): string {
       const get = (k: string) => attrs.match(new RegExp(`${k}=["']([^"']*)["']`))?.[1];
       return `> Video: [${get('title') ?? 'video'}](https://www.youtube.com/watch?v=${get('id')})${get('creator') ? ` by ${get('creator')}` : ''}`;
     })
+    // Quick checks: keep the question and options, add the answer for the agent.
+    .replace(/<QuickCheck\b[^>]*answer=\{?["']?(\d+)["']?\}?[^>]*>([\s\S]*?)<\/QuickCheck>/g, (_m, n, inner) => `**Quick check** (answer: option ${n})\n${inner.trim()}\n`)
+    // Guess: the question, then the answer.
+    .replace(/<Guess\b[^>]*q=["']([^"']*)["'][^>]*>([\s\S]*?)<\/Guess>/g, (_m, q, inner) => `**Think first:** ${q}\n\n${inner.trim()}\n`)
+    // Stuck: a heading line, then the fix.
+    .replace(/<Stuck\b[^>]*title=["']([^"']*)["'][^>]*>([\s\S]*?)<\/Stuck>/g, (_m, t, inner) => `**Stuck? ${t}**\n\n${inner.trim()}\n`)
+    // Done-when callouts get their label.
+    .replace(/<Callout\b[^>]*type=["']done["'][^>]*>/g, "**You're done when:**\n")
     // Layout blocks (Flow, Cards, Callout, Checklist) wrap plain Markdown: keep the content, keep the title as a bold line.
     .replace(/<(Flow|Cards|Callout|Checklist)\b([^>]*)>/g, (_m, _n, attrs) => {
       const t = attrs.match(/title=["']([^"']*)["']/)?.[1];

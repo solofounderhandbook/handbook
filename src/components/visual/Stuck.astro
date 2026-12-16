@@ -1,0 +1,10 @@
+---
+// A folded fix for the most common way a "Try it" goes wrong.
+//   <Stuck title="Nothing opens in the browser">Fix in Markdown.</Stuck>
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<details class="stuck">
+  <summary><span aria-hidden="true">?</span> Stuck? {title}</summary>
+  <div class="stuck-body"><slot /></div>
+</details>

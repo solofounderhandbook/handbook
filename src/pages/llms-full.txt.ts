@@ -14,8 +14,10 @@ export const GET: APIRoute = async () => {
     if (d.status === 'outline' && d.outline.length) {
       out.push('## Planned outline', '', ...d.outline.map((o) => `- ${o}`), '');
     }
+    if (d.goals.length) out.push('**By the end the founder can:**', '', ...d.goals.map((g) => `- ${g}`), '');
     const body = toAgentMarkdown(m.body ?? '', url);
-    if (body) out.push(body, '');
+    if (d.remember.length) { if (body) out.push(body, ''); out.push('**Remember:**', '', ...d.remember.map((r) => `- ${r}`), ''); }
+    if (body && !d.remember.length) out.push(body, '');
     if (d.agentPrompt) out.push('## Prompt the founder can give you', '', d.agentPrompt, '');
     if (d.quiz.length) {
       out.push('## Check questions (use these to confirm the founder understood)', '');

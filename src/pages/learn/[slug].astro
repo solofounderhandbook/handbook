@@ -9,6 +9,9 @@ import Cards from '../../components/visual/Cards.astro';
 import Callout from '../../components/visual/Callout.astro';
 import Checklist from '../../components/visual/Checklist.astro';
 import Video from '../../components/visual/Video.astro';
+import QuickCheck from '../../components/visual/QuickCheck.astro';
+import Guess from '../../components/visual/Guess.astro';
+import Stuck from '../../components/visual/Stuck.astro';
 import { getModules, slugOf, fmtDate } from '../../lib/content';
 import { PARTS } from '../../data/site';
 
@@ -25,6 +28,12 @@ const { Content } = await render(m);
 const d = m.data;
 const part = PARTS.find((p) => p.id === d.part)!;
 const slug = slugOf(m);
+// Go deeper: skip videos already embedded in a step; show the first three, fold the rest.
+const embedded = new Set([...(m.body ?? '').matchAll(/<Video id="([^"]+)"/g)].map((x) => x[1]));
+const deeper = [
+  ...d.videos.filter((v) => !embedded.has(v.url.split('v=')[1]?.split('&')[0] ?? '')).map((v) => ({ title: `▶ ${v.title}`, url: v.url, note: `(${v.creator}${v.minutes ? `, ${v.minutes} min` : ''})`, why: v.why })),
+  ...d.links.map((l) => ({ title: l.title, url: l.url, note: '', why: l.why })),
+];
 ---
 <Base title={d.title} description={d.summary} current="learn">
   <div class="wrap">
@@ -51,6 +60,13 @@ const slug = slugOf(m);
           </div>
         )}
 
+        {d.goals.length > 0 && (
+          <div class="goals read">
+            <p class="goals-label">By the end of this lesson you can</p>
+            <ul>{d.goals.map((g) => <li>{g}</li>)}</ul>
+          </div>
+        )}
+
         <section class="stepper" aria-label="Lesson steps">
           <div class="stepper-top no-js-hide">
             <span class="stepper-count" data-step-count></span>
@@ -58,8 +74,14 @@ const slug = slugOf(m);
             <button class="link-btn" type="button" data-show-all>Read as one page</button>
           </div>
           <div class="lesson-body">
-            <Content components={{ Flow, Cards, Callout, Checklist, Video }} />
+            <Content components={{ Flow, Cards, Callout, Checklist, Video, QuickCheck, Guess, Stuck }} />
           </div>
+          {d.remember.length > 0 && (
+            <div class="recap" data-recap>
+              <p class="goals-label">Remember</p>
+              <ul>{d.remember.map((r) => <li>{r}</li>)}</ul>
+            </div>
+          )}
           <div class="stepper-controls no-js-hide">
             <button class="btn secondary" type="button" data-prev>← Back</button>
             <button class="btn" type="button" data-next>Next step →</button>
@@ -78,17 +100,20 @@ const slug = slugOf(m);
           </section>
         )}
 
-        {(d.videos.length > 0 || d.links.length > 0) && (
+        {deeper.length > 0 && (
           <section class="read" style="margin:2rem 0">
             <h2>Go deeper</h2>
             <ul>
-              {d.videos.map((v) => (
-                <li><a href={v.url} rel="noopener">▶ {v.title}</a> <span class="muted">({v.creator}{v.minutes ? `, ${v.minutes} min` : ''})</span>: {v.why}</li>
-              ))}
-              {d.links.map((l) => (
-                <li><a href={l.url} rel="noopener">{l.title}</a>: {l.why}</li>
-              ))}
+              {deeper.slice(0, 3).map((x) => <li><a href={x.url} rel="noopener">{x.title}</a> {x.note && <span class="muted">{x.note}</span>}: {x.why}</li>)}
             </ul>
+            {deeper.length > 3 && (
+              <details class="more-sources">
+                <summary>More sources ({deeper.length - 3})</summary>
+                <ul>
+                  {deeper.slice(3).map((x) => <li><a href={x.url} rel="noopener">{x.title}</a> {x.note && <span class="muted">{x.note}</span>}: {x.why}</li>)}
+                </ul>
+              </details>
+            )}
           </section>
         )}
 
@@ -114,6 +139,7 @@ const slug = slugOf(m);
       const count = document.querySelector('[data-step-count]');
       const bar = document.querySelector('[data-step-bar]');
       const endNote = document.querySelector('[data-step-end]');
+      const recap = document.querySelector('[data-recap]');
       const nextBtn = document.querySelector('[data-next]');
       const prevBtn = document.querySelector('[data-prev]');
       const allBtn = document.querySelector('[data-show-all]');
@@ -148,7 +174,7 @@ const slug = slugOf(m);
         bar.style.width = `${((i + 1) / steps.length) * 100}%`;
         prevBtn.disabled = i === 0;
         const last = i === steps.length - 1;
-        nextBtn.hidden = last; endNote.hidden = !last;
+        nextBtn.hidden = last; endNote.hidden = !last; if (recap) recap.hidden = !last && !root.classList.contains('show-all');
         if (!last) nextBtn.textContent = `Next: ${steps[i + 1].dataset.title} →`;
       }
       // Changing steps never scrolls the page: the step swaps in place.

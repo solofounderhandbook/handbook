@@ -371,3 +371,33 @@ th { font-family: var(--font-head); background: var(--tint); }
 .route-min { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
 .route-foot { margin: 1rem 0 0; font-size: 0.9rem; }
 @media (max-width: 640px) { .route { padding: 1.1rem; } .route-head .btn { width: 100%; justify-content: center; } }
+
+/* Learning blocks: quick checks, guesses, stuck fixes, goals and recap */
+.callout-done { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.callout-done .callout-label { color: var(--ok); }
+.qcheck, .guess { margin: 1.75rem 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.qcheck-label, .guess-label, .goals-label { margin: 0 0 0.35rem !important; font: 700 0.8rem var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-bright); }
+.qcheck-q, .guess-q { margin: 0 0 0.8rem !important; font-weight: 600; }
+.qcheck-options { display: grid; gap: 0.5rem; }
+.qcheck-opt { text-align: left; font: inherit; color: inherit; padding: 0.65rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; display: grid; gap: 0.3rem; }
+.qcheck-opt:hover:not(:disabled) { border-color: var(--blue-bright); }
+.qcheck-opt:disabled { cursor: default; }
+.qcheck-opt.is-right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.qcheck-opt.is-wrong { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.qcheck-why { font-size: 0.95rem; color: var(--muted); }
+.qcheck-result { margin: 0.6rem 0 0 !important; font-weight: 600; min-height: 1.2em; }
+.guess-answer summary, .stuck summary { cursor: pointer; font-weight: 600; color: var(--blue-bright); }
+.guess-body, .stuck-body { margin-top: 0.6rem; }
+.guess-body > :last-child, .stuck-body > :last-child { margin-bottom: 0; }
+.stuck { margin: 1rem 0 1.5rem; padding: 0.75rem 1.1rem; border: 1px dashed var(--line); border-radius: 12px; }
+.goals { margin: 0 0 1.5rem; padding: 0.9rem 1.2rem; border-radius: 14px; background: var(--tint); }
+.goals ul, .recap ul { margin: 0; padding-left: 1.2rem; }
+.goals li, .recap li { margin: 0.2rem 0; }
+.recap { margin: 1rem 0 0; padding: 0.9rem 1.2rem; border-radius: 14px; border-left: 5px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+.more-sources summary { cursor: pointer; color: var(--muted); margin-top: 0.75rem; }
+/* Tap-to-define terms */
+.term { border-bottom: 1px dotted currentColor; cursor: help; position: relative; }
+.term:focus { outline: 2px solid var(--blue-bright); outline-offset: 2px; border-radius: 3px; }
+.term-def { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(320px, 80vw); padding: 0.55rem 0.75rem; border-radius: 10px; background: #171a21; color: #f4f6fa; border: 1px solid #3b414d; font-size: 0.9rem; font-weight: 400; line-height: 1.4; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); display: none; }
+.term:hover .term-def, .term:focus .term-def, .term:focus-within .term-def { display: block; }
+.show-all .recap[hidden] { display: block; }

@@ -2,7 +2,7 @@
 title: Your first hour
 part: start
 order: 2
-summary: "Never written code? Start here: pick a free or paid path, install a coding agent, and let it set up the rest."
+summary: "Never written code? Start here: install one coding agent, let it set up the rest, and build your first page."
 status: draft
 lastVerified: 2026-12-15
 minutes: 9
@@ -14,13 +14,20 @@ story:
   product: "This handbook"
 outline:
   - "The story: the agent set up the site; Brent clicked buy"
-  - "Two paths: start free, or spend a little"
-  - "Install one coding agent"
+  - "Your default: one tool, one plan"
+  - "Install it and sign in"
   - "Let your agent install the rest"
-  - "What each tool is, in one sentence"
   - "In the real world"
   - "Try it: your first prompt"
-  - "Where to go deeper"
+  - "When you want to go deeper"
+goals:
+  - "Pick one coding agent without comparing them all"
+  - "Install it and let it set up the other tools for you"
+  - "Build and open your first web page"
+remember:
+  - "Let the agent do the setup; you make the decisions and approve each step."
+  - "Start with the agent your current plan includes, or the free one."
+  - "Stuck? Paste the error back and ask what it means in plain words."
 agentPrompt: |
   I'm brand new to building software and this is my first session with you. Please:
   1. Tell me which computer and operating system I'm on, and which folder you are working in.
@@ -101,58 +108,75 @@ Let the agent do the setup. You make the decisions.
 
 </Callout>
 
-## Two paths: start free, or spend a little
+## Your default: one tool, one plan
 
-You can start today for $0, or pay a little to move faster. Both work.
+<Callout type="tip" title="Not sure? Do this">
 
-<Cards title="Two ways to start">
+- **Already pay for ChatGPT or Claude?** Use the coding agent that comes with it: **Codex** with ChatGPT, **Claude Code** with Claude Pro. It costs nothing extra.
+- **Pay for neither?** Install the **Codex** desktop app and sign in with a free ChatGPT account. It costs $0 to start.
 
-- **Free**: an agent with a free tier: Codex on a free ChatGPT account, or Antigravity's free individual tier (checked 2026-12-15, see the links). Limits are lower and reset over time. Good for trying it out, learning and small projects.
-- **About $20 a month**: an entry-level paid plan, like Claude Pro (which includes Claude Code) or ChatGPT Plus (which includes Codex). Good for building most days without hitting limits all the time.
+That's the whole decision for today. You can switch later; nothing locks you in.
 
-</Cards>
+</Callout>
 
-Prices: Claude Pro is $20 a month billed monthly ([claude.com/pricing](https://claude.com/pricing)); ChatGPT Plus is $20 a month ([Codex pricing](https://learn.chatgpt.com/docs/pricing)). Both checked 2026-12-15. Plans change often, so check the pages yourself.
+A **coding agent** is an AI that works inside a folder on your computer: it reads files, writes code, runs commands and checks its own work, asking your permission along the way.
 
-A **subscription** like these is a monthly plan with a usage allowance. It is different from an **API key**, which is pay-per-use and has no ceiling unless you set one. While you are learning, a subscription is safer. The *Subscriptions, API credits and local models* lesson explains the difference in depth.
+<details>
+<summary>Other good choices, if you're curious</summary>
 
-## Install one coding agent
+- **Claude Code** (Anthropic): needs a paid Claude plan, from $20 a month ([claude.com/pricing](https://claude.com/pricing), checked 2026-12-15).
+- **Codex** (OpenAI): included in ChatGPT plans, including the free one with lower limits; ChatGPT Plus is $20 a month ([Codex pricing](https://learn.chatgpt.com/docs/pricing), checked 2026-12-15).
+- **Antigravity** (Google): an editor app with the agent built in, with a free tier.
 
-A **coding agent** is an AI that works inside a folder on your computer: it reads files, writes code, runs commands and checks its own work, asking your permission along the way. Pick **one** to start:
+Plans change often, so check the pages yourself. The *Picking your AI coding agent* lesson compares them properly.
 
-<Cards title="Pick one to start">
+</details>
 
-- **Claude Code** (Anthropic): runs in the terminal, in editors like VS Code, or as a desktop app. Needs a paid Claude plan; the free Claude plan does not include it.
-- **Codex** (OpenAI): runs in the terminal, in editors, or as a desktop app. Included in ChatGPT plans, including the free one, with lower limits.
-- **Antigravity** (Google): an editor app with the agent built in. Has a free tier.
+<QuickCheck answer={2}>
 
-</Cards>
+You pay for ChatGPT Plus already and want to start building. Which coding agent should you try first?
 
-If you already pay for one of these companies' AI, pick that one: it costs nothing extra. Otherwise pick whichever feels least scary to install. The *Picking your AI coding agent* lesson helps you compare later; you are not locked in.
+- A new paid Claude plan, because it's the best known :: It may be great, but you'd pay twice. Start with what you already have.
+- Codex, because it comes with your ChatGPT plan :: Right. It costs nothing extra, and you can switch later.
+- None yet: read every comparison first :: Reading more won't teach as much as one hour of building. Start, then compare.
 
-Install it by following the official page (linked below). You will usually paste **one command** into a **terminal** (a text window where you type instructions) or download an app. Then sign in with your account.
+</QuickCheck>
+
+## Install it and sign in
+
+Follow the official install page (linked below). For most people that means **downloading the desktop app** and signing in. Some people use the version that runs in a **terminal** instead; either is fine.
+
+A free or $20 **subscription** has a usage allowance, so you can't get a surprise bill. That's safer than an **API key**, which is pay-per-use with no ceiling unless you set one. Stick with the subscription while you learn.
 
 <Video id="inxAjCRHe2o" title="Claude Code Tutorial for Non-Coders" creator="Kevin Stratvert" minutes={10} why="A step-by-step install and first-use tour for people who have never coded." />
 
 ## Let your agent install the rest
 
-Here is the surprise for most beginners: **you do not install the developer tools yourself.** Once your agent is running, ask it to check what you have and install what is missing.
+<Guess q="You need Git, Python and Node.js for most projects. Who should install them?">
 
-It will show you each command before it runs it and wait for your yes. Read what it says it is about to do. You don't have to understand every character; you need to understand **what** it is installing and **why**.
+**Your agent.** Once it's running, ask it to check what you have and install what's missing. It shows you each command and waits for your yes.
 
-Three tools come up in almost every project: Git, Python and Node.js. The next step says what each one does.
+</Guess>
 
-## What each tool is, in one sentence
+Read what it says it's about to do. You don't have to understand every character; you need to understand **what** it is installing and **why**:
 
 <Cards title="Three tools in almost every project">
 
-- **Git**: keeps a saved snapshot of your project every time you ask, so you can see what changed and go back if something breaks.
-- **Python**: a popular programming language, especially for AI and data work; many tools and backends are written in it.
-- **Node.js**: lets JavaScript (the language of web pages) run on your computer, and comes with **npm**, which downloads the building blocks a web project needs.
+- **Git**: saves a snapshot of your project whenever you ask, so you can see what changed and go back if something breaks.
+- **Python**: a popular programming language, especially for AI and data work.
+- **Node.js**: lets JavaScript (the language of web pages) run on your computer. It comes with **npm**, which downloads the building blocks a web project needs.
 
 </Cards>
 
-You may also hear about a **package manager**: a tool that installs software by name, like an app store you type into. Windows has winget, Macs usually use Homebrew, and Linux has apt. The *Windows, Mac or Linux* lesson covers these.
+<QuickCheck answer={1}>
+
+Your agent says: "I'm going to install Node.js so I can build your web page. OK?" What should you do?
+
+- Check you understand what it's installing and why, then say yes :: Right. You approve the what and the why; you don't need to read every character.
+- Say no until you've learned JavaScript :: You don't need to learn the language first. The agent writes the code.
+- Turn off the permission questions so it stops asking :: Those questions are your safety brake. Keep them on while you learn.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -171,16 +195,28 @@ You may also hear about a **package manager**: a tool that installs software by 
 
 </Checklist>
 
-What to expect that might feel odd: the agent may take a minute, may run several commands in a row, and may fix its own small errors along the way. That is normal. If something fails and it gets stuck, copy the error message back to it and ask "What does this mean, in plain words?"
+<Callout type="done">
+
+A web page you built opens in your browser and shows the words you asked for.
+
+</Callout>
+
+What may feel odd: the agent may take a minute, run several commands in a row, and fix its own small errors along the way. That is normal.
+
+<Stuck title="It fails with an error and stops">
+
+Copy the whole error message, paste it back to the agent, and ask: "What does this mean, in plain words, and can you fix it?" Most first-day errors are a missing tool it can install.
+
+</Stuck>
+
+<Stuck title="It finished, but you can't find the page">
+
+Ask the agent: "Open the page for me, or tell me exactly where the file is." It can usually open it in your browser itself.
+
+</Stuck>
 
 <Video id="gbetp6D7J_Q" title="Your first Claude Code prompt" creator="Claude" minutes={2} why="A two-minute official demo of a first request to a coding agent." />
 
-## Where to go deeper
+## When you want to go deeper
 
-You do not need a programming course to use this handbook. But if you get curious about **how** things work underneath, these are free and well respected:
-
-- **CS50x** from Harvard: the classic first course in computer science. Hard, and worth it.
-- **The Odin Project**: a free path through web development, built around projects.
-- **MDN Learn web development**: Mozilla's guide to how web pages work.
-
-A good rhythm: build with your agent during the week, and spend an hour on a course when something it did confused you. Learning by doing beats learning in advance.
+You don't need a programming course to use this handbook. If you get curious about how things work underneath, **CS50x** from Harvard is the classic free first course. Build with your agent during the week, and take an hour of a course when something it did confused you.

@@ -1,0 +1,16 @@
+---
+// Ask first, explain second. The reader thinks about the question, then opens the answer.
+//   <Guess q="Why might a search for 'refund' miss 'money back'?">
+//   Answer in Markdown.
+//   </Guess>
+interface Props { q: string }
+const { q } = Astro.props;
+---
+<div class="guess">
+  <p class="guess-label">Think first</p>
+  <p class="guess-q">{q}</p>
+  <details class="guess-answer">
+    <summary>Show the answer</summary>
+    <div class="guess-body"><slot /></div>
+  </details>
+</div>
