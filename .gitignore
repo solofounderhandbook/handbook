@@ -11,3 +11,6 @@ Thumbs.db
 
 # Private working notes (stories, facts, deploy steps, status). Never published.
 docs/internal/
+
+# Copied from node_modules at build time (scripts/copy-ort.mjs)
+public/vendor/

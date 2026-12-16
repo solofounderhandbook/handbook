@@ -37,7 +37,9 @@ const modules = defineCollection({
     // outline = planned, draft = written but unreviewed, ready = reviewed by Brent
     status: z.enum(['outline', 'draft', 'ready']).default('outline'),
     lastVerified: z.coerce.date(),
+    // minutes = reading time. doMinutes = rough time to do the Try it and any hands-on steps (0 = nothing to do).
     minutes: z.number().optional(),
+    doMinutes: z.number().optional(),
     // Path filter: hide this module when the reader says they already know these.
     skipIfKnows: z.array(z.string()).default([]),
     // Only relevant to these product types; empty means everyone.

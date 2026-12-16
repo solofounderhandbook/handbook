@@ -2,7 +2,9 @@
 // Positions and vectors are precomputed (scripts/build-embeddings.mjs). Typing your own
 // sentence loads the same small open model in your browser, only after you click.
 // Loaded from a CDN only when the reader clicks: the bundled engine is too large for Cloudflare Pages.
-const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm';
+// The model files come from Hugging Face, pinned to one exact version (a commit),
+// so they can't change under us. The engine itself is bundled with the site.
+const MODEL_REVISION = '751bff37182d3f1213fa05d7196b954e230abad9';
 import { useMemo, useState } from 'preact/hooks';
 import data from '../../data/embeddings.json';
 
@@ -51,8 +53,11 @@ export default function EmbeddingMap({ mode = 'explore' }: { mode?: 'explore' | 
   async function loadModel() {
     setStatus('loading');
     try {
-      const { pipeline } = await import(/* @vite-ignore */ TRANSFORMERS_URL);
-      const e = await pipeline('feature-extraction', data.model, { dtype: 'q8' });
+      const { pipeline, env } = await import('@huggingface/transformers');
+      // Use the CPU runtime copied to our own site (scripts/copy-ort.mjs), one thread.
+      env.backends.onnx.wasm.wasmPaths = '/vendor/ort/';
+      env.backends.onnx.wasm.numThreads = 1;
+      const e = await pipeline('feature-extraction', data.model, { dtype: 'q8', device: 'wasm', revision: MODEL_REVISION });
       setEmbedder(() => e);
       setStatus('ready');
     } catch {

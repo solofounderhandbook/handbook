@@ -6,6 +6,7 @@ summary: The workflow that keeps unfinished work from going live, even when an a
 status: draft
 lastVerified: 2026-12-15
 minutes: 10
+doMinutes: 45
 skipIfKnows: []
 productTypes: []
 outline:
@@ -200,6 +201,12 @@ A rollback returns to a known working version. Keep its build available and unde
 - Restore the test setup, then document the release and rollback steps.
 
 </Checklist>
+
+<Callout type="tip" title="Good place to stop">
+
+If you're short on time, stop after "Prepare branch and deployment controls". Your work is saved; pick up from the next item next time.
+
+</Callout>
 
 Do not test the gate by sending a broken release to customers. The exercise succeeds when you see both the refusal and the passing path, and know which controls still require configuration on the host.
 

@@ -45,7 +45,8 @@ const deeper = [
       <div class="lesson-meta">
         <a href="/learn/">Part {part.n}: {part.title}</a>
         <span>·</span>
-        {d.minutes && <span>{d.minutes} min</span>}
+        {d.minutes && <span title="Reading time">{d.minutes} min read</span>}
+        {d.doMinutes ? <span title="Rough time for the hands-on parts">· about {d.doMinutes} min to do</span> : null}
         <span class={`chip ${d.status}`}>{d.status === 'outline' ? 'Outline' : d.status === 'draft' ? 'Draft' : 'Ready'}</span>
         <span>Last checked {fmtDate(d.lastVerified)}</span>
       </div>

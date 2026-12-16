@@ -14,7 +14,7 @@ import { KNOWS, LEVELS, PRODUCT_TYPES, NEEDS } from '../data/site';
         <legend><h2 style="margin-top:0">What are you building?</h2></legend>
         <p class="muted">Pick all that apply.</p>
         <div class="choices">
-          {PRODUCT_TYPES.map((p) => <label><input type="checkbox" name="products" value={p.id} /> {p.label}</label>)}
+          {PRODUCT_TYPES.map((p) => <label class={p.id === 'unsure' ? 'choice-unsure' : undefined}><input type="checkbox" name="products" value={p.id} /> <span><strong>{p.label}</strong><br /><span class="muted">{p.hint}</span></span></label>)}
         </div>
       </fieldset>
       <fieldset style="border:0;padding:0;margin:0">

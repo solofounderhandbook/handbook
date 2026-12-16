@@ -37,12 +37,12 @@ export const KNOWS = [
 ] as const;
 
 export const PRODUCT_TYPES = [
-  { id: 'web', label: 'A web app' },
-  { id: 'mobile', label: 'A mobile app' },
-  { id: 'desktop', label: 'A desktop app' },
-  { id: 'api', label: 'An API or backend service' },
-  { id: 'local', label: 'Something just for me, running locally' },
-  { id: 'unsure', label: "Not sure yet" },
+  { id: 'unsure', label: "Not sure yet", hint: "That's fine. You'll see every lesson, and you can change this any time." },
+  { id: 'web', label: 'A website or web app', hint: 'People open it in a web browser, on a computer or a phone. The most common choice.' },
+  { id: 'mobile', label: 'A phone app', hint: 'People download it from the App Store or Google Play.' },
+  { id: 'desktop', label: 'A computer program', hint: 'People install it on their Windows or Mac computer.' },
+  { id: 'api', label: 'A service other software connects to', hint: 'No screen of its own: other apps send it requests and get answers back (called an API).' },
+  { id: 'local', label: 'A tool just for me', hint: 'It runs on my own computer and nobody else uses it.' },
 ] as const;
 
 // What goes inside the product. These shape the first-week route, not the hiding.

@@ -5,8 +5,8 @@
   "type": "module",
   "description": "The Solo Founder Handbook: AI engineering for people who've never shipped software.",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "dev": "node scripts/copy-ort.mjs && astro dev",
+    "build": "node scripts/copy-ort.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "node scripts/check-content.mjs",
     "stale": "node scripts/staleness-report.mjs",

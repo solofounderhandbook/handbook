@@ -421,7 +421,7 @@ button.stepper-count { all: unset; font: 700 0.95rem var(--font-head); white-spa
 .route-n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tint-strong); font: 700 0.95rem var(--font-head); }
 .route-list li.done .route-n { background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ok); }
 .route-list li.done strong { color: var(--muted); }
-.route-min { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.route-min { color: var(--muted); font-size: 0.85rem; white-space: nowrap; text-align: right; line-height: 1.35; }
 .route-foot { margin: 1rem 0 0; font-size: 0.9rem; }
 @media (max-width: 640px) { .route { padding: 1.1rem; } .route-head .btn { width: 100%; justify-content: center; } }
 
@@ -464,3 +464,5 @@ button.stepper-count { all: unset; font: 700 0.95rem var(--font-head); white-spa
 .door-kicker { font: 700 0.8rem var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-bright); }
 .door-go { margin-top: auto; padding-top: 0.4rem; font-weight: 600; color: var(--blue-bright); }
 @media (max-width: 760px) { .doors { grid-template-columns: 1fr; } }
+
+.choices label.choice-unsure { border-color: color-mix(in srgb, var(--blue-bright) 45%, transparent); background: var(--tint); }
