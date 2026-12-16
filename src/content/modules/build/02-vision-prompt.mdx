@@ -17,6 +17,14 @@ outline:
 - Let the agent ask, then decide
 - In the real world
 - 'Try it: write your own vision'
+goals:
+  - "Describe what a user puts in and what they get back"
+  - "Write examples that show whether the product works"
+  - "Keep the full vision separate from the first small build"
+remember:
+  - "Describe the result before choosing tools."
+  - "Keep future features separate from the first build."
+  - "Record decisions and unanswered questions in the project."
 videos:
 - title: Prompting for Agents | Code w/ Claude
   url: https://www.youtube.com/watch?v=XSZP9GhhuAc
@@ -114,6 +122,16 @@ Describe the eventual vision separately from the first milestone. The eventual p
 
 </Flow>
 
+<QuickCheck answer={1}>
+
+Your prompt describes an answer screen but never explains how notes arrive. What should you add?
+
+- Describe how the user supplies a document and knows it is ready :: Correct: the journey includes the steps before the answer.
+- Choose the button colors first :: Colors do not explain how the document reaches the app.
+- Let the agent silently choose the user journey :: That leaves a product decision unstated.
+
+</QuickCheck>
+
 ## Make the expected result observable
 
 Replace adjectives with behavior you can inspect. "Fast and accurate" expresses a wish. "Show the supporting passage beside the answer, and show a clear error when the model is unavailable" describes something you can check.
@@ -133,6 +151,16 @@ For Ask my docs, start with a supported question, a paraphrased question, a miss
 Ask the agent which checks ordinary code can enforce and which require a person or model grader. A model grader is another AI call that judges an answer against written criteria. It needs checking too. A citation can exist without supporting the claim next to it.
 
 Keep important rules explicit: no invented citations, no answer from another user's documents, and no claim that an unrun test passed. A passing average must not hide one failure that violates a core promise.
+
+<QuickCheck answer={3}>
+
+An answer has a citation, but the cited passage says something different. How should you judge it?
+
+- Pass it because the citation opens :: An opening link does not prove the passage supports the answer.
+- Pass it if the answer sounds helpful :: A useful-sounding answer can still lack evidence.
+- Record that the answer is unsupported :: Correct: the check must examine support, not just the presence of a citation.
+
+</QuickCheck>
 
 ## Write the vision prompt
 
@@ -167,13 +195,17 @@ This prompt states the full destination and the first boundary together. It give
 
 ## Let the agent ask, then decide
 
+<Guess q="Why keep a written record after the agent finishes asking questions?">
+
+A future session needs to know what you chose, what the agent assumed and what remains unresolved. Save those distinctions in the project.
+
+</Guess>
+
 Questions are part of the work. Answer what you know about the user, data, budget, and business. If you do not know whether private documents may leave the computer, resolve that before authorizing an external model call. The agent cannot grant consent on your behalf.
 
 For technical questions, say: "I do not know. Recommend a default and explain what would make us change it." Ask whether the decision is easy to reverse and what ongoing work it creates. A local text file may be enough for a proof even when the future product will need a database, a system for storing and finding structured records.
 
 Research decisions with meaningful consequences. Ask for current official documentation when comparing providers, security controls, or licenses. For a routine reversible choice, accept a reasonable recommendation and move on. Endless planning is another way to avoid learning from a working result.
-
-Have the agent record decisions and open questions in the project. A future session should be able to distinguish what you chose, what the agent assumed, and what remains unresolved.
 
 ## In the real world
 
@@ -192,5 +224,23 @@ Have the agent record decisions and open questions in the project. A future sess
 - Save the agreed vision and a short plan in your own project before building.
 
 </Checklist>
+
+<Callout type="done">
+
+Your project contains a saved vision and short plan with the user journey, first milestone, exclusions and expected test outcomes.
+
+</Callout>
+
+<Stuck title="My vision still says things like easy or smart">
+
+Paste: "Turn each vague promise into an example input, an expected result and a way I can check it."
+
+</Stuck>
+
+<Stuck title="The agent starts coding before we agree">
+
+Paste: "Pause implementation for this exercise. Save the vision, unresolved questions and small plan for my review."
+
+</Stuck>
 
 Read the final version as if you were trying the product for the first time. Can you tell what to enter, what should come back, and how to spot a wrong result? If not, clarify that part. The best vision prompt is one you and the agent can both use to judge the next piece of work.

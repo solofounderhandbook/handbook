@@ -22,6 +22,14 @@ outline:
   - "Your data"
   - "In the real world"
   - "Try it: price one real task three ways"
+goals:
+  - "Choose between a subscription, API credits and a local model for a job"
+  - "Set a spend limit and an alert before anything runs unattended"
+  - "Check how each provider treats your data"
+remember:
+  - "A subscription is for you; your product uses an API key with a spend limit."
+  - "An alert only tells you. A real limit stops the bill."
+  - "Free and personal plans are looser with your data than paid and API plans."
 agentPrompt: |
   Help me understand what my AI use costs. Please:
   1. Ask me which AI subscriptions and API keys I have today, and what I pay each month.
@@ -43,15 +51,15 @@ links:
   - title: Claude plans and pricing
     url: https://claude.com/pricing
     why: Official subscription tiers and what they include. (checked 2026-12-15)
-  - title: Claude API pricing
-    url: https://platform.claude.com/docs/en/about-claude/pricing
-    why: Per-token prices for paying by usage. (checked 2026-12-15)
-  - title: "Claude API: spend limits and rate limits"
-    url: https://platform.claude.com/docs/en/api/rate-limits
-    why: How to set your own monthly spend limit in the Claude Console. (checked 2026-12-15)
   - title: Codex pricing
     url: https://learn.chatgpt.com/docs/pricing
     why: How Codex is included in ChatGPT plans or paid per use. (checked 2026-12-15)
+  - title: "Claude API: spend limits and rate limits"
+    url: https://platform.claude.com/docs/en/api/rate-limits
+    why: How to set your own monthly spend limit in the Claude Console. (checked 2026-12-15)
+  - title: Claude API pricing
+    url: https://platform.claude.com/docs/en/about-claude/pricing
+    why: Per-token prices for paying by usage. (checked 2026-12-15)
   - title: OpenAI API pricing
     url: https://openai.com/api/pricing/
     why: Per-token prices for OpenAI models. (checked 2026-12-15)
@@ -123,6 +131,16 @@ There are three ways to pay for AI, and most builders end up using all three:
 
 A **token** is the small chunk of text models read and write, often part of a word. Everything on the API side is counted in tokens.
 
+<QuickCheck answer={2}>
+
+You want a big, private job done in the background: reading thousands of your own files. You don't mind how long it takes. Which way to pay fits best?
+
+- Your subscription, because it's already paid for :: Heavy work uses up an allowance fast, and a personal plan is meant for you, not for background jobs.
+- A local model :: Right. It's private and costs nothing per use. You pay in time and setup instead.
+- API credits with no limit set :: That could grow into a surprise bill, and your files would leave your computer.
+
+</QuickCheck>
+
 ## Subscriptions: what usage limits mean
 
 A subscription is like a phone plan: a fixed price with an allowance. Examples (checked 2026-12-15):
@@ -137,6 +155,16 @@ What the allowance means in practice:
 - With **no extra usage turned on**, you can't get a surprise bill from usage alone: you just wait. Turning on paid extra usage, or using a separate pay-per-use API account, brings that risk back. Predictable cost is the main reason to build with a subscription.
 
 The exact limits change often and are explained on each company's pricing and help pages. Check them yourself before you choose.
+
+<QuickCheck answer={3}>
+
+You hit your subscription's allowance in the middle of a session, and you have not turned on any paid extra usage. What happens?
+
+- You get a bill for the extra :: Not with extra usage off. That risk only comes back if you turn it on or use a separate API account.
+- Your plan is cancelled :: It isn't. The allowance simply runs out for a while.
+- You wait until the allowance resets :: Right. That wait is the price of a predictable bill.
+
+</QuickCheck>
 
 ## API credits: paying per token
 
@@ -180,6 +208,12 @@ So your product calls the **API** with its own key, paid per use, with a spend l
 
 ## Watch your spend
 
+<Guess q="You set an alert for $50 on your API account. Does spending stop at $50?">
+
+No. An alert only sends you a message. A spend limit is what stops requests. You want both.
+
+</Guess>
+
 API costs don't warn you by themselves. Set these up **before** anything runs unattended:
 
 - **A monthly spend limit**: a hard ceiling. In the Claude Console, for example, you can set your own monthly spend limit below your account's cap, and requests stop when you reach it ([docs](https://platform.claude.com/docs/en/api/rate-limits), checked 2026-12-15). Look for the equivalent setting in every provider you use.
@@ -204,6 +238,16 @@ Each provider treats your data differently depending on the plan. What we found 
 
 The pattern: **free and personal plans are looser; paid business and API plans are stricter.** Before you put customer data anywhere, read that provider's current terms. If it's sensitive or regulated, a local model keeps it at home. This is not legal advice: if you handle regulated data, talk to a professional.
 
+<QuickCheck answer={1}>
+
+You use a personal ChatGPT plan for private business notes. What is a sensible step?
+
+- Open the data settings and choose your training preference on purpose :: Right. Sharing for training is on by default on personal plans, so make the choice yourself.
+- Do nothing, because paid plans never use your chats :: Personal plans can share chats for training unless you turn it off.
+- Delete your account :: That's far more than needed. One settings change covers it.
+
+</QuickCheck>
+
 ## In the real world
 
 - **[Anthropic's new weekly limits, explained by Simon Willison](https://simonwillison.net/2025/Jul/28/anthropic/)**: in July 2025 Anthropic added weekly limits to its Pro and Max plans because a few people ran Claude Code nonstop in the background. It expected fewer than 5 percent of subscribers to be affected. Subscription allowances are real limits, and they can change, so check them before you plan around them.
@@ -220,5 +264,23 @@ The pattern: **free and personal plans are looser; paid business and API plans a
 - Open your chat apps' data settings and choose your training preference on purpose.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a `COSTS.md` file with one real task priced three ways, a monthly limit and an alert set on each API account you use, and your data choice made on purpose.
+
+</Callout>
+
+<Stuck title="I can't find where to set a spend limit">
+
+Ask your agent: "Show me the official page and the exact menu path for a monthly spend limit on this account." Then click it yourself. If a provider has only alerts and no limit, don't give an unattended job a key from that account.
+
+</Stuck>
+
+<Stuck title="The agent's cost estimate looks too good or too scary">
+
+Ask it to show its working: how many tokens in, how many out, which price, and the link and date. Check one number against the pricing page yourself.
+
+</Stuck>
 
 Keep `COSTS.md`. Update it whenever you add a provider.

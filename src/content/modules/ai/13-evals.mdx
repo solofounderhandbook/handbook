@@ -17,6 +17,14 @@ outline:
   - Run the same tests on every change
   - In the real world
   - "Try it: report five real results"
+goals:
+  - "Write five test cases with expected results for one AI task"
+  - "Run them with one command and report passed, failed and errored cases honestly"
+  - "Change one thing and rerun the same cases to see what moved"
+remember:
+  - "An eval is a repeatable test of how well an AI feature does its job."
+  - "Use plain code checks first, and check any model grader against your own judgment."
+  - "Rerun the same cases after every change, and report errors as errors, not passes."
 videos:
   - title: AI Eval Concepts Explained in 15 Minutes
     url: https://www.youtube.com/watch?v=3rlYBCDK0K4
@@ -113,6 +121,16 @@ Start with five cases today. The template suggests growing to about ten, then to
 
 Use made-up or approved sample data at first. Keep the source documents with the test cases so anyone can rerun them. When you change a source document, record a new version of the test set too. Otherwise you might think the model changed when it was really the answer key.
 
+<QuickCheck answer={2}>
+
+You edit one of your source documents, then your scores drop. What should you check first?
+
+- Whether the model got worse :: It might have, but the answer key may simply be out of date.
+- Whether your expected answers still match the edited document :: Right. If the source changed, the test set needs a new version too.
+- Nothing yet; rerun until it passes :: Rerunning hides the problem instead of explaining it.
+
+</QuickCheck>
+
 ## Simple checks before model graders
 
 A **deterministic check** is ordinary code that applies the same rule every time. It can confirm that a required field exists, that a cited document is in the allowed set, or that a tool wasn't called without approval. When a rule is clear, start here: it's free, fast and never changes its mind.
@@ -121,12 +139,23 @@ Exact text matching works for fixed labels and known values. For sentences it's 
 
 Mix checks to fit the task. Use code to confirm the citation exists, then judge whether that passage really supports the claim. A real filename doesn't prove a true answer.
 
-Separate failures that must block a release from softer quality goals. Showing one customer another customer's documents should fail the whole run, even if every other answer is perfect. 
+Separate failures that must block a release from softer quality goals. Showing one customer another customer's documents should fail the whole run, even if every other answer is perfect.
+
 <Callout type="warn" title="An average can hide a serious failure">
 
 Don't let a good average hide a serious failure.
 
 </Callout>
+
+<QuickCheck answer={1}>
+
+Your answer cites a file name, and that file really exists in your uploads. Does that prove the answer is right?
+
+- No. The file is real, but the answer may still say something the file does not support :: Right. A code check confirms the file exists; you still need to judge whether it backs the claim.
+- Yes, a real citation means a true answer :: A real filename only proves the file exists.
+- Yes, if the answer is long enough :: Length says nothing about whether the claim is supported.
+
+</QuickCheck>
 
 ## A model can grade, with supervision
 
@@ -141,11 +170,27 @@ To use one well:
 - Before you trust it, grade a sample yourself and compare. Look at every disagreement and fix the rubric. Include wrong answers that sound polished, since those are the ones that fool graders.
 - Record which grader model and prompt you used, next to the product's model and prompt. If you change the grader, you've changed the ruler, so old and new scores aren't directly comparable.
 
+<QuickCheck answer={3}>
+
+Which instruction is best to give a model grader?
+
+- Is this a smart answer? :: That is vague, and graders tend to reward polished writing.
+- Do you like this answer? :: Taste is not a rule you can rerun or compare.
+- Is this answer supported by the source text below? Say pass or fail and quote the evidence. :: Right. It is narrow, uses the real source and asks for a reason you can check.
+
+</QuickCheck>
+
 [OpenAI's evaluation guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) covers more on designing evals and dealing with results that vary.
 
 ## Run the same tests on every change
 
-A **regression** is something that used to work and now doesn't. Run your evals whenever you change a prompt, a model, your search, your tools or how documents are handled, and again after important data changes. A small wording change can fix one case and break another.
+<Guess q="You tweak your prompt and rerun only the one case that was failing. It passes. What could you be missing?">
+
+Something else may have broken. A small wording change can fix one case and break another, so rerun the whole set.
+
+</Guess>
+
+A **regression** is something that used to work and now doesn't. Run your evals whenever you change a prompt, a model, your search, your tools or how documents are handled, and again after important data changes.
 
 <Flow title="The eval loop" direction="across">
 
@@ -179,6 +224,18 @@ As real failures come in, add them to the set (with permission if they contain u
 - Change one thing, rerun the same five cases, and compare.
 
 </Checklist>
+
+<Callout type="done">
+
+You have one command that runs your five cases, and a saved report with the date and counts such as "four passed, one failed, five attempted".
+
+</Callout>
+
+<Stuck title="Some cases error out or time out, and the report looks too good">
+
+Errors are not passes. Ask your agent: "Report passed, failed, skipped and errored separately, with the total attempted, and show me why each error happened."
+
+</Stuck>
 
 Report passed, failed, skipped and errored cases separately. A timeout is not a pass, and a case that never ran doesn't count toward the score. Always give the total you attempted. A good report reads like: "four passed, one failed, five attempted; the failure was an unsupported answer to a question the documents couldn't answer." Your numbers should come from real runs, never from a guess.
 

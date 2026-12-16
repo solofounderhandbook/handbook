@@ -17,6 +17,14 @@ outline:
   - "Check citations and control cost"
   - "In the real world"
   - "Try it: audit one small report"
+goals:
+  - "Ask a research question that helps you make a decision"
+  - "Check a report against its sources"
+  - "Set a time and cost limit for a research task"
+remember:
+  - "Give research a specific decision to support."
+  - "Check that each source supports the claim beside it."
+  - "Stop when the evidence or budget says to stop."
 
 story:
   title: "Ask for a report with sources"
@@ -89,7 +97,23 @@ Ask for a deliverable you can review: a short recommendation, an evidence table,
 
 If you only need the current text of one policy page, an ordinary lookup may be enough. Deep research earns its extra work when the question requires combining and comparing evidence.
 
+<QuickCheck answer={1}>
+
+You only need the current wording of a policy page you already know about. What fits?
+
+- Look up that page directly :: Right, this task does not need evidence from several sources.
+- Ask for a broad research report :: A broad report adds work without helping this narrow question.
+- Compare every competing policy first :: That comparison answers a different question.
+
+</QuickCheck>
+
 ## Follow the research loop
+
+<Guess q="Why might a research agent need to change its next search after reading a page?">
+
+A page may reveal a missing condition or contradict an earlier source. The next search should resolve that gap instead of repeating the original question.
+
+</Guess>
 
 The basic loop has a few understandable actions:
 
@@ -106,8 +130,6 @@ The basic loop has a few understandable actions:
 
 Search results are leads. Their snippets can be stale or omit conditions, so the agent should read the page before relying on it. Prefer original documentation, research papers and official announcements for technical facts.
 
-The loop should react to findings. A source might reveal that a feature is available only for a different product, or that an older announcement has been superseded. The next search should resolve that gap instead of repeating the original query.
-
 Stop when the decision has enough support, when new searches stop adding useful evidence, or when the budget is reached. “I could not verify this” is a valid result. Inventing a missing fact to make the report feel complete is not.
 
 <Video id="YkCDVn3_wiw" title="Introduction to Deep Research" creator="OpenAI" minutes={20} why="The makers of the tool show how it plans, searches, reads and writes a cited report." />
@@ -121,6 +143,16 @@ The project documents configurable models for research, summarization, compressi
 Treat it as an example to study, not a requirement for your first project. A framework can help organize a growing workflow, but it cannot decide whether a source supports a claim.
 
 Before running any repository, inspect its setup instructions, dependencies and requested credentials. Use a separate project folder, keep secrets out of version control and review the configured models. Do not assume the defaults match your budget or that an example's evaluation suite is a small test. You can understand the architecture without starting a paid run.
+
+<QuickCheck answer={3}>
+
+You want to learn from the example project without starting a paid run. What should you do?
+
+- Run its default setup and see what happens :: Its default models and tests may not fit your budget.
+- Copy its final report format and skip the workflow :: The format alone does not show how the evidence was collected.
+- Read its setup and trace the steps first :: Right, you can study how it works before running it.
+
+</QuickCheck>
 
 ## Build a smaller version first
 
@@ -166,3 +198,21 @@ Finally, check the recommendation against your brief. A beautifully sourced answ
 </Checklist>
 
 If you want to build the loop, begin with saved sample pages and a mock search tool. Prove that citations stay attached to the right evidence before connecting paid services. The goal is a report you can trust for a specific decision, with visible limits.
+
+<Callout type="done">
+
+You have a revised report with an evidence table, checked source links and visible unknowns for your chosen decision.
+
+</Callout>
+
+<Stuck title="The report is too broad">
+
+Paste this back: "Return to my original decision and constraints. Remove unrelated sections and show which questions still need evidence."
+
+</Stuck>
+
+<Stuck title="A source does not support the claim">
+
+Paste the claim and source link back to the agent: "This page does not support this sentence. Revise it using evidence that does, or mark it as unverified."
+
+</Stuck>

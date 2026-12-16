@@ -22,6 +22,14 @@ outline:
   - "Checking it works: retrieval evals"
   - In the real world
   - "Try it: Ask my docs, step one"
+goals:
+  - "Explain RAG in one sentence and decide whether you need it"
+  - "Build a simple search-then-answer version over your own documents"
+  - "Score how often the search finds the right document"
+remember:
+  - "RAG means finding the right text first, then putting it in front of the model."
+  - "If all your material fits in one prompt, start there and skip retrieval."
+  - "Test the search step on its own with real questions before you trust the answers."
 agentPrompt: |
   I'm building "Ask my docs": a small app that answers questions from my own documents. Let's do step one. Please:
   1. Ask me which folder of documents to use (start with 10 to 50 files) and what kinds of questions I'll ask.
@@ -47,15 +55,15 @@ links:
   - title: "Anthropic: Contextual Retrieval"
     url: https://www.anthropic.com/news/contextual-retrieval
     why: A practical way to make retrieval find better chunks, with measured results.
-  - title: "Claude docs: embeddings"
-    url: https://docs.anthropic.com/en/docs/build-with-claude/embeddings
-    why: What embeddings are and how to get them.
   - title: "Anthropic: effective context engineering for AI agents"
     url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
     why: "Loading everything up front versus letting the agent fetch what it needs, just in time."
   - title: "DeepLearning.AI: Building and Evaluating Advanced RAG"
     url: https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/
     why: Short course on RAG and how to measure it.
+  - title: "Claude docs: embeddings"
+    url: https://docs.anthropic.com/en/docs/build-with-claude/embeddings
+    why: What embeddings are and how to get them.
 quiz:
   - q: "Your support bot gives confident but wrong answers about your refund policy. What does RAG change?"
     options: ["It retrains the model on your policy", "It finds the relevant policy text and puts it in the context, so the model answers from it", "It makes the model more careful", "It blocks refund questions"]
@@ -110,6 +118,16 @@ If all your material fits comfortably in the context window, the simplest approa
 
 </Callout>
 
+<QuickCheck answer={3}>
+
+Your whole product manual is short and rarely changes. What is the best first move?
+
+- Build a search index so it feels professional :: That is extra work you may not need. Test the simple way first.
+- Fine-tune a model on the manual :: Fine-tuning is heavy and not the same thing as giving the model your text.
+- Put the whole manual in the prompt and see if the answers are good :: Right. If it fits, including everything is the simplest version of RAG.
+
+</QuickCheck>
+
 ## Simple uses: answer from your docs, your tickets, your notes
 
 RAG fits anywhere the answer lives in text you own:
@@ -130,6 +148,16 @@ From *How LLMs work*: an **embedding** is a list of numbers that places a piece 
 - **Semantic search** compares embeddings, so "get my money back" finds "Refund policy."
 
 Each misses things the other catches, so many systems run **both** and merge the results (called **hybrid search**). The embeddings are stored in a **vector database** (a database built to find the closest embeddings quickly). For a small project, a single file or an extension to a database you already use is plenty.
+
+<QuickCheck answer={1}>
+
+Someone searches for "AB-4021", an exact error code. Which search is the safer bet?
+
+- Keyword search, because it matches exact codes :: Right. Keyword search is great for names, codes and error messages.
+- Semantic search, because it understands meaning :: Meaning is not the point for an exact code, so it may return near misses.
+- Neither one can find a code :: Both can. Many systems run both and merge the results.
+
+</QuickCheck>
 
 <Video id="gl1r1XV0SLw" title="What is a Vector Database? Powering Semantic Search & AI Applications" creator="IBM Technology" why="Explains embeddings and the database that searches them." />
 
@@ -171,9 +199,13 @@ This is called **agentic search**, and it's how coding agents find their way aro
 
 ## Give it the whole record (traces, files) instead of gatekeeping
 
-A tempting design is to carefully pick exactly which few snippets the model is allowed to see. With today's capable models, that often backfires: you're guessing in advance what matters, and the clue is in what you left out.
+<Guess q="You hand the model three hand-picked snippets about a failed order. Why might it still get stuck?">
 
-Often it works better, and is easier to build, to give the agent **access to the whole record** and let it look:
+You chose the snippets before knowing what matters, so the real clue may be in what you left out.
+
+</Guess>
+
+A tempting design is to pick exactly which few snippets the model may see. Often it works better, and is easier to build, to give the agent **access to the whole record** and let it look:
 
 - Debugging a failed order? Let it read the full trace (see *Traces*), the order record and the logs, not three lines you chose.
 - Answering from your docs? Let it list the folder and open files, not only the top 5 chunks.
@@ -193,6 +225,16 @@ A **retrieval eval** checks only the search:
 
 Then check the answers themselves, as in *Evals from day one*: is it correct, does it cite the right source, does it say "I don't know" when it should?
 
+<QuickCheck answer={2}>
+
+Answers got worse after you changed your chunk size. Where do you look first?
+
+- Ask the model to explain itself :: The model can't tell you reliably whether the search found the right text.
+- Run your test questions and see whether the right document still comes back in the top 5 :: Right. That tests the search step alone, so you know if chunking caused it.
+- Switch to a bigger model :: That costs more and may not touch the real cause, which is often the search.
+
+</QuickCheck>
+
 ## In the real world
 
 - **Anthropic's contextual retrieval** ([Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)): adding a short line of context to each chunk before embedding it cut failed retrievals by 35 percent in Anthropic's tests, and by 67 percent when combined with keyword search and a re-ranking step. A cheap change to the basic recipe, measured with a retrieval eval.
@@ -211,3 +253,15 @@ Then check the answers themselves, as in *Evals from day one*: is it correct, do
 - Save the score in `EVALS.md`. Every later improvement to Ask my docs gets measured against it.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a score such as "the right file showed up in the top 5 for 8 of 10 questions", saved in `EVALS.md`, and an answer that names its source file.
+
+</Callout>
+
+<Stuck title="The answers are wrong or the right file never shows up">
+
+Paste three failing questions and what the agent returned back to it, and ask: "Is the search missing the right file, or is the answer step misusing it? Check the search first."
+
+</Stuck>

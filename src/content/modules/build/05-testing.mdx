@@ -17,6 +17,14 @@ outline:
   - Fix the cause and keep a regression test
   - In the real world
   - "Try it: run one complete testing pass"
+goals:
+  - "Test the main task with safe sample data"
+  - "Write steps that let someone repeat a bug"
+  - "Give your agent a testing checklist to check a fix"
+remember:
+  - "Write the expected result before testing."
+  - "Keep failed and untested work visible."
+  - "Repeat the original steps after a fix."
 story:
   title: Real files found what small tests missed
   product: Bilingua
@@ -55,15 +63,15 @@ videos:
     creator: Mansel Scheffel
     why: A short walkthrough of agent plus Playwright testing.
 links:
-  - title: "Playwright: getting started"
-    url: https://playwright.dev/docs/intro
-    why: Official intro to the browser testing tool agents use.
   - title: "GitHub: about issues"
     url: https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues
     why: How to track bugs and tasks as issues.
   - title: Claude Code best practices
     url: https://code.claude.com/docs/en/best-practices
     why: Includes advice on giving an agent a way to check its work.
+  - title: "Playwright: getting started"
+    url: https://playwright.dev/docs/intro
+    why: Official intro to the browser testing tool agents use.
 ---
 
 ## The story: real files found what small tests missed
@@ -96,6 +104,16 @@ Use invented or properly cleared test data. A realistic document does not need t
 
 Your job is also to notice confusion. A technically successful save can still leave a user unsure whether anything happened. Record that separately from crashes so the agent can distinguish a usability problem from a broken function.
 
+<QuickCheck answer={2}>
+
+A save works, but you cannot tell whether it finished. What should you record?
+
+- Nothing because the data was saved :: Unclear feedback can still prevent someone from using the product confidently.
+- A usability problem describing the missing feedback :: Correct: record the confusion separately from a crash or lost data.
+- A claim that the data disappeared :: That would describe a failure you did not observe.
+
+</QuickCheck>
+
 ## Write an issue someone else can reproduce
 
 An **issue** is a recorded bug, task or question. GitHub Issues can serve as your first bug list. A local draft is fine before you have a tracker or permission to publish details externally.
@@ -125,6 +143,16 @@ Include boundaries: local app only, test accounts only, no real messages, no pur
 
 Use the playbook as the meaning of “start testing.” Update it when a feature changes the core flow or a real bug reveals an important missing case. Keep it short enough to run rather than turning it into a wish list nobody completes.
 
+<QuickCheck answer={3}>
+
+The test instructions begin by getting current code, but your folder has unfinished work. What comes first?
+
+- Replace the folder with a fresh download :: That could discard the work you need to preserve.
+- Pull changes immediately because the template says so :: The template still needs to account for the active working folder.
+- Check the unfinished work and choose the version to test :: Correct: preserve ongoing work before changing the code under test.
+
+</QuickCheck>
+
 ## Give an agent eyes and a bounded task
 
 A browser-driving tool lets an agent open pages, click controls, fill forms and inspect the result. [Playwright](https://playwright.dev/docs/intro) can automate browsers and run repeatable browser tests. A **browser test** checks behavior through the interface rather than only calling an internal function.
@@ -141,7 +169,13 @@ An exploratory agent pass is useful for finding surprises. Convert important rep
 
 ## Fix the cause and keep a regression test
 
-A **regression test** checks that a previously working behavior, or a fixed bug, does not break again. After reproducing a failure, ask the agent to identify its cause and write a small test that exposes it. Where practical, see that test fail before applying the fix.
+<Guess q="Why keep a test after you have fixed the bug?">
+
+A **regression test** checks that a fixed bug, or a previously working behavior, does not break again. It lets later changes be checked against what went wrong.
+
+</Guess>
+
+After reproducing a failure, ask the agent to identify its cause and write a small test that exposes it. Where practical, see that test fail before applying the fix.
 
 Then fix the code, run the focused test and repeat the original browser steps. Run related checks too: fixing a save error could affect loading or exporting the same data. Avoid changing the expected result merely to make the test turn green unless the requirement itself was wrong and you approved the correction.
 
@@ -176,5 +210,23 @@ Close the issue only after re-testing succeeds, and link the fix and evidence. I
 - Repeat the failing steps and review the final report, including untested areas.
 
 </Checklist>
+
+<Callout type="done">
+
+Your report names the tested version and lists passed, failed and untested flows; any fixed issue includes evidence from repeating the original steps.
+
+</Callout>
+
+<Stuck title="I cannot make the bug happen again">
+
+Record the input, steps and conditions you remember, then ask the agent to help narrow the difference between failing and passing attempts.
+
+</Stuck>
+
+<Stuck title="The agent says everything passed but shows no results">
+
+Paste: "List which flows actually ran, their expected and actual results, and any blocked or untested steps."
+
+</Stuck>
 
 The template's completion rule is that all listed flows pass and no open issue is labeled both `bug` and `blocker`. Keep that rule honest: a skipped flow is not a pass, and a test report is not permission to release.

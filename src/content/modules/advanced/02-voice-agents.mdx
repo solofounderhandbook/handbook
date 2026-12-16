@@ -18,6 +18,14 @@ outline:
   - "Plan outbound calls with privacy first"
   - "In the real world"
   - "Try it: build one narrow conversation"
+goals:
+  - "Pick how a voice agent should work for one small job"
+  - "Test what happens when a caller interrupts or goes off script"
+  - "Check both how fast it answers and whether the answers are right"
+remember:
+  - "A natural voice can still give a wrong answer."
+  - "Keep account permissions and action checks outside the model."
+  - "Give users a way to correct, switch to text or stop."
 
 story:
   title: "Speed and accuracy pulled in different directions"
@@ -100,6 +108,16 @@ Choose based on the task. A command system that changes a translation may benefi
 
 <Video id="YGgErBnx6po" title="Real-time voice AI agents, explained (before you build one)" creator="Google Cloud Tech" minutes={6} why="A short plain overview of how a voice agent listens, thinks and speaks." />
 
+<QuickCheck answer={2}>
+
+Your command app needs text you can inspect and separate speech providers you can swap. Which approach fits?
+
+- Choose only by how pleasant the voice sounds :: Voice quality alone does not meet those needs.
+- Start with a pipeline of separate speech and model stages :: Right, it gives you inspectable text and clear places to swap providers.
+- Assume direct audio removes the need for checks :: Direct audio still needs permissions and action checks.
+
+</QuickCheck>
+
 ## Learn when to listen and when to stop
 
 **Turn taking** means deciding who should speak next. A pause is not always the end of a thought. “Please move my appointment to...” may be followed by a moment of thinking.
@@ -116,9 +134,15 @@ For an early command product, push-to-talk can be a good default: the user press
 
 ## Measure the delay the user feels
 
+<Guess q="If you choose a faster model, will callers always hear an answer sooner?">
+
+Not necessarily: detecting the end of speech, looking up information and sending audio also take time. Measure the whole journey to find the part that is slow.
+
+</Guess>
+
 **Latency** is the time between an event and the response. In voice, measure from the user's finished thought to the first useful audio they hear. Also measure whether the agent cuts them off or makes them wait unnecessarily.
 
-Break the journey into parts: detecting the end of speech, recognizing words, deciding what to do, looking something up, generating speech and sending it back. The slowest stage may be a database query rather than the model.
+Time each part separately so you know which one to improve.
 
 **Streaming** means sending partial results as they become available. It can reduce waiting, but partial speech transcripts can change. Do not perform a consequential action from a fragment that the recognizer later corrects.
 
@@ -149,6 +173,16 @@ A **handoff** transfers the task to a person or another support channel. Provide
 Set limits on call duration, repeated failures and paid tool use. Detect loops and stop when the goal is complete. Make the system recover sensibly when a speech provider fails.
 
 Recording, retaining audio and using a person's voice can raise privacy and consent duties. This is not legal advice. Check the rules for your use case, disclose the agent appropriately and avoid recording by default just because it helps debugging.
+
+<QuickCheck answer={1}>
+
+The agent keeps mishearing a name. What should it offer next?
+
+- A targeted question or a switch to text :: Right, the user needs a way to correct the detail.
+- The same spoken question indefinitely :: Repeating the failure does not help the user finish.
+- A guessed spelling delivered confidently :: Confidence can hide the mistake instead of resolving it.
+
+</QuickCheck>
 
 ## Plan outbound calls with privacy first
 
@@ -194,3 +228,21 @@ This is not legal advice. Have a lawyer review your call script and consent reco
 </Checklist>
 
 Use recordings you have permission to test with. A successful demo is not just a pleasant voice. It listens correctly, admits uncertainty, stays quiet when appropriate and ends cleanly.
+
+<Callout type="done">
+
+Your prototype answers the chosen question with a visible transcript and text fallback, and you have notes on delays, interruptions, corrections and handoff behavior.
+
+</Callout>
+
+<Stuck title="The agent keeps talking over me">
+
+Ask your agent: "Keep push-to-talk for this prototype. Check that an interruption stops old audio and that the conversation record matches what I actually heard."
+
+</Stuck>
+
+<Stuck title="It sounds good but gives the wrong answer">
+
+Paste the transcript and expected answer back: "Find whether the error came from speech recognition, the knowledge source or the response. Keep action tools disabled while we fix it."
+
+</Stuck>

@@ -21,6 +21,14 @@ outline:
   - "Where projects live on disk"
   - "In the real world"
   - "Try it: install one tool from the terminal"
+goals:
+  - "Open your terminal and find out which folder you are in"
+  - "Install a tool with your package manager"
+  - "Set up one main folder for all your projects"
+remember:
+  - "Your agent types most commands; you read them and say yes or no."
+  - "Install tools with a package manager, not random download sites."
+  - "Keep projects in one folder, outside Downloads, Desktop and synced folders."
 agentPrompt: |
   Help me set up my computer for building software. Please:
   1. Tell me which operating system and version I'm on, how much memory (RAM) I have, and how many processor cores.
@@ -111,6 +119,16 @@ The good news: **your agent types most of the commands.** You mostly read what i
 
 <Video id="rrB13utjYV4" title="Linux in 100 Seconds" creator="Fireship" why="A fast intro to what Linux and the shell are." />
 
+<QuickCheck answer={1}>
+
+Your agent shows you a command it wants to run in the terminal. What is your job?
+
+- Read what it plans to do, and say yes or no :: Right. You don't need to type commands or understand every character.
+- Type the command yourself so you learn it :: You can, but you don't have to. The agent types them for you.
+- Say yes to everything so it can work faster :: A quick look first keeps you in charge, especially for installs and deletes.
+
+</QuickCheck>
+
 ## The few commands you really need
 
 You can get far with six. They work in PowerShell, on Mac and on Linux:
@@ -128,7 +146,23 @@ When your agent shows you a command you don't understand, ask: "What does this d
 
 </Callout>
 
+<QuickCheck answer={2}>
+
+A command is running and you want it to stop. What do you press?
+
+- Arrow up :: That brings back your last command. It doesn't stop anything.
+- Ctrl+C :: Right. It stops whatever is running, and on a Mac it is Ctrl, not Cmd.
+- Type `cd ..` :: That moves you up a folder. It doesn't stop the running command.
+
+</QuickCheck>
+
 ## Package managers
+
+<Guess q="Why is it better to install tools through a package manager than from a website you found?">
+
+Your agent can install, check and update tools the same reliable way, and you avoid random download sites that may be unsafe.
+
+</Guess>
 
 A **package manager** installs software by name, from the terminal. It's like an app store you type into, and it can update everything later with one command too.
 
@@ -140,7 +174,7 @@ A **package manager** installs software by name, from the terminal. It's like an
 
 </Cards>
 
-Why it matters: installing through a package manager means your agent can install, check and update tools reliably, and you avoid random download sites. If your agent offers to install something, ask it to use the package manager.
+If your agent offers to install something, ask it to use the package manager.
 
 ## Windows only: WSL
 
@@ -149,6 +183,16 @@ Much developer tooling is built for Mac and Linux first. Windows has an answer: 
 - **Install:** open PowerShell as administrator, run `wsl --install`, and restart. It installs Ubuntu Linux by default. It needs Windows 10 version 2004 or later, or Windows 11 ([Microsoft](https://learn.microsoft.com/en-us/windows/wsl/install), checked 2026-12-15).
 - **Do you need it?** Not always. Many agents now run natively on Windows; Claude Code, for example, runs in PowerShell or inside WSL, and its docs explain the trade-offs. You'll want WSL when a tool or tutorial only supports Linux, or when your server will run Linux and you want to match it.
 - **One tip:** if you work inside WSL, keep that project's files inside the Linux side (your Linux home folder), not on the Windows `C:` drive. Microsoft's docs recommend this, because working across the two is much slower.
+
+<QuickCheck answer={3}>
+
+You use WSL on Windows. Where should that project's files live?
+
+- On your Desktop, so they're easy to find :: The Desktop is the wrong place for projects, and it is on the Windows side.
+- Anywhere, it makes no difference :: It does. Working across the Windows and Linux sides is much slower.
+- In your Linux home folder, on the Linux side :: Right. Microsoft's docs recommend it because it is much faster.
+
+</QuickCheck>
 
 <Video id="4_CYpjcHqCI" title="Installing Linux on Windows with WSL: A Step-by-Step Guide" creator="Sriw World of Coding" why="Follow-along WSL setup for Windows users." />
 
@@ -181,3 +225,21 @@ Inside that main folder: one folder per project, each its own Git repository.
 - Type `git --version` yourself. A version number means it worked: you just installed a developer tool from the terminal.
 
 </Checklist>
+
+<Callout type="done">
+
+Typing `git --version` shows a version number, and your agent has created a projects folder and written what it found in `SETUP.md`.
+
+</Callout>
+
+<Stuck title="It says git is not recognized or command not found, even after installing">
+
+Close the terminal window, open a new one, and try `git --version` again. A terminal only notices new tools when it starts. If it still fails, paste the exact message to your agent and ask what it means.
+
+</Stuck>
+
+<Stuck title="The agent says it can't find winget or Homebrew">
+
+Ask it: "Explain what this is for and show me the install command, then wait for my yes." Don't run an install command from a website you don't recognize.
+
+</Stuck>

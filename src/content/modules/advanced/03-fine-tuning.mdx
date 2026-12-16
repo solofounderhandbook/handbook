@@ -17,6 +17,14 @@ outline:
   - "Count the whole experiment, including deployment"
   - "In the real world"
   - "Try it: prepare a small adapter experiment"
+goals:
+  - "Try better prompts and RAG before paying to train a model"
+  - "Keep some examples aside to test whether training helped"
+  - "Run a small, cheap experiment with a clear point to stop"
+remember:
+  - "Try clearer prompts and relevant examples before training."
+  - "Judge changes on unseen examples and ordinary tasks."
+  - "Count preparation, testing and serving as well as training."
 
 story:
   title: "A training experiment was not a release"
@@ -70,21 +78,21 @@ links:
   - title: "LoRA concepts"
     url: https://huggingface.co/docs/peft/main/en/conceptual_guides/lora
     why: "How adapters reduce the number of trainable weights."
-  - title: "Quantized adapter training"
-    url: https://huggingface.co/docs/peft/main/en/developer_guides/quantization
-    why: "Memory-saving approaches and implementation details."
   - title: "Bedrock fine-tuning support"
     url: https://docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html
     why: "Check exact models and regions before choosing a hosted route. (checked 2026-12-15)"
+  - title: "Google Gemini supervised tuning"
+    url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning
+    why: "Current supported models and service constraints. (checked 2026-12-15)"
+  - title: "Quantized adapter training"
+    url: https://huggingface.co/docs/peft/main/en/developer_guides/quantization
+    why: "Memory-saving approaches and implementation details."
   - title: "Bedrock reinforcement fine-tuning"
     url: https://docs.aws.amazon.com/bedrock/latest/userguide/reinforcement-fine-tuning.html
     why: "The models you can tune with a grader instead of example answers, including open-weight ones. (checked 2026-12-15)"
   - title: "Bedrock model lifecycle"
     url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html
     why: "Which models are Legacy or retired. Legacy models can't start new fine-tuning jobs. (checked 2026-12-15)"
-  - title: "Google Gemini supervised tuning"
-    url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning
-    why: "Current supported models and service constraints. (checked 2026-12-15)"
   - title: "OpenAI fine-tuning availability"
     url: https://developers.openai.com/api/docs/guides/supervised-fine-tuning
     why: "Read the wind-down notice before relying on older tutorials. (checked 2026-12-15)"
@@ -141,13 +149,29 @@ Keep near-duplicate documents, speakers or conversations from leaking between gr
 
 For speech, test both specialist terms and ordinary speech. A model that learns your glossary but damages everyday recognition may not be an improvement.
 
+<QuickCheck answer={3}>
+
+Reviewers disagree about the right answers in your examples. What should you do before training?
+
+- Add more examples with the same disagreement :: More conflicting examples do not clarify the behavior you want.
+- Let the training run decide what counts as correct :: You still need clear criteria to judge its results.
+- Agree on the labeling rules and fix the examples :: Right, clean examples need a shared definition of a good answer.
+
+</QuickCheck>
+
 ## Learn what LoRA and QLoRA save
+
+<Guess q="A model fits on your computer for chatting. Does that mean it will fit for training?">
+
+No: training needs extra memory for temporary calculations, examples and the information used to update weights. Ask your agent to check the exact model, hardware and training settings.
+
+</Guess>
 
 **LoRA**, short for low-rank adaptation, trains small sets of additional weights while leaving the original model weights frozen. These additions are often called **adapters**. The [Hugging Face PEFT guide](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) explains the approach.
 
 **QLoRA** combines adapter training with a quantized base model. **Quantization** stores numbers with reduced precision to save memory. It can make a training experiment possible on hardware that cannot fit a full fine-tuning job. See the [PEFT quantization guide](https://huggingface.co/docs/peft/main/en/developer_guides/quantization).
 
-Less memory does not mean no memory problem. Training also needs room for temporary calculations, examples and optimizer state, which is information used to update the trainable weights. A model that fits for chatting may not fit for training with your chosen settings.
+LoRA and QLoRA reduce memory needs, but the full training setup still has to fit.
 
 Ask your agent to check the exact model, graphics card, software support and example length. Start with a small batch and a short test. Do not promise yourself a particular model size based only on a hardware advertisement.
 
@@ -189,6 +213,16 @@ Measure whether the tuned model saves enough per successful task, or improves qu
 
 **Training from scratch** starts with untrained weights. For a general-purpose language model, that creates a much larger data, compute and evaluation project. It rarely makes sense for a solo founder building a product. Small specialist models are a different case, but “we need our own foundation model” should not be the default explanation for a product bug.
 
+<QuickCheck answer={2}>
+
+What belongs in your experiment estimate besides the training run?
+
+- Only the final model file :: A saved file does not include the work of testing and serving it.
+- Preparing examples, failed runs, testing, storage and serving :: Right, these are all parts of the experiment and its ongoing use.
+- Only the cheapest successful run :: Failed attempts and ongoing maintenance still use resources.
+
+</QuickCheck>
+
 ## In the real world
 
 - **[Fine-Tune Whisper For Multilingual ASR](https://huggingface.co/blog/fine-tune-whisper)** (Hugging Face): a step-by-step guide that fine-tunes a small open speech-to-text model on about 8 hours of Hindi from Common Voice, and cuts its word error rate from about 63% to 32% on held-out test audio. It shows the whole loop this lesson describes: a baseline, a narrow task, unseen test data and a measured result.
@@ -209,3 +243,21 @@ Measure whether the tuned model saves enough per successful task, or improves qu
 </Checklist>
 
 A useful outcome can be “prompting was enough.” You are trying to improve the product, not collect a training run.
+
+<Callout type="done">
+
+You have saved baseline results, separate data groups and a reviewed experiment plan with stop conditions; if you ran it, you also have a comparison and a keep, revise or discard decision.
+
+</Callout>
+
+<Stuck title="My computer cannot run the experiment">
+
+Ask your agent: "Record why this setup does not fit and leave me a runnable plan with its requirements. Do not rent hardware or start a paid job."
+
+</Stuck>
+
+<Stuck title="I cannot tell whether training helped">
+
+Ask your agent: "Compare the baseline and adapter on the same unseen examples. Show target-task gains and any ordinary tasks that got worse before recommending a release."
+
+</Stuck>

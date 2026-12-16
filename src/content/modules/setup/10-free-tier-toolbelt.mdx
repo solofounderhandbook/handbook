@@ -18,6 +18,14 @@ outline:
   - Know what would make you pay
   - In the real world
   - "Try it: assemble only what you need"
+goals:
+  - Pick a free tool for each job you need done
+  - Check whether a plan fits your business use
+  - Know what would make you start paying
+remember:
+  - Add a tool when you can name its job.
+  - Check eligibility and what happens at the limit.
+  - Self-hosted tools still need updates and backups.
 story:
   title: A small back office on our own server
   product: The Strix Halo
@@ -59,12 +67,12 @@ videos:
     creator: ProgrammingPercy
     why: Shows how to expose a home service without opening ports.
 links:
-  - title: Tailscale pricing
-    url: https://tailscale.com/pricing
-    why: Free plan limits and paid tiers. (checked 2026-12-15)
   - title: What is Tailscale
     url: https://tailscale.com/kb/1151/what-is-tailscale
     why: Official plain-language overview.
+  - title: Tailscale pricing
+    url: https://tailscale.com/pricing
+    why: Free plan limits and paid tiers. (checked 2026-12-15)
   - title: Cloudflare Pages limits
     url: https://developers.cloudflare.com/pages/platform/limits/
     why: Free plan limits for builds and files. (checked 2026-12-15)
@@ -101,6 +109,16 @@ R2 is **object storage**, a place for files such as images, exports and document
 
 Keep private files private. Uploading a document to storage does not mean it should have a public link. Also check whether your app actually needs object storage yet. A reading site whose images ship with its pages may not.
 
+<QuickCheck answer={3}>
+
+Your reading site already includes all its images with its pages. Should you add object storage now?
+
+- Yes, because every website needs it :: This site may already have everything needed to serve its files.
+- Yes, because another service always saves work :: Another service adds setup without necessarily solving a missing job.
+- Wait until you can name a file-storage need :: Right, the smallest useful setup may not need object storage yet.
+
+</QuickCheck>
+
 ## Tunnel and Access: connection and permission
 
 Cloudflare Tunnel connects a service to Cloudflare through an outbound connection from your machine. It can provide a route to an application without opening an inbound router port. A **port** is a numbered endpoint used to direct network traffic to a program.
@@ -121,6 +139,16 @@ Automation and stored build output are common places to outgrow included usage. 
 
 Start with GitHub Issues as your bug list if it is enough. Adding a separate tracker creates another place to maintain project state. A tool should remove work you already have, not create a new routine just because it exists.
 
+<QuickCheck answer={1}>
+
+GitHub Issues already covers your bug list. What is a sensible next step?
+
+- Keep using it until a specific need is missing :: Right, another tracker should solve a problem you actually have.
+- Add Plane so the list exists in both places :: Keeping duplicate project state creates more maintenance.
+- Stop recording bugs until you choose more tools :: The existing list already does the job.
+
+</QuickCheck>
+
 ## Uptime Kuma, ntfy and Plane: watch and organize
 
 **Self-hosting** means running the software on a machine you manage. It shifts hosting and maintenance responsibilities to you.
@@ -139,7 +167,13 @@ Keep notification messages free of secrets. An alert can say "test run failed" a
 
 ## Know what would make you pay
 
-For each service, write down eligibility, the unit it measures, what happens at the limit, and who receives billing alerts. A budget notification may only warn you. It is not necessarily a hard stop.
+<Guess q="If a service sends a budget alert, has it necessarily stopped spending?">
+
+No. An alert may only warn you, so check whether reaching the limit stops usage or allows more charges.
+
+</Guess>
+
+For each service, record eligibility, what it measures, its limit behavior and who receives billing alerts.
 
 <Callout type="money" title="Plan for paid needs">
 
@@ -167,3 +201,21 @@ Compare the bill with the time needed to operate an alternative. This is a pract
 </Checklist>
 
 A good starter toolbelt can be short. Add the next tool when you can name the problem it will solve.
+
+<Callout type="done">
+
+Your starter plan lists each needed job, its chosen tool, checked source links and dates, an upgrade trigger, and who handles backups.
+
+</Callout>
+
+<Stuck title="The agent proposes too many services">
+
+Ask: "For each proposed service, name the job my existing tools cannot do; remove services without a current need."
+
+</Stuck>
+
+<Stuck title="The pricing page does not explain what happens at the limit">
+
+Ask: "Find the official limit behavior and business eligibility; mark anything unresolved before I approve setup."
+
+</Stuck>

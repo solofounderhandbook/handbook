@@ -17,6 +17,14 @@ outline:
   - "Check what is actually in your release"
   - "In the real world"
   - "Try it: write a license decision"
+goals:
+  - "Say what you want people to be allowed to do with your work"
+  - "Tell permissive licenses from copyleft ones"
+  - "List the licenses of what your release contains"
+remember:
+  - "A license is a permission; no license does not mean free to reuse."
+  - "Open source and charging money can go together."
+  - "Check every dependency and asset, and ask counsel about hard questions."
 videos:
   - title: Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)
     url: https://www.youtube.com/watch?v=SX1VtT2rKs8
@@ -27,21 +35,21 @@ videos:
     creator: The Linux Experiment
     why: A calm overview of permissive vs copyleft.
 links:
+  - title: Choose a License
+    url: https://choosealicense.com/
+    why: Simple picker for your own project.
   - title: "MIT license"
     url: https://opensource.org/license/mit
     why: "Read the permission and notice requirements."
+  - title: "Creative Commons Attribution 4.0"
+    url: https://creativecommons.org/licenses/by/4.0/
+    why: "A content license that allows adaptations and commercial reuse with attribution."
   - title: "GNU GPL v3"
     url: https://www.gnu.org/licenses/gpl-3.0.html
     why: "Read the actual distribution and source obligations."
   - title: "GNU AGPL v3"
     url: https://www.gnu.org/licenses/agpl-3.0.html
     why: "Includes the remote network interaction provision."
-  - title: "Creative Commons Attribution 4.0"
-    url: https://creativecommons.org/licenses/by/4.0/
-    why: "A content license that allows adaptations and commercial reuse with attribution."
-  - title: Choose a License
-    url: https://choosealicense.com/
-    why: Simple picker for your own project.
   - title: Open Source Initiative licenses
     url: https://opensource.org/licenses
     why: The official list of approved open source licenses.
@@ -90,6 +98,12 @@ A **license** is the permission you give people to use your work, and the condit
 
 ## Decide what you want people to do
 
+<Guess q="A public code repository has no license file. May other people reuse the code however they like?">
+
+No. Without a license, you have not given permission, so reuse is not a free-for-all. A license is how you say what others may do.
+
+</Guess>
+
 This lesson is educational guidance, not legal advice. A short summary cannot resolve every question about combining or distributing software. Get qualified help when the answer affects your business.
 
 Start with questions about your own work. May someone sell a modified version? Must they share their changes? May they run a competing hosted service? Can readers translate and reuse your documentation?
@@ -102,11 +116,21 @@ Start with questions about your own work. May someone sell a modified version? M
 
 <Callout type="warn" title="No license is not a free-for-all">
 
-A public repository without a license is not a general invitation to reuse everything in it. Decide deliberately, and describe the permissions accurately on your website.
+Decide deliberately, and describe the permissions accurately on your website.
 
 </Callout>
 
 You can also keep your software proprietary, meaning you reserve rights and grant customers only the permissions in your contract. That is a business choice, not a technical failure.
+
+<QuickCheck answer={3}>
+
+You can read a project's source code on its website, but its terms forbid running a competing service. How should you describe it?
+
+- Open source, since anyone can read it :: Open source needs a license that grants rights to use, modify and redistribute. Readable is not enough.
+- Proprietary, since it has restrictions :: Proprietary usually means the source isn't shared. This one is shared, with limits.
+- Source-available :: Right. The source can be inspected, but the terms restrict some uses.
+
+</QuickCheck>
 
 ## Compare the main code licenses
 
@@ -128,6 +152,16 @@ Read the actual [MIT](https://opensource.org/license/mit), [Apache 2.0](https://
 A **patent** protects certain inventions; it is different from copyright in code. Apache's patent terms are one reason people consider it for shared infrastructure. They are not blanket permission to use every patent in the world.
 
 GPL does not mean “you cannot charge money.” AGPL does not mean “publish every file your company owns.” The obligations concern covered software and the ways you modify, combine and provide it. Do not ask an agent to settle a difficult boundary with a slogan.
+
+<QuickCheck answer={1}>
+
+You want other companies to build on your code, including in paid products, with few conditions. Which family fits?
+
+- A permissive license such as MIT or Apache 2.0 :: Right. They allow broad commercial reuse, with notice conditions.
+- A copyleft license, so everything stays shared :: Copyleft adds sharing duties, which asks more of the people building on your code.
+- No license, to keep it simple :: With no license, others have no clear permission to reuse it.
+
+</QuickCheck>
 
 ## Match source-available and content terms to your goal
 
@@ -170,6 +204,16 @@ Record the exact version, license text, where it is used and whether it ships to
 
 For your own files, explain which license covers code, docs and assets. Keep required notices. Do not add a blanket license over third-party work that you cannot relicense.
 
+<QuickCheck answer={3}>
+
+Your package catalog says a library is "free." Is that enough to ship it to customers?
+
+- Yes, free always means no conditions :: Free libraries still have license conditions, such as keeping notices.
+- Yes, if lots of people use it :: Popularity doesn't tell you what the license requires.
+- No, record its exact version and license, and read what it requires :: Right. A catalog name is a starting point, not a review.
+
+</QuickCheck>
+
 Before publishing, review the release contents and history for secrets and private material as well. A license cannot repair an accidental disclosure. Ask your agent to prepare the proposal and notices, then approve the actual publication yourself.
 
 ## In the real world
@@ -191,3 +235,21 @@ Before publishing, review the release contents and history for secrets and priva
 </Checklist>
 
 Do not let the agent publish the repository or add a license just to finish the exercise. A useful result is a decision you understand well enough to review.
+
+<Callout type="done">
+
+You have a short, private decision note that names the license you lean toward for code and for docs, lists your dependencies with their licenses, and lists questions for counsel.
+
+</Callout>
+
+<Stuck title="The agent says everything is compatible">
+
+Paste back: "Don't declare legal compatibility. List each item, its exact license and anything you're unsure about, and mark unknowns as questions." Licensing combinations can be hard, so unknowns go to counsel.
+
+</Stuck>
+
+<Stuck title="A dependency has no license listed">
+
+Treat it as unknown, not as free to use. Ask your agent: "Find where this package states its license, link the source, and suggest a replacement if there is none."
+
+</Stuck>

@@ -17,6 +17,14 @@ outline:
   - "Check rights before publishing"
   - "In the real world"
   - "Try it: make one graphic two ways"
+goals:
+  - "Choose between AI-generated images and AI-driven design tools"
+  - "Keep designs in parts you can still edit later"
+  - "Compare two drafts by how easy they are to fix and read"
+remember:
+  - "Choose your method around the changes you expect to make."
+  - "Keep editable sources as well as exported previews."
+  - "Check the final visual at the size people will see."
 
 agentPrompt: |
   1. Ask what one graphic should communicate, its audience, dimensions and required text.
@@ -60,32 +68,36 @@ videos:
     minutes: 37
     why: "An optional, beautifully drawn deep dive into what happens inside the generator."
 links:
-  - title: "Diffusers documentation"
-    url: https://huggingface.co/docs/diffusers/main/en/index
-    why: "Technical documentation for image and video generation workflows."
+  - title: "US Copyright Office on AI"
+    url: https://www.copyright.gov/ai/
+    why: "Official resources on AI output, authorship and digital replicas."
   - title: "GIMP scripting and plug-ins"
     url: https://docs.gimp.org/3.0/en/gimp-scripting.html
     why: "Automation routes for editable image work."
+  - title: "Diffusers documentation"
+    url: https://huggingface.co/docs/diffusers/main/en/index
+    why: "Technical documentation for image and video generation workflows."
   - title: "Photoshop UXP"
     url: https://developer.adobe.com/photoshop/uxp/
     why: "Adobe's scripting and plug-in interface."
   - title: "Blender Python quickstart"
     url: https://docs.blender.org/api/current/info_quickstart.html
     why: "Control scenes, objects and rendering through code."
-  - title: "US Copyright Office on AI"
-    url: https://www.copyright.gov/ai/
-    why: "Official resources on AI output, authorship and digital replicas."
 ---
 
 ## Choose between generating and building
+
+<Guess q="Why might an attractive generated picture still be awkward to revise?">
+
+A picture may lack separately editable parts for its headline, labels and shapes. Choose an editor project when those parts will need precise changes, and use generation for elements such as a fictional background.
+
+</Guess>
 
 There are two useful ways an AI system can help you make a visual. A generative model can create pixels from a description or reference. An agent can operate editing software to assemble and change a design. You can use both in one project.
 
 A **diffusion model** learns to reverse a process that adds noise to images. During generation, it progressively turns noise into a result guided by your request. Some systems work in a compressed representation rather than directly on the final pixels. The [Hugging Face Diffusers documentation](https://huggingface.co/docs/diffusers/main/en/index) is one technical starting point.
 
 Not every image or video model uses exactly the same method. For a founder, the important distinction is the result you need: an attractive picture, an editable layout, an accurate diagram or a scene with reusable objects.
-
-Choose the method from the revision you expect. If you will need to change a headline, move a button and translate the labels tomorrow, a layered project is valuable. If you need a fictional background texture, generation may be a good first step.
 
 ## Use generation where variation helps
 
@@ -104,6 +116,16 @@ Product evidence should come from the product: do not generate a screenshot of f
 Generation can also create many near-misses. Set a limit on attempts and decide when to switch to editing. Repeatedly asking for the same tiny correction may be slower and more expensive than moving an element in a real editor.
 
 <Video id="x2GRE-RzmD8" title="Diffusion Models for AI Image Generation" creator="IBM Technology" minutes={12} why="Why image generators make a different picture each time." />
+
+<QuickCheck answer={3}>
+
+Repeated generations still put an element in the wrong place. What is a useful next move?
+
+- Keep generating without an attempt limit :: Repeated near-misses can add time and cost without fixing the detail.
+- Publish the closest version without checking it :: A near-miss may still communicate the wrong thing.
+- Switch to an editor to move the element :: Right, a precise edit can be easier than another generation attempt.
+
+</QuickCheck>
 
 ## Let an agent use real editing tools
 
@@ -143,6 +165,16 @@ For a technical diagram, build the meaningful relationships explicitly: boxes, l
 Save source assets and the editor's project file as well as the exported image. Record which assets were generated, where external assets came from and the permissions attached to them. Use clear filenames so someone can find the editable version later.
 
 Check the final visual at the size readers will actually see. Small labels, weak contrast and cropped content often appear only when a desktop design becomes a phone-sized image.
+
+<QuickCheck answer={1}>
+
+A diagram looks polished, but an arrow points to the wrong step. What matters before using it?
+
+- Correct the relationship and inspect the diagram again :: Right, the diagram must teach the correct idea.
+- Make the background more attractive :: Decoration will not repair the incorrect relationship.
+- Use it because the export succeeded :: Exporting a file does not prove its content is correct.
+
+</QuickCheck>
 
 ## Apply the same distinction to video
 
@@ -190,3 +222,21 @@ Keep a simple asset record with source, license or terms link, permission eviden
 </Checklist>
 
 If generation would require a purchase or new account, prepare the brief and editor version first. You are learning which approach makes your real work easier to check and maintain.
+
+<Callout type="done">
+
+You have saved the editable project, preview and permission record, plus notes on changing the headline and moving an element in each version you could make with your existing tools.
+
+</Callout>
+
+<Stuck title="The agent cannot reach my editor">
+
+Ask: "Which installed editing tools can you actually control? Use an available connection, or explain the missing setup before trying to edit."
+
+</Stuck>
+
+<Stuck title="Generation asks me to pay or create an account">
+
+Keep the brief and editor version as your result for now. Ask your agent to record the unfinished comparison without buying anything or creating an account.
+
+</Stuck>

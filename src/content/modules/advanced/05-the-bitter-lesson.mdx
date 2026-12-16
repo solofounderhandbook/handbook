@@ -18,6 +18,14 @@ outline:
   - "Ask what customers will still need"
   - "In the real world"
   - "Try it: audit your own product"
+goals:
+  - "Spot workarounds you added because the AI used to be weaker"
+  - "Test a simpler version on the same tasks"
+  - "Decide which workarounds to keep and which to drop"
+remember:
+  - "Treat current model limits as something you can test again."
+  - "Keep permission and spending controls when models improve."
+  - "Keep useful test cases so future comparisons are fair."
 videos:
   - title: The Bitter Lesson
     url: https://www.youtube.com/watch?v=OAwat51S_Sk
@@ -85,9 +93,13 @@ The product advice in the rest of this lesson is our own application of the idea
 
 ## Use the lesson without turning it into a slogan
 
-For a founder, the useful implication is to avoid assuming that today's model limitations will last for the life of your product. An elaborate workaround may become unnecessary. A task you could not afford to automate may become practical.
+<Guess q="Should you wait for a better model before serving customers?">
 
-This is not a reason to spend without limits or wait for a future model to solve everything. You have current customers, current costs and current failure modes. Choose what works within those constraints and keep a way to revisit the choice.
+No: choose what works within current needs, costs and limits. Keep a way to revisit that choice as models improve.
+
+</Guess>
+
+For a founder, the useful implication is to avoid assuming that today's model limitations will last for the life of your product. An elaborate workaround may become unnecessary. A task you could not afford to automate may become practical.
 
 Human judgment still matters in deciding what outcome is useful, what mistakes are unacceptable and what users have authorized. A model becoming more capable does not make a billing rule, privacy boundary or approval requirement obsolete.
 
@@ -110,6 +122,16 @@ Do not confuse workarounds with necessary controls: authentication, permission c
 </Callout>
 
 Keep temporary fixes small and clearly separated where possible. When the underlying limitation changes, you should be able to remove a fix without rebuilding the entire application around it.
+
+<QuickCheck answer={2}>
+
+What should you record beside a temporary repair step?
+
+- Only how long it took to build :: Past effort does not tell you whether the step still helps.
+- The failure it fixes and a check for when it can go :: Right, those notes make the step possible to reassess.
+- A promise to keep it forever :: A permanent promise prevents you from responding to better evidence.
+
+</QuickCheck>
 
 ## Invest in evidence you can reuse
 
@@ -134,6 +156,16 @@ This does not mean every model can be swapped without adjustment. Tool formats, 
 When considering a replacement, compare quality, speed, cost and operational reliability on the same task set. Test failures and permission boundaries too. Keep the current working version available until the replacement has earned a release.
 
 Better models can simplify the harness, but they do not eliminate the need to know what the system did or why a customer was charged.
+
+<QuickCheck answer={1}>
+
+Why keep model settings separate and record which version produced a result?
+
+- It makes comparisons and investigations manageable :: Right, you can trace results and check a replacement deliberately.
+- It guarantees every model will behave identically :: Models can still differ in formats, limits and behavior.
+- It means you no longer need to test replacements :: Clear settings help testing but do not replace it.
+
+</QuickCheck>
 
 ## Ask what customers will still need
 
@@ -171,3 +203,21 @@ Be willing to delete complexity that no longer helps. The time you recover can g
 </Checklist>
 
 Write the decision in your project notes and choose when to revisit it. You do not need to predict the winning model. You need a product that can learn from evidence while continuing to help its users.
+
+<Callout type="done">
+
+Your project notes name the step you tested, show both results on the same tasks and record a keep, simplify or replace decision with a way back to the working version.
+
+</Callout>
+
+<Stuck title="I cannot tell which steps are workarounds">
+
+Ask your agent: "For each step, name the model failure it repairs or the user need it serves. Keep permission and spending controls separate from candidates for removal."
+
+</Stuck>
+
+<Stuck title="The simpler version wins some tests and fails others">
+
+Ask your agent: "Show which customer tasks improved and which got worse. Keep the working version available while we decide whether the trade-off meets our success criteria."
+
+</Stuck>

@@ -16,6 +16,14 @@ outline:
   - Testing for runaway behavior
   - In the real world
   - "Try it: add a spend cap and a test alert"
+goals:
+  - "Name the ways an agent or a loop can run away"
+  - "Ask your agent to add caps, a kill switch and loud alerts"
+  - "Test that your safety limits actually trip"
+remember:
+  - "Put a hard cap at every level: request, user, day and account."
+  - "A kill switch stops everything at once, and only a human resets it."
+  - "If something stops, someone should be told within minutes."
 agentPrompt: |
   Help me add kill switches to this project. Ask me before changing any cloud or provider settings, creating accounts or spending money.
   1. List every loop, retry, scheduled job and agent in the code that can call a paid API or take an action (send, post, delete, buy). For each, tell me what stops it today.
@@ -26,21 +34,21 @@ agentPrompt: |
   6. Walk me through setting a budget alert at my cloud and AI providers. I will click the buttons myself.
 videos: []
 links:
-  - title: AWS Budgets actions
-    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html
-    why: "Budgets that act on their own at a threshold: apply a restrictive policy, stop chosen servers, or block new Amazon Bedrock AI requests. (checked 2026-12-15)"
   - title: Anthropic spend limits
     url: https://platform.claude.com/docs/en/api/rate-limits
     why: "Set a monthly spend limit at the provider, so a runaway loop hits a wall. (checked 2026-12-15)"
-  - title: OpenAI production best practices
-    url: https://developers.openai.com/api/docs/guides/production-best-practices
-    why: "Spend alerts and hard spend limits for OpenAI's API. (checked 2026-12-15)"
-  - title: Uptime Kuma
-    url: https://github.com/louislam/uptime-kuma
-    why: Free, self-hosted uptime monitoring that checks your app and alerts you.
   - title: ntfy
     url: https://ntfy.sh/
     why: Simple push notifications to your phone from any script or server.
+  - title: OpenAI production best practices
+    url: https://developers.openai.com/api/docs/guides/production-best-practices
+    why: "Spend alerts and hard spend limits for OpenAI's API. (checked 2026-12-15)"
+  - title: AWS Budgets actions
+    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html
+    why: "Budgets that act on their own at a threshold: apply a restrictive policy, stop chosen servers, or block new Amazon Bedrock AI requests. (checked 2026-12-15)"
+  - title: Uptime Kuma
+    url: https://github.com/louislam/uptime-kuma
+    why: Free, self-hosted uptime monitoring that checks your app and alerts you.
 quiz:
   - q: "Two AI agents in your app reply to each other's messages. What limit do you add first?"
     options: ["A nicer system prompt", "A maximum number of turns per conversation, after which it stops and flags a human", "A faster model", "Nothing, they will stop when they're done"]
@@ -82,6 +90,12 @@ Half of a $20 test budget on one API key went in minutes during one automated te
 
 ## Caps at every level
 
+<Guess q="Suppose your own caps have a bug and spending runs away. What is the last thing that can still stop it?">
+
+A limit set at your AI provider or cloud account. It lives outside your code, so it still works when your code is wrong.
+
+</Guess>
+
 A **cap** is a hard number that stops something, no matter what the model "wants." Add them at four levels:
 
 <Cards title="Caps at four levels">
@@ -94,6 +108,16 @@ A **cap** is a hard number that stops something, no matter what the model "wants
 </Cards>
 
 For retries, use a small maximum (three to five) with a **growing wait** between tries (this is called **exponential backoff**). For bot conversations, set a maximum number of turns, then hand off to a human. The *Protecting your API bill* lesson covers per-user caps in detail.
+
+<QuickCheck answer={1}>
+
+A bug makes your app send thousands of emails in one afternoon. Which cap would stop it for the whole app?
+
+- A per-day cap on total actions, like emails sent :: Right. It counts everything the app does in a day, however the bug started.
+- A cap on how long one reply can be :: That limits the length of one answer, not how many emails go out.
+- A per-user monthly allowance :: It works per account, so a bug that touches many accounts can slip past it.
+
+</QuickCheck>
 
 ## Automatic kill switches
 
@@ -111,6 +135,16 @@ A **kill switch** is one setting that stops all paid calls and risky actions at 
 
 Your clouds can help as a second layer. **AWS Budgets actions**, for example, can run automatically at a threshold: apply a policy that blocks new resources, stop chosen servers, or block new Amazon Bedrock AI requests ([source](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html), checked 2026-12-15). Provider limits are a backstop, not your main brake: they only see their own spending, and billing data can lag behind what's happening. Your own counter reacts in seconds.
 
+<QuickCheck answer={3}>
+
+Your kill switch has tripped and stopped all paid calls. What should happen next?
+
+- It switches itself back on after ten minutes :: Then a runaway would simply start again.
+- Your agent turns it off so users aren't affected :: The thing that failed shouldn't decide when it is safe.
+- A human looks at what happened, then turns it off :: Right. Only a person should reset it, after checking the cause.
+
+</QuickCheck>
+
 ## Break loud
 
 A failure you don't hear about is the most expensive kind. You find out from a customer, or from a bill. So **fail loudly**:
@@ -125,6 +159,16 @@ A failure you don't hear about is the most expensive kind. You find out from a c
 If something stops, *someone* should be told within minutes. Usually that someone is you.
 
 </Callout>
+
+<QuickCheck answer={2}>
+
+The kill switch trips at 3 a.m. Which alert is most likely to reach you in time?
+
+- A line in a log file :: Nobody reads a log file at 3 a.m.
+- A push notification to your phone :: Right. It reaches you wherever you are, within minutes.
+- A weekly summary email :: That arrives days after the damage is done.
+
+</QuickCheck>
 
 ## Testing for runaway behavior
 
@@ -153,3 +197,21 @@ Put these in your test suite so they run on every change. Then, once, trip the r
 - Set a spend limit at your AI provider and a budget alert at your cloud. Write both numbers in your project notes, next to the kill switch threshold.
 
 </Checklist>
+
+<Callout type="done">
+
+A test alert arrives on your phone or in your email, the runaway tests pass, and your provider and cloud both show a limit or budget alert.
+
+</Callout>
+
+<Stuck title="The test alert never arrives">
+
+Paste back: "The test alert didn't reach me. Check the topic or address it sends to, send another one, and tell me exactly what to subscribe to on my phone."
+
+</Stuck>
+
+<Stuck title="The runaway tests fail">
+
+That means the safety limit isn't working yet, which is why you test. Paste the failing test output to the agent and ask it to fix the limit, not the test.
+
+</Stuck>

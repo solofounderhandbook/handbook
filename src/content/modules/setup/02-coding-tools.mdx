@@ -11,6 +11,14 @@ productTypes: []
 story:
   title: "Three coders, one bug"
   product: "Localization OS"
+goals:
+  - "Tell an editor, a terminal and a coding agent apart"
+  - "Choose how each tool reaches an AI model"
+  - "Run the same small task in three agents and compare them"
+remember:
+  - "Use one editor to read and review, and one main agent to do the work."
+  - "A subscription is for you; API keys are for your product, and they are secret."
+  - "Don't pick a tool from a review: try three on your own task."
 agentPrompt: |
   Help me set up my coding tools. Ask me one question at a time:
   1. Which computer I use (Windows, Mac or Linux) and which AI subscriptions I already pay for.
@@ -110,9 +118,15 @@ Don't pick a tool from a review. Try three on your own work.
 
 ## Editor, terminal, agent: what each is for
 
+<Guess q="If the agent edits the files for you, why would you still open an editor?">
+
+To read and review what the agent did. You stay in charge by looking at the changes before you accept them.
+
+</Guess>
+
 You'll hear these three words constantly. They do different jobs:
 
-- **Editor**: a program for viewing and changing files, with colors, search and a file tree. You'll use it to *read and review* what your agent did. Examples: VS Code, Cursor (Grok Build), Zed, JetBrains.
+- **Editor**: a program for viewing and changing files, with colors, search and a file tree. Examples: VS Code, Cursor (Grok Build), Zed, JetBrains.
 - **Terminal**: a text window where you type commands. Agents use it to install things, run your app and run tests. You'll mostly watch it.
 - **Coding agent**: an AI that reads your project, makes a plan, edits files, runs commands and checks its own work, asking permission along the way. Examples: Claude Code, Codex, Antigravity's agent.
 
@@ -131,6 +145,16 @@ Most people end up with **one editor and one main agent**, open side by side.
 </Cards>
 
 All of them can build a working app for a beginner. They differ in how much they explain, how they ask for permission, which models they use, and how their usage limits feel day to day. The *Picking your AI coding agent* lesson goes deeper on choosing.
+
+<QuickCheck answer={1}>
+
+You want a free coding agent where you choose the model yourself, even a local one. Which fits best?
+
+- An open-source agent like Cline or OpenCode :: Right. They work with almost any model, including local ones.
+- Claude Code, because it comes with Claude's plans :: You pay for it with a Claude subscription or API key, so it isn't the bring-any-model choice.
+- Antigravity, because it is Google's editor :: You pay for it with a Google account and plan, so it isn't the bring-any-model choice either.
+
+</QuickCheck>
 
 <Video id="fl1DSmwQKKY" title="What is Claude Code?" creator="Claude" minutes={3} why="A three-minute official intro to one of the main coding agents." />
 
@@ -162,6 +186,16 @@ There are four ways a tool can reach a model. You'll pick one per tool:
 
 Open-source agents like Cline and OpenCode connect to local models easily. Treat every API key like a password: it goes in a `.env` file or the tool's settings, never in a commit or a chat message.
 
+<QuickCheck answer={3}>
+
+You just created an API key and want your tool to use it. What is the safe thing to do?
+
+- Paste it into a chat so the agent can set it up :: A chat message can be saved or shared. Keep keys out of chats.
+- Save it in a file named README so you remember it :: A README is usually public. Anything in it can leak.
+- Put it in a `.env` file or the tool's settings :: Right. That keeps it out of your commits and out of sight.
+
+</QuickCheck>
+
 ## In the real world
 
 - **[SWE-bench](https://www.swebench.com/)**: a public benchmark that tests whether AI can fix real software issues collected from GitHub, with leaderboards for many models and agents. It gives a rough sense of progress, but your own code and your own task remain the best test.
@@ -178,5 +212,23 @@ Do a mini coder comparison of your own:
 - For each result, note: Did it work the first time? Did it explain itself in words you understood? How many times did it ask you something? How did it feel to use?
 
 </Checklist>
+
+<Callout type="done">
+
+You have three folders, each with a task-list page that opens in your browser, and a few notes on which agent you liked best.
+
+</Callout>
+
+<Stuck title="One agent says I need to pay or sign in first">
+
+Leave it out for now and try another that has a free tier or that you already pay for. Two agents are enough to learn what the differences feel like.
+
+</Stuck>
+
+<Stuck title="The agent built something but I don't know how to open it">
+
+Ask it: "Open the page for me, or tell me exactly which file to double-click." Most agents can open it in your browser themselves.
+
+</Stuck>
 
 Most agents can be tried on a free tier or the subscription you already have. Keep the one that fits **you**; record the choice and why in `DECISIONS.md`.

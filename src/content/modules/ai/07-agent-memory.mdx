@@ -20,6 +20,14 @@ outline:
   - Too much memory, too little, and getting it just right
   - In the real world
   - "Try it: read what your agent has saved about you and your project"
+goals:
+  - "Explain how an agent seems to remember you between sessions"
+  - "Find and read the rules and memory files your agent loads"
+  - "Keep memory short, current and in the right place"
+remember:
+  - "Memory is notes the harness saves and puts back into the prompt; the model learns nothing from your chats."
+  - "Always-loaded files stay small, and big reference material waits to be searched when needed."
+  - "Stale memory is worse than none, so read your memory files and prune them."
 agentPrompt: |
   I want to see and tidy up what you remember about me and this project. Please:
   1. List every file you load automatically at the start of a session here: rules files (like CLAUDE.md or AGENTS.md), memory or notes files, and any project status file. Give the path and rough size of each.
@@ -47,12 +55,12 @@ links:
   - title: "Claude Code: how Claude remembers your project"
     url: https://code.claude.com/docs/en/memory
     why: CLAUDE.md files, auto memory, the /memory command and size advice.
-  - title: "Codex: AGENTS.md"
-    url: https://learn.chatgpt.com/docs/agent-configuration/agents-md
-    why: How Codex finds and combines AGENTS.md files, and its size limit.
   - title: AGENTS.md
     url: https://agents.md/
     why: The shared rules-file format many coding agents read.
+  - title: "Codex: AGENTS.md"
+    url: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+    why: How Codex finds and combines AGENTS.md files, and its size limit.
   - title: "Claude: memory tool"
     url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
     why: A tool you can give a model in your own product so it can save and read notes in files you control.
@@ -126,6 +134,16 @@ There are two ways things get from the cabinet onto the desk:
 
 Good memory design is mostly deciding what goes on the desk every time, and what waits in the cabinet until it's needed.
 
+<QuickCheck answer={2}>
+
+You have a 300-page product manual your agent sometimes needs. How should it reach the model?
+
+- Loaded at the start of every session :: That would fill the desk with pages it rarely needs.
+- Kept in the cabinet and searched when a task needs part of it :: Right. Big reference material is pulled when needed.
+- Never, because agents cannot use manuals :: They can, once the right part is pulled into the prompt.
+
+</QuickCheck>
+
 <Video id="0P-ACuHyu-0" title="Agent Memory Explained in 5 Minutes" creator="KodeKloud" minutes={5} why="How an agent saves and recalls things between steps and sessions." />
 
 ## Kinds of stored memory, without the jargon
@@ -144,6 +162,16 @@ Researchers have names for different kinds of memory. In plain words:
 
 The first four are small and usually belong in a few files. The last one is big and belongs in something searchable.
 
+<QuickCheck answer={3}>
+
+The note says: "Payments done. Next: email reminders." Which kind of memory is it?
+
+- Instructions :: Instructions are rules that always apply, not a status.
+- Episodes :: Episodes record what happened in the past, like a fixed bug.
+- Current state :: Right. It says where the work stands now.
+
+</QuickCheck>
+
 <Video id="BacJ6sEhqMo" title="The Four Types of Memory Every AI Agent Needs" creator="IBM Technology" minutes={11} why="The kinds of memory an agent can have, compared with human memory." />
 
 ## How coding agents remember: rules files and notes in your project
@@ -158,8 +186,14 @@ Limits are real. Claude Code's docs suggest keeping each `CLAUDE.md` under about
 
 ## Too much memory, too little, and getting it just right
 
+<Guess q="Why can an out-of-date memory be worse than no memory at all?">
+
+With no memory, the agent knows it has to ask. With a stale one, it believes the old note and acts on it with full confidence.
+
+</Guess>
+
 - **Too little**: every session starts from zero. You repeat yourself, and the agent repeats old mistakes.
-- **Too much**: thousands of lines load every time. It costs tokens, buries the important notes, and some of it is out of date. Stale memory is worse than none, because the agent believes it.
+- **Too much**: thousands of lines load every time. It costs tokens, buries the important notes, and some of it is out of date.
 - **Just right**:
   - Rules that always apply, in a short rules file.
   - A memory index with one short line per item.
@@ -168,6 +202,16 @@ Limits are real. Claude Code's docs suggest keeping each `CLAUDE.md` under about
   - A regular cleanup: merge duplicates, fix stale facts, delete what no longer matters.
 
 For memory inside your own product (say, an assistant that remembers each customer), the same ideas apply. Store notes in your database, and load only the few that matter for this conversation.
+
+<QuickCheck answer={1}>
+
+Your `NOW.md` has grown for months because every session adds a new section at the bottom. What is the better habit?
+
+- Overwrite it each session so it only says where things stand now :: Right. A short, current file is cheap to load and always trustworthy.
+- Keep appending, so nothing is lost :: History belongs in a session log you rarely load, not in the file read every time.
+- Delete it and rely on chat history :: Chat history is wiped after each session, so the next one starts from zero.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -185,3 +229,21 @@ For memory inside your own product (say, an assistant that remembers each custom
 - At the end of your next session, ask the agent to update `NOW.md` and add any new lasting rule to the rules file.
 
 </Checklist>
+
+<Callout type="done">
+
+You have read every file your agent loads at the start, fixed or removed anything wrong or old, and your project has a short `NOW.md` that says where things stand.
+
+</Callout>
+
+<Stuck title="My agent says it has no memory or rules files">
+
+That can be true in a new project. Ask: "Create a short rules file and a NOW.md for this project, and show me the text before saving."
+
+</Stuck>
+
+<Stuck title="I found a note that is wrong, and I'm not sure which file it is in">
+
+Ask the agent: "Search all the memory and rules files for this wrong note, show me where it is, and propose a fix." Then approve the change yourself.
+
+</Stuck>

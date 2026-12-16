@@ -11,6 +11,14 @@ productTypes: []
 story:
   title: "The repo that landed in the wrong place"
   product: "CAT OS"
+goals:
+  - "Explain what a commit is and why it makes mistakes cheap"
+  - "Set up one folder as one Git repo with your agent"
+  - "Decide where a repo lives before you create it"
+remember:
+  - "A commit is a saved snapshot you can go back to."
+  - "One product idea is one folder and one repo."
+  - "Decide private or public, and personal or organization, before your agent creates the repo."
 agentPrompt: |
   I'm starting a new project in this folder. Please:
   1. Check whether Git is installed. If not, tell me how to install it on my computer and wait.
@@ -91,6 +99,16 @@ Git runs **on your computer**. It works without the internet, and it is free.
 
 <Video id="hwP7WQkmECE" title="Git Explained in 100 Seconds" creator="Fireship" minutes={2} why="The fastest possible overview." />
 
+<QuickCheck answer={2}>
+
+Your app worked last week and is broken now. You want to find out when it broke. Where do you look?
+
+- At the Git host's website only :: The history lives in Git on your computer. A host just keeps a copy.
+- Through your list of commits, which shows what changed and when :: Right. Each snapshot has a message and a date, so you can narrow it down.
+- Nowhere: you have to guess :: Git exists so you don't have to guess.
+
+</QuickCheck>
+
 ## One project, one folder, one repo
 
 A **repository** (repo) is a project folder that Git is tracking. The rule that saves you the most pain:
@@ -115,9 +133,23 @@ Git keeps history on your computer. A **host** keeps a copy online, so you have 
 | **GitLab** | Similar, with more built in for CI and self-hosting. |
 | **Codeberg** | A non-profit, community-run option. |
 
-**Private or public?** Start **private**. You can make a repo public later, once you have checked that no keys or private notes are in the history. Making something private again does not undo copies people already made.
+<Guess q="Should a new repo start private or public?">
+
+Private. You can make it public later, once you have checked that no keys or private notes are in the history. Making it private again does not undo copies people already made.
+
+</Guess>
 
 **Personal account or organization?** If it is for your company, create an **organization** for the company and put the repo there. That is exactly the mistake in our story.
+
+<QuickCheck answer={1}>
+
+Your agent is about to create the online repo for your company's product. What should you tell it first?
+
+- Which organization it belongs to, and whether it is private or public :: Right. Decide where it lives before it is created.
+- Nothing, since you can't change it later :: You can transfer a repo, but it is easier to get it right the first time.
+- To put it under your personal account to be quick :: That is the mistake from our story. Company work belongs in the company's organization.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -133,6 +165,24 @@ Git keeps history on your computer. A **host** keeps a copy online, so you have 
 
 </Checklist>
 
+<Callout type="done">
+
+The history shows exactly one commit, called "Start the project", and your folder has a `.gitignore` file.
+
+</Callout>
+
+<Stuck title="Git says it doesn't know who I am, or the commit fails">
+
+Git wants a name and email on each snapshot. Paste the error to your agent and ask: "Set my Git name and email, and tell me exactly what you are setting."
+
+</Stuck>
+
+<Stuck title="It says Git is not installed">
+
+Ask your agent: "Show me the command to install Git on my computer, explain it in one sentence, and wait for my yes." Then run the prompt again.
+
+</Stuck>
+
 Every change from now on adds another snapshot you can return to.
 
 ## The four words you will hear every day
@@ -147,5 +197,15 @@ Every change from now on adds another snapshot you can return to.
 </Cards>
 
 You do not need to memorize commands. Your agent knows them. You need to know **what to ask for**, and that is what these four words give you.
+
+<QuickCheck answer={3}>
+
+Your agent made changes on a branch. You want a page that shows every change so you can review them before they join the main project. What do you ask for?
+
+- A new commit :: A commit saves a snapshot, but it doesn't give you a review page.
+- A new issue :: An issue is a to-do or bug report, not a way to review changes.
+- A pull request :: Right. It shows every change on the branch, so you can review before merging.
+
+</QuickCheck>
 
 <Video id="e9lnsKot_SQ" title="How Git Works: Explained in 4 Minutes" creator="ByteByteGo" minutes={4} why="Clear diagrams of where your changes live at each step." />

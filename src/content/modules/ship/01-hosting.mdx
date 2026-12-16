@@ -22,6 +22,14 @@ outline:
   - "AWS and Supabase: more power, more to learn"
   - "In the real world"
   - "Try it: put a page live on a free host"
+goals:
+  - "Tell whether your app is a static site, a server app or serverless"
+  - "Pick one free or easy host to start on"
+  - "Put a page live and set a spending alert"
+remember:
+  - "Start with boring, easy hosting; move only when you have a real reason."
+  - "Static sites are cheap or free; logins, databases and secret keys need server code."
+  - "Set a spending alert on day one, even on a free plan."
 agentPrompt: |
   Help me choose hosting for this project and put it live. Ask me before creating any account, entering payment details, or spending money; I will do sign-ups and clicks myself.
   1. Look at the project and tell me in plain words whether it is a static site, a server app, or both, and whether it needs a database, file storage or background jobs.
@@ -47,18 +55,18 @@ links:
   - title: Cloudflare Pages docs
     url: https://developers.cloudflare.com/pages/
     why: How to host a static site for free.
-  - title: Cloudflare Pages limits
-    url: https://developers.cloudflare.com/pages/platform/limits/
-    why: "Free plan builds, files and file sizes. (checked 2026-12-15)"
-  - title: Cloudflare Workers pricing
-    url: https://developers.cloudflare.com/workers/platform/pricing/
-    why: "What the free plan covers and when paid starts. (checked 2026-12-15)"
   - title: Fly.io pricing
     url: https://docs.fly.io/about/pricing
     why: "How Fly charges for machines, and its free allowance. (checked 2026-12-15)"
   - title: Vercel pricing
     url: https://vercel.com/pricing
     why: "Free Hobby plan and paid plans. (checked 2026-12-15)"
+  - title: Cloudflare Pages limits
+    url: https://developers.cloudflare.com/pages/platform/limits/
+    why: "Free plan builds, files and file sizes. (checked 2026-12-15)"
+  - title: Cloudflare Workers pricing
+    url: https://developers.cloudflare.com/workers/platform/pricing/
+    why: "What the free plan covers and when paid starts. (checked 2026-12-15)"
   - title: Render pricing
     url: https://render.com/pricing
     why: Another easy host for server apps and databases.
@@ -98,6 +106,12 @@ So we moved Localization OS to **AWS**, so everything lives in **one company-own
 
 ## Static sites, servers and serverless
 
+<Guess q="Your marketing site shows the same pages to every visitor. Does it need a server running code all the time?">
+
+No. The same files can simply be handed out, which is called a static site. It is the cheapest and simplest kind of hosting.
+
+</Guess>
+
 **Hosting** means a computer somewhere keeps your app running and answers visitors. What kind you need depends on what your app does:
 
 <Cards title="Three kinds of hosting">
@@ -112,6 +126,16 @@ So we moved Localization OS to **AWS**, so everything lives in **one company-own
 
 Many apps are a mix: a static front end plus serverless functions or a small server behind it. Ask your agent which yours is.
 
+<QuickCheck answer={3}>
+
+Your app lets people log in and saves their notes. Which hosting fits?
+
+- Static hosting alone :: Static files are the same for everyone, so they can't keep each person's notes.
+- No hosting; run it on your laptop :: Your laptop would have to stay on and online for every visitor.
+- Something that runs server code, plus a database :: Right. Logins and saved data need code running on a server you control.
+
+</QuickCheck>
+
 ## What a host actually does for you
 
 A good host takes care of the jobs you don't want:
@@ -124,6 +148,16 @@ A good host takes care of the jobs you don't want:
 - **Shows logs**, so you can see what went wrong.
 
 Before you pick one, check where your database will live, and set a spending limit or alert on day one.
+
+<QuickCheck answer={1}>
+
+Your first version is live on a free host. What should you do on day one?
+
+- Set a spending alert, so you hear about charges early :: Right. Free plans can still bill you if you go over, and an alert warns you first.
+- Nothing, because free means no bill ever :: Some free plans only cover a small allowance, and anything above it is charged.
+- Upgrade to the biggest plan to be safe :: You'd pay for room you don't need. Start small and upgrade when real use asks for it.
+
+</QuickCheck>
 
 ## Cloudflare and its free tier
 
@@ -170,6 +204,16 @@ It covers the first $5 of usage each month on your personal organization's Free 
 
 A sensible path: start on Cloudflare (static) or an easy host (server). Look at AWS when you need one account and one bill, a service the easy host lacks, or startup credits (see *Startup credits and programs*).
 
+<QuickCheck answer={2}>
+
+You are building your first small app and a friend says to put it on AWS. What is a good reply?
+
+- Yes, AWS is what the big companies use, so it must be best :: Big clouds have a lot of settings and bills that can surprise you. Size isn't a reason by itself.
+- Start on an easy host, and look at AWS when you have a real reason :: Right. Moving later is fine when you need one bill, a missing service or credits.
+- Never use AWS, because it's too hard :: It's a fine choice later, especially with an agent writing the setup.
+
+</QuickCheck>
+
 <Video id="ZzI9JE0i6Lc" title="AWS for the Haters in 100 Seconds" creator="Fireship" why="A short look at what AWS offers and why it feels big." />
 
 ## In the real world
@@ -189,3 +233,21 @@ A sensible path: start on Cloudflare (static) or an easy host (server). Look at 
 - Set a spending alert, even on a free plan, so you hear about it before a bill arrives.
 
 </Checklist>
+
+<Callout type="done">
+
+Your page opens from a web address on your phone, and a small change you pushed shows up on its own.
+
+</Callout>
+
+<Stuck title="The live address shows an error or a blank page">
+
+Copy the error or describe what you see, and paste it to your agent with: "The live site shows this. Check the host's build logs and fix it." Most first failures are a missing setting or a wrong build folder.
+
+</Stuck>
+
+<Stuck title="The host asks for a card and you're not sure">
+
+Stop and ask your agent: "What happens if I add a card? Can I set a limit first?" Don't enter payment details until you know the free allowance and have an alert ready.
+
+</Stuck>

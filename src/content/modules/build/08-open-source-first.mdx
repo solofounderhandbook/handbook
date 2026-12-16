@@ -17,6 +17,14 @@ outline:
 - Fork it or build beside it?
 - In the real world
 - 'Try it: compare three candidates'
+goals:
+  - "Find existing projects for your core task"
+  - "Check whether a project fits, its license, and whether it is still looked after"
+  - "Decide whether to use it as is, copy and change it, or build your own"
+remember:
+  - "Try candidates on the same task and sample inputs."
+  - "Check the license at the version you will use."
+  - "Plan for updates and a way to replace dependencies."
 videos:
 - title: Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL)
   url: https://www.youtube.com/watch?v=SX1VtT2rKs8
@@ -26,12 +34,12 @@ links:
 - title: Choose a License
   url: https://choosealicense.com/
   why: Plain-language summaries of the common open-source licenses.
-- title: Open Source Guides
-  url: https://opensource.guide/
-  why: GitHub's guides to how open source projects work.
 - title: GitHub glossary
   url: https://docs.github.com/en/get-started/learning-about-github/github-glossary
   why: Short definitions of fork, clone, star and other terms.
+- title: Open Source Guides
+  url: https://opensource.guide/
+  why: GitHub's guides to how open source projects work.
 story:
   title: The library we had to replace
   product: Localization OS
@@ -113,6 +121,16 @@ A project can be excellent and still be wrong for you. A large platform may requ
 
 Test the same sample inputs across candidates. Use the evals you already wrote for the product. Record what worked, what failed, and what you did not test. Do not let a good README, the project's introductory document, substitute for trying your core task.
 
+<QuickCheck answer={1}>
+
+One candidate has a beautiful demo and another passes your sample task. What should guide the comparison?
+
+- Run the same sample inputs and record results for both :: Correct: shared requirements make the evidence comparable.
+- Choose whichever demo looks most polished :: A polished demo may not exercise your core task.
+- Use different easy samples for each candidate :: Different samples can hide differences that matter to your product.
+
+</QuickCheck>
+
 ## Read the license before integrating
 
 This is general educational guidance, not legal advice. License obligations depend on the exact license, version, modifications, distribution, and relationship between components. Get qualified advice when the answer affects your business model.
@@ -137,13 +155,29 @@ Check release notes, dependency warnings, security-reporting instructions, and h
 
 A clean automated scan does not prove the code is safe. Keep dependencies pinned to known versions, which means recording the specific versions your project uses, and make updates deliberately with tests. Open source lets you inspect the code; it does not guarantee someone has inspected every line for you.
 
+<QuickCheck answer={3}>
+
+An unfamiliar project asks for production credentials during your first trial. What should you do?
+
+- Provide them so the welcome screen can load :: A first trial should not expose production accounts.
+- Run the installation commands without review :: Installation commands can request access or change settings.
+- Review the setup and use harmless data in a disposable environment :: Correct: inspect what the project does before giving it real access.
+
+</QuickCheck>
+
 ## Fork it or build beside it?
+
+<Guess q="If a supported extension meets your needs, why might you keep your code beside the original project?">
+
+Using a documented extension or API can reduce the changes you must maintain inside the original code. License obligations still need review.
+
+</Guess>
 
 A **fork** is your own copy of a project that can develop separately. **Upstream** is the original project from which you take changes. Forking gives you control, but your modifications can make future security fixes and updates harder to merge.
 
 <Cards title="Choose how to build on what exists">
 
-- **Build beside it**: prefer a documented extension point or API when it meets your needs. Keep your code separate and integrate through a supported interface. This often reduces maintenance, but the relationship between pieces still matters for license obligations.
+- **Build beside it**: prefer a documented extension point or API when it meets your needs. Keep your code separate and check license obligations for the integration.
 - **Fork it**: choose a fork when the original project cannot support your changes and you are willing to maintain them. Keep modifications small and documented. Consider contributing suitable fixes upstream after reviewing what you may share.
 - **Build the small piece yourself**: choose a custom build when the feature is small, existing options fit poorly, and you can maintain the result. Searching first gives you evidence for that choice.
 
@@ -166,5 +200,23 @@ A **fork** is your own copy of a project that can develop separately. **Upstream
 - Record whether you will reuse it, fork it, integrate beside it, or build the small piece yourself.
 
 </Checklist>
+
+<Callout type="done">
+
+Your saved comparison covers three candidates, source links, versions, licenses and maintenance; it records trial results, untested areas and your choice with reasons.
+
+</Callout>
+
+<Stuck title="None of the projects fits my task">
+
+Ask the agent to compare building the small piece yourself with adapting the closest candidate, including what you would have to maintain.
+
+</Stuck>
+
+<Stuck title="The license summary is unclear">
+
+Ask the agent to link the license for the exact version and list unresolved questions about your intended use before integration; seek qualified advice if the answer affects your business model.
+
+</Stuck>
 
 Save source links, checked versions, dates, and unresolved questions. Revisit the decision when a dependency or deployment model changes. Good reuse starts with a fit you can explain and continues with maintenance you are prepared to own.

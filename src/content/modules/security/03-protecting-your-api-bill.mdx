@@ -21,6 +21,14 @@ outline:
   - Spend alerts and hard limits at the provider
   - In the real world
   - "Try it: set a cap and test that it trips"
+goals:
+  - "Keep every paid API key on your server, never in the browser or app"
+  - "Work out what one request and your heaviest user would cost"
+  - "Set a per-user cap, a daily budget and a spend limit at the provider"
+remember:
+  - "A key in a browser, an app or a public repo is a stolen key: rotate it."
+  - "Never sell unlimited AI for a flat fee; give each user an allowance."
+  - "Set a limit at the provider too, because your own code can have bugs."
 agentPrompt: |
   Help me protect my AI bill in this project. Ask me before changing any account settings, spending money or deploying.
   1. Find every place the app calls a paid API (AI models, speech, images). Check that no API key is in browser code, a mobile app, or anything committed to Git. If one is, tell me which key to rotate and move the call to the server.
@@ -127,6 +135,16 @@ If a key has ever been in browser code or a public repo, treat it as stolen: **r
 
 </Callout>
 
+<QuickCheck answer={3}>
+
+A key sat in a public repo for one hour before you deleted the file. Is it safe now?
+
+- Yes, the file is gone :: The key is still in the history, and bots scan public repos constantly.
+- Yes, if nobody has starred the repo :: Bots don't need stars to find a key.
+- No. Treat it as stolen and rotate it :: Right. A new key makes the old one useless, whoever copied it.
+
+</QuickCheck>
+
 ## Know what one request costs you
 
 You can't set sensible limits until you know your costs. Ask your agent to work out, from your real prompts and the provider's pricing page:
@@ -136,6 +154,16 @@ You can't set sensible limits until you know your costs. Ask your agent to work 
 - What your **whole app** would cost on a busy day.
 
 Prices change often, so link the pricing page in your notes instead of copying the numbers. Then compare: does your price cover the heavy user? If not, you need an allowance (or a different price; see *Pricing AI products*). This isn't financial advice: it's arithmetic you should do before you launch.
+
+<QuickCheck answer={1}>
+
+You charge $10 a month, and your heaviest realistic user would cost you $30 in AI. What should you do?
+
+- Add a monthly allowance, or change the price :: Right. Otherwise your heaviest users cost more than they pay.
+- Hope they never find the feature :: Heavy users find it first, because they are the heavy users.
+- Hide the cost from the user :: Hiding it doesn't change what you owe the provider.
+
+</QuickCheck>
 
 ## Rate limits: slow down any one visitor
 
@@ -147,11 +175,27 @@ A **rate limit** caps how many requests one person can make in a short time, lik
 
 When someone hits the limit, return a polite "slow down" message, not an error page.
 
+<QuickCheck answer={2}>
+
+A visitor who is not logged in can use your AI feature. How do you limit them?
+
+- You can't, because you don't know who they are :: You do know their internet address, which is enough to limit them.
+- Limit by internet address, keep the limit low, or ask for a login first :: Right. Anonymous use needs the tightest limit.
+- Give them the same limit as paying users :: Strangers should get less than people who pay.
+
+</QuickCheck>
+
 <Video id="9CIjoWPwAhU" title="What is Rate Limiting / API Throttling?" creator="Be A Better Dev" why="A clear picture of what a rate limit is and why you add one." />
 
 ## Per-user caps and a daily budget
 
-Rate limits stop floods. **Caps** stop slow leaks that add up over a month. Add two:
+<Guess q="A rate limit slows down floods. What problem does it miss?">
+
+A slow leak. A user who stays under the speed limit all month can still add up to a big bill. That is what **caps** are for.
+
+</Guess>
+
+Add two caps:
 
 - **A per-user allowance**: each account gets a monthly amount of AI (in dollars, tokens or requests). When it runs out, the feature pauses with a clear message, and maybe an option to upgrade or pay at cost.
 - **A daily budget for the whole app**: if total spend today passes a number you choose, all paid calls stop and you get an alert. This catches the problems you didn't think of.
@@ -188,3 +232,21 @@ Use **one key per app and per environment** (testing vs live), so you can see wh
 - Write the limits in your project notes, so you remember to raise them on purpose, not by accident.
 
 </Checklist>
+
+<Callout type="done">
+
+Using the feature past your test allowance shows a friendly "limit reached" message and sends no more paid calls, and each provider console shows a spend limit and an alert.
+
+</Callout>
+
+<Stuck title="I can't find the spend limit setting in the provider's console">
+
+Ask your agent: "Walk me through it one click at a time, and link the provider's official page for it." Providers move these settings around, so use the current docs.
+
+</Stuck>
+
+<Stuck title="The test allowance never trips">
+
+Paste back: "The cap didn't trip. Show me where usage is recorded, and write a test with a mock that proves it stops at the limit."
+
+</Stuck>

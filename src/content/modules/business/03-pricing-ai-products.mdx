@@ -17,6 +17,14 @@ outline:
   - "Put limits around flat fees and trials"
   - "In the real world"
   - "Try it: price one plan on paper"
+goals:
+  - "Work out what one finished customer task costs you"
+  - "Draft a plan with an allowance and a stop rule"
+  - "Test your limits on paper before you collect money"
+remember:
+  - "Design the usage limit at the same time as the price."
+  - "Your average user isn't your heaviest user; price for light, typical and heavy."
+  - "Enforce limits on the server, not just on a button."
 videos:
   - title: Kevin Hale - Startup Pricing 101
     url: https://www.youtube.com/watch?v=jwXlo9gy_k4
@@ -84,9 +92,15 @@ Design the usage boundary at the same time as the price, before you invite anyon
 
 ## Find the cost of a completed task
 
+<Guess q="A customer asks your app one question about a document, and it answers out loud. How many paid services might that one action touch?">
+
+Several: document search, one or more model calls, and speech recognition and generated audio. Counting only the final answer misses much of the bill.
+
+</Guess>
+
 This is educational guidance, not financial, tax or legal advice. Your business needs its own assumptions, records and review.
 
-Start with one useful outcome, such as answering a document question. An **API call** is a request your software sends to another service. A single customer action might trigger document search, several model calls and a spoken answer. Counting only the last response misses much of the bill.
+Start with one useful outcome, such as answering a document question. An **API call** is a request your software sends to another service.
 
 <Flow title="One customer action, many costs" direction="down">
 
@@ -108,6 +122,16 @@ A **token** is a piece of text a language model processes. Providers can charge 
 
 Keep a usage record for each account and job. Compare that record with the provider's bill. An estimate that never meets a real bill can stay wrong for months.
 
+<QuickCheck answer={2}>
+
+You estimated the cost of a task from the model's price alone. What are you probably missing?
+
+- Nothing; the model is the only cost :: Search, speech, storage, retries and failed jobs can add to the bill.
+- Search, speech, storage, retries and failed attempts :: Right. Count the whole task, then compare it with the real bill.
+- Only the cost of your logo :: A logo isn't a running cost of the task.
+
+</QuickCheck>
+
 ## Price for a range of customers
 
 Your average user is not your most expensive user. Measure a light user, a typical user and a heavy user doing plausible work. Include someone who uploads long documents, retries often or leaves an automation running.
@@ -127,6 +151,16 @@ Plan revenue minus AI, hosting, payment processing and other direct service cost
 <Video id="jwXlo9gy_k4" title="Kevin Hale - Startup Pricing 101" creator="Y Combinator" why="Classic talk on how to set prices." />
 
 For a target gross margin, the corresponding price is direct cost divided by one minus that margin, expressed as a fraction. This is arithmetic, not proof that customers will pay the result. Check willingness to pay through conversations and small offers.
+
+<QuickCheck answer={1}>
+
+Your average customer is profitable, but a few heavy users cost more than they pay. What should you do?
+
+- Look at your heavy-user scenario and adjust the price or limit :: Right. A plan has to survive plausible heavy use, not just the average.
+- Ignore it, since the average is fine :: An average hides expensive usage, which can wipe out your margin.
+- Hide the plan details from customers :: Customers need to understand limits, and hiding them doesn't lower your costs.
+
+</QuickCheck>
 
 If you pass AI through “at cost,” define what that means. Does it include speech, search and payment processing? Provider rates can change. Charging exactly the model invoice may still leave costs for you to absorb. Your platform fee has to fund the rest of the service.
 
@@ -164,9 +198,19 @@ Enforce the boundary on the server, not only by disabling a button.
 
 </Callout>
 
-Concurrent jobs can all start before the final bill arrives. Concurrent jobs can all start before the final bill arrives. Reserve an estimated amount before starting work, then reconcile it with actual usage. If a job exceeds its estimate, have a documented stop or approval behavior.
+Concurrent jobs can all start before the final bill arrives. Reserve an estimated amount before starting work, then reconcile it with actual usage. If a job exceeds its estimate, have a documented stop or approval behavior.
 
 Decide how failed jobs, refunds, cancellations and allowance resets work. Test those cases before collecting money. Customers should not need a support ticket to understand a charge.
+
+<QuickCheck answer={2}>
+
+A customer is close to the end of their allowance. What is the friendliest design?
+
+- Say nothing until it stops working :: Surprises feel bad and cause support tickets.
+- Warn them before it runs out and let them choose to stop, wait, upgrade or turn on overage :: Right. Customers should decide, with a spending limit.
+- Quietly charge them extra :: Charges without consent hurt trust.
+
+</QuickCheck>
 
 ## Put limits around flat fees and trials
 
@@ -197,5 +241,23 @@ Payment processing also reduces what you keep. Check [Stripe's pricing](https://
 - Ask a potential customer to explain the offer back to you.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a one-page plan on paper with an allowance, a stop rule, light, typical and heavy cost estimates, and a customer who could say back what they would pay.
+
+</Callout>
+
+<Stuck title="I don't have any usage numbers yet">
+
+Ask your agent: "Run a small controlled test with mock or tiny inputs and record each paid service it touches. Label every number as an estimate." Real records replace the estimates later.
+
+</Stuck>
+
+<Stuck title="Heavy use loses money in my numbers">
+
+That is useful to learn now. Ask your agent: "Suggest a lower allowance, a higher price or a hard cap that makes the heavy scenario break even." Change the plan on paper before you launch.
+
+</Stuck>
 
 If they cannot predict what they will pay, simplify the offer. If heavy use would lose money, change the price or boundary before launch.

@@ -17,6 +17,14 @@ outline:
   - Record every correction in the right place
   - In the real world
   - "Try it: write a small rules file"
+goals:
+  - Write project rules you can check
+  - Verify that a fresh session reads your rules
+  - Tell your agent to run the project's checks before saying it is done
+remember:
+  - Keep rules short and specific.
+  - Check which instructions your agent actually loads.
+  - Use automatic checks alongside tests and human review.
 story:
   title: Rules that grew from real corrections
   product: Patois Labs
@@ -65,12 +73,12 @@ links:
   - title: Claude Code memory and CLAUDE.md
     url: https://code.claude.com/docs/en/memory
     why: How CLAUDE.md files are loaded.
-  - title: Ruff
-    url: https://docs.astral.sh/ruff/
-    why: A fast Python linter and formatter.
   - title: Prettier
     url: https://prettier.io
     why: The common formatter for web code.
+  - title: Ruff
+    url: https://docs.astral.sh/ruff/
+    why: A fast Python linter and formatter.
 ---
 
 ## The story: rules that grew from real corrections
@@ -100,9 +108,23 @@ If you use both tools, keep one shared set of project rules and use the tool's s
 
 Folder-specific rules can help a larger project, but start at the project root. Before adding another instruction file, decide what it applies to and whether it conflicts with the main rules. Ask a fresh session to identify the applicable rules without making changes.
 
+<QuickCheck answer={2}>
+
+You use two agents on the same project. How should you keep their rules consistent?
+
+- Edit a separate copy for each tool :: Separate copies can drift apart as you make corrections.
+- Keep shared rules and test how each tool loads them :: Right, each tool needs a verified route to the same instructions.
+- Assume any Markdown file will be read :: A readable file is not proof that a tool loads it.
+
+</QuickCheck>
+
 ## Write rules that lead to observable actions
 
-"Write great code" gives the agent no way to know when it has succeeded. "Run the documented test command before calling a change done, and report tests you could not run" is something you can check.
+<Guess q="How would you tell whether an agent followed a rule to write great code?">
+
+That rule gives you nothing specific to check. A rule to run the documented tests and report any it could not run gives you an action you can verify.
+
+</Guess>
 
 <Video id="D4uBfIe7SzA" title="Want to Run Your Agents For Hours? Use These 12 Rules for Claude.md" creator="Better Stack" why="Concrete tips for rules files that agents actually follow." />
 
@@ -148,6 +170,16 @@ Run formatting while editing, focused checks before a commit, and required check
 
 Automatic checks cannot tell you whether a button solves the right customer problem. They also cannot prove a program is secure. Keep behavioral tests and human review alongside them. Use one documented command for routine checks when possible, so you and the agent share the same definition of "checked."
 
+<QuickCheck answer={3}>
+
+The code checks pass, but the save button loses your text. What does that tell you?
+
+- The customer must be using it wrong :: Passing code checks do not establish that the customer flow works.
+- The checks should be removed :: Those checks still catch the problems they were designed for.
+- The save behavior needs its own test and review :: Right, automatic code checks do not prove the button works.
+
+</QuickCheck>
+
 ## Record every correction in the right place
 
 After a correction, ask: "Will the next session need this?" If yes, make it durable. Put repeated behavioral rules in the instruction file, design choices in `DECISIONS.md`, and temporary task facts in the current project note. Record a bug as an issue with a test that catches it.
@@ -174,3 +206,21 @@ Review the rules occasionally. Combine duplicates and remove obsolete commands. 
 </Checklist>
 
 The result should fit your project. Keep the rules small enough that you can read them yourself and notice when the agent's behavior stops matching them.
+
+<Callout type="done">
+
+Your rules file is saved, a fresh session names the rules it loaded, and you can see the results of the existing code checks.
+
+</Callout>
+
+<Stuck title="The new session does not mention my rules">
+
+Ask: "Which instruction files did you load for this folder, and why was my rules file missed? Help me connect it using this tool's supported method."
+
+</Stuck>
+
+<Stuck title="The check command does not work">
+
+Paste the error back and ask: "Find this project's existing check commands and correct the rules file to match."
+
+</Stuck>

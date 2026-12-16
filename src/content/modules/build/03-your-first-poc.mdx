@@ -17,6 +17,14 @@ outline:
 - Show it to one real person
 - In the real world
 - 'Try it: Ask my docs in its smallest form'
+goals:
+  - "Pick the one thing you most need to prove works"
+  - "Build the smallest version that does that one thing end to end"
+  - "Use what you learn to choose what to build next"
+remember:
+  - "Test the risky part of the idea."
+  - "Write expected results before building."
+  - "Record what the experiment leaves untested."
 videos:
 - title: 'Andrej Karpathy: Software Is Changing (Again)'
   url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
@@ -102,6 +110,16 @@ Choose the risky part, not merely the easiest part. If your eventual product dep
 
 A POC is not a finished product. It does not establish that people will pay, that the system is secure for strangers, or that it can handle many users. It is evidence about the specific question you chose. Keep that question visible while you build.
 
+<QuickCheck answer={2}>
+
+Your product must read poor scans, but your experiment only reads clean text. What should your notes say?
+
+- Scan reading is proven too :: Clean text does not test the difficulty of reading scans.
+- Scan reading still needs its own experiment :: Correct: record that limitation before making a wider claim.
+- The text experiment taught us nothing :: It can teach you about the basic flow while leaving scans untested.
+
+</QuickCheck>
+
 ## Write the success test first
 
 Before writing code, create a harmless sample note with facts you can verify. Use it to define what a correct answer must contain and what it must not invent. This is your first **eval**, a repeatable check of AI behavior.
@@ -114,7 +132,23 @@ Decide what blocks progress. An answer without evidence should not pass just bec
 
 Use the handbook's `agent/templates/EVALS.md` as the structure for recording these decisions in your project.
 
+<QuickCheck answer={1}>
+
+A test fails because the answer has no evidence. What is a useful next step?
+
+- Correct the behavior or narrow the claim about the experiment :: Correct: the result should change your next step, not erase the failure.
+- Accept any answer that sounds plausible :: That would abandon the requirement for evidence.
+- Remove the evidence requirement to finish :: Changing the check would hide what the experiment found.
+
+</QuickCheck>
+
 ## Leave the surrounding product out
+
+<Guess q="Why write down what the first experiment will leave out?">
+
+The agent may otherwise fill gaps with accounts, databases or hosting you did not ask for. Explicit exclusions keep the experiment focused while the full vision stays in your notes.
+
+</Guess>
 
 For this local experiment, exclude logins, payments, team accounts, public hosting, and visual polish. Use a single approved sample document and a simple screen. Avoid adding many file formats before the question-answer path works.
 
@@ -125,8 +159,6 @@ A local, single-user proof with harmless data can omit sign-in. A public service
 </Callout>
 
 Also leave out a clever agent team unless the core task needs one. A fixed sequence can load the note, send the question with the note, and display the result. If the note is small enough for the chosen model, you may not need a separate search system yet.
-
-Write down what is intentionally absent. Otherwise the agent may fill gaps with accounts, databases, or hosting you did not ask for. A clear list of exclusions helps it keep the experiment small while preserving the long-term vision elsewhere.
 
 ## Build the smallest complete path
 
@@ -177,5 +209,23 @@ Ask what they would have done without the tool and whether the result helped. On
 - Show the proof to one person, record observations, and choose the next uncertainty.
 
 </Checklist>
+
+<Callout type="done">
+
+Your notes show the local experiment, actual check results, observations from a demonstration and a decision about what to try next, including anything still untested.
+
+</Callout>
+
+<Stuck title="The agent keeps adding features">
+
+Paste: "Return to the uncertainty we chose. List the features we can leave out and build only the path needed to test it."
+
+</Stuck>
+
+<Stuck title="The real model fails the checks">
+
+Ask the agent to save the failing outputs, explain what they show and propose one correction without weakening the checks.
+
+</Stuck>
 
 Finish with a short decision: continue this approach, narrow it, or try another. Name what the evidence supports and what remains untested. A useful POC can save you from building the wrong product just as effectively as it can give you confidence to continue.

@@ -17,6 +17,14 @@ outline:
 - Email and storage have hidden work too
 - In the real world
 - 'Try it: choose what you will reuse'
+goals:
+  - "Spot the parts of your app you should not build yourself"
+  - "Compare services for payments, logins and email"
+  - "Test a service safely before using it with real customers"
+remember:
+  - "Build the part that makes your product useful."
+  - "Reusing a service still leaves you an integration to test."
+  - "Record responsibilities and a way to leave each provider."
 videos:
 - title: Get Paid with Stripe in 100 Seconds
   url: https://www.youtube.com/watch?v=7edR32QVp_A
@@ -95,9 +103,25 @@ This lesson is general product guidance, not legal, tax, or financial advice. As
 
 <Video id="7edR32QVp_A" title="Get Paid with Stripe in 100 Seconds" creator="Fireship" why="A very quick look at how a payments service fits into an app." />
 
+<QuickCheck answer={2}>
+
+Your agent proposes saving raw card details in your app to simplify checkout. What should you request?
+
+- Save them but hide them from the page :: Hidden fields do not remove the responsibility of handling card details.
+- Use the provider's supported collection flow :: Correct: the provider should collect card details through its supported checkout.
+- Keep a copy in logs instead :: Logs are still your own storage for sensitive payment data.
+
+</QuickCheck>
+
 ## Choose a payment model, then a provider
 
-A **payment processor** helps move payments. A **merchant of record** is the seller of record for the transaction and takes on specified responsibilities under its agreement, often including transaction tax handling. Those arrangements differ, so compare the contract as well as the checkout screen.
+<Guess q="Why compare provider responsibilities before comparing checkout screens?">
+
+A **payment processor** helps move payments, while a **merchant of record** is the seller of record and takes on specified responsibilities under its agreement. The contract matters because a checkout screen does not tell you who handles those responsibilities.
+
+</Guess>
+
+A merchant-of-record agreement often includes transaction tax handling; check the specific terms.
 
 [Stripe's payments documentation](https://docs.stripe.com/payments) describes its payment tools. [Paddle](https://www.paddle.com/) presents its service as a merchant-of-record offering for digital products. Whether either fits depends on what you sell, where your business operates, and which responsibilities you want the provider to handle.
 
@@ -146,6 +170,16 @@ For file storage, prefer a managed service or a maintained storage system over i
 
 Open source can be the right choice when control matters and you can operate it. Hosted services can save operational work. Neither option removes your responsibility to protect keys, limit access, and understand where customer data goes.
 
+<QuickCheck answer={3}>
+
+Your app has generated a receipt email. How should you test the next step?
+
+- Send it to a real customer immediately :: Generating the text does not justify a real test send.
+- Retry delivery without a limit until it works :: Uncontrolled retries can produce repeated customer messages.
+- Use a draft or test mailbox and check failure handling :: Correct: test the sending path without contacting customers.
+
+</QuickCheck>
+
 ## In the real world
 
 - **[Adobe credentials and the serious insensitivity to poor security practices](https://www.troyhunt.com/adobe-credentials-and-serious/)** (Troy Hunt, 2013): when about 150 million Adobe accounts leaked, the passwords turned out to be weakly encrypted instead of hashed (the standard, one-way method), and the password hints were not protected at all. Even a giant company got password storage wrong, which is why you let a proven sign-in service do it.
@@ -164,5 +198,23 @@ Open source can be the right choice when control matters and you can operate it.
 - Review costs and agreements yourself before account creation or paid activation.
 
 </Checklist>
+
+<Callout type="done">
+
+Your project has a reuse list, preferred options with reasons and source links, unresolved questions, an exit plan and tests to run before live services are connected.
+
+</Callout>
+
+<Stuck title="The comparison is a long list with no recommendation">
+
+Paste: "Compare these options against my actual needs, recommend the simplest fit and explain what would make us switch."
+
+</Stuck>
+
+<Stuck title="The agent asks for live keys to try the plan">
+
+Paste: "Keep this exercise to planning and fake data. Describe the provider's test environment and leave live activation for later review."
+
+</Stuck>
 
 Include an exit plan. Ask how you would export records, revoke credentials, and replace the integration if the provider changes direction. You do not need to solve every future migration today, but you should know which parts of your product depend on someone else's service.

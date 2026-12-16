@@ -16,6 +16,14 @@ outline:
   - "Money words"
   - "In the real world"
   - "Try it: one word, your project"
+goals:
+  - "Explain repo, commit, branch and pull request in your own words"
+  - "Tell a build from a deploy, and a test from a regression"
+  - "Ask your agent to define any word you don't know and save it in a glossary"
+remember:
+  - "You only need the words you meet; ask your agent when a new one shows up."
+  - "Treat an API key like a password, because it spends your money."
+  - "Keep a GLOSSARY.md and add a word each time you learn one."
 agentPrompt: |
   I'm learning the vocabulary of building software. Using this project folder (or a made-up example if the folder is empty):
   1. Pick five words from this list that matter most for my project right now: repo, commit, branch, pull request, build, deploy, rollback, test, regression, CI/CD, token, context, API key, rate limit.
@@ -85,6 +93,16 @@ These describe how your project's files are kept and changed.
 
 </Cards>
 
+<QuickCheck answer={2}>
+
+You want your agent to try a new homepage design without risking the live site. What should you ask it to make?
+
+- A new repository :: A repository is the whole project. You only need a safe copy of it.
+- A new branch :: Right. A branch is a separate copy, so the main version stays untouched.
+- A new commit on main :: That would change the official version straight away.
+
+</QuickCheck>
+
 ## Shipping words
 
 These describe getting your product from your computer to your users.
@@ -99,6 +117,16 @@ These describe getting your product from your computer to your users.
 - **Rollback**: going back to the previous working version after a bad deploy. *Example: the new version breaks checkout, so you put yesterday's version back in two minutes.*
 
 </Cards>
+
+<QuickCheck answer={3}>
+
+Your agent says, "I tested the change on staging, and it's ready for production." What does that mean?
+
+- It only worked on the agent's own computer :: Staging is a shared test place, not the agent's computer.
+- It is already live for customers :: Not yet. Production is what customers use, and the change hasn't gone there.
+- It passed in a test copy of the site, and the next step is the live site :: Right. Staging is the practice run before production.
+
+</QuickCheck>
 
 <Video id="scEDHsr3APg" title="DevOps CI/CD Explained in 100 Seconds" creator="Fireship" minutes={2} why="A 100-second picture of what CI/CD and deploy mean." />
 
@@ -117,9 +145,25 @@ These describe how you know your product still works.
 
 </Cards>
 
+<QuickCheck answer={1}>
+
+Your agent reports that CI came back red. What most likely happened?
+
+- A test or check failed on your latest change :: Right. Green means every check passed, and red means at least one did not.
+- The site is down for customers :: Not necessarily. CI checks your changes before they go live.
+- Your plan ran out of money :: CI is about checking your work, not billing.
+
+</QuickCheck>
+
 ## AI words
 
 These describe how the AI inside your agent (and your product) works.
+
+<Guess q="In a very long chat, why might an AI forget something you said at the start?">
+
+The model can only see so much at once. When that space fills up, older parts are summarized or dropped, and some detail is lost.
+
+</Guess>
 
 <Cards title="AI words">
 
@@ -177,3 +221,21 @@ Words stick when you see them in your own work.
 - Keep the `GLOSSARY.md` it writes. Add a word every time your agent uses one you don't know.
 
 </Checklist>
+
+<Callout type="done">
+
+A `GLOSSARY.md` file exists in your folder with five words, each in one plain sentence with an example from your project.
+
+</Callout>
+
+<Stuck title="My folder is empty, so the examples look made up">
+
+That is fine for a first try. Tell the agent: "Use a made-up example project, and say clearly that it's made up." You can run it again once you have real files.
+
+</Stuck>
+
+<Stuck title="The agent used a word I still don't understand">
+
+Paste back: "Explain that word like I've never built software, in one sentence with an everyday comparison, and add it to GLOSSARY.md."
+
+</Stuck>

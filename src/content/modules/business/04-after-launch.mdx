@@ -17,6 +17,14 @@ outline:
   - "Learn from what people actually do"
   - "In the real world"
   - "Try it: rehearse a bad day"
+goals:
+  - "Set up paid access that switches on from verified payment events"
+  - "Add one health check and a test alert that reaches your phone"
+  - "Run a short weekly review of support, failures and spending"
+remember:
+  - "Never grant paid access because a success page loaded; use verified server-side payment state."
+  - "Every alert needs an owner and a next action, even when the owner is you."
+  - "Ask users about a recent real task before you build what they request."
 videos:
   - title: Get Paid with Stripe in 100 Seconds
     url: https://www.youtube.com/watch?v=7edR32QVp_A
@@ -31,12 +39,12 @@ videos:
     creator: Y Combinator
     why: Practical advice on learning from customers.
 links:
-  - title: "Stripe webhooks"
-    url: https://docs.stripe.com/webhooks
-    why: "Verify events and handle duplicate or out-of-order delivery."
   - title: Stripe Billing docs
     url: https://stripe.com/docs/billing
     why: How subscriptions work.
+  - title: "Stripe webhooks"
+    url: https://docs.stripe.com/webhooks
+    why: "Verify events and handle duplicate or out-of-order delivery."
   - title: Stripe support
     url: https://support.stripe.com/
     why: Help for disputes, refunds and payouts.
@@ -75,7 +83,7 @@ quiz:
 
 ## The story: the server had a way to call for help
 
-Our home AI server, the Strix Halo (our home AI server, a small mini PC), runs **Uptime Kuma**, a free tool that checks whether our systems are reachable. When something stops answering, it sends an alert to a phone through **ntfy**, a notification app. Nobody has to stare at a dashboard: the problem comes to us.
+Our home AI server, the Strix Halo (a small mini PC), runs **Uptime Kuma**, a free tool that checks whether our systems are reachable. When something stops answering, it sends an alert to a phone through **ntfy**, a notification app. Nobody has to stare at a dashboard: the problem comes to us.
 
 Payments follow the same idea of handing a hard job to a specialist. For ChatterCAT, Stripe was the plan for billing from the start, never a payment system we would build ourselves.
 
@@ -110,11 +118,27 @@ Do not grant paid access just because the browser reached a “success” page.
 
 Have your agent verify webhook signatures, which help establish that the message came from the provider. Handle duplicate messages safely and do not assume events always arrive in order. [Stripe's webhook guide](https://docs.stripe.com/webhooks) documents these behaviors. Use test mode to check them before real payments.
 
+<QuickCheck answer={1}>
+
+Your app needs a sign-up form with a card field. What is the safest way to take the card?
+
+- Use the payment provider's hosted checkout, so card details never touch your database :: Right. The provider handles card details for you.
+- Build your own card form and save the numbers :: Collecting and storing raw card numbers is risky and avoidable.
+- Ask customers to email their card number :: Never ask for card details over email.
+
+</QuickCheck>
+
 ## Practice the awkward payment cases
+
+<Guess q="A customer's renewal card fails. Should your app lock them out the same minute?">
+
+That is a choice you make before it happens. Many products allow a short grace period and tell the customer how to update their card, so a failed payment doesn't become a surprise lockout.
+
+</Guess>
 
 A happy checkout is only one path. Cards fail, customers cancel, refunds happen and a payment can be disputed. Decide how your product behaves in each case before the first support request.
 
-An **entitlement** is a record of what an account may use. Keep it tied to a clear billing state. For example, decide whether a failed renewal gets a grace period, which features remain available, and how customers update their payment method.
+An **entitlement** is a record of what an account may use. Keep it tied to a clear billing state. For example, decide how long a failed renewal gets a grace period, which features remain available, and how customers update their payment method.
 
 Explain cancellation timing and what happens to stored data. A customer who stops paying should still understand how to export or delete their information under your stated policy. Avoid surprise lockouts that also make it impossible to contact you.
 
@@ -144,6 +168,16 @@ A **synthetic check** is a scheduled test that acts like a user. Use a test acco
 
 An alert needs an action. “The checkout check failed” should link to instructions for confirming the problem, checking recent changes and disabling the broken path if necessary. Test that a phone alert actually arrives.
 
+<QuickCheck answer={3}>
+
+Your alert says only "Something is wrong." What is missing?
+
+- A louder alarm sound :: Volume doesn't help you act on it.
+- More alerts, so you never miss one :: Too many alerts get ignored. Each one should need action.
+- A next action: how to confirm the problem, check recent changes and turn off the broken path :: Right. An alert should link to what to do next.
+
+</QuickCheck>
+
 Also ask what happens if the monitoring machine loses power or internet access. A check running on the same machine as the service can fail silently with it. For something customers depend on, consider an independent external check.
 
 ## Build a support path you can maintain
@@ -163,6 +197,16 @@ Feedback is information, not a vote that automatically decides your roadmap. A p
 Ask about a recent real task: “What were you trying to finish?” “Where did you get stuck?” “What did you do instead?” Watch someone use the product when they are comfortable sharing. Avoid leading questions such as “Would this amazing feature help?”
 
 Keep a small record of the problem, affected workflow, evidence and current workaround. Distinguish a requested solution from the underlying need. Several complaints about exports might point to unclear instructions, a broken format or a genuinely missing capability.
+
+<QuickCheck answer={2}>
+
+Five users ask you to add an export button. What should you do first?
+
+- Add the button right away, since five people asked :: Requests describe solutions. The need may be something simpler.
+- Ask what each was trying to finish when they wanted it :: Right. The real task may be fixed more simply than the request suggests.
+- Ignore it until fifty people ask :: Waiting loses useful information you can learn now.
+
+</QuickCheck>
 
 Each week, review support, failed jobs, usage and spending together. Pick one improvement with a clear outcome. After releasing it, check whether that outcome changed and tell the affected users what you fixed. A steady feedback loop is more useful than a growing list of features nobody has tested.
 
@@ -186,3 +230,21 @@ Each week, review support, failed jobs, usage and spending together. Pick one im
 </Checklist>
 
 Keep the response guide somewhere you can reach even when the product is down. You are finished when you can explain how you will notice a problem, find it and help the customer recover.
+
+<Callout type="done">
+
+You have a test-mode payment that grants access only after a verified event, a test alert that reached your phone, a visible support link, and a short written response guide.
+
+</Callout>
+
+<Stuck title="My test alert never arrives on my phone">
+
+Ask your agent: "Walk me through why the test alert didn't arrive: is the check running, is the notification app set up, and is my phone allowing notifications?" Test again until it reaches you.
+
+</Stuck>
+
+<Stuck title="A test payment went through but access didn't switch on">
+
+Paste the agent your test-mode events and ask: "Check that the webhook is arriving, that its signature is verified and that the account's entitlement is updated." Stay in test mode until it works.
+
+</Stuck>

@@ -17,6 +17,14 @@ outline:
   - Keep one main language and record exceptions
   - In the real world
   - "Try it: prove the hardest requirement"
+goals:
+  - "Choose a main language for a web, desktop or mobile product"
+  - "Explain why every extra language needs a specific job"
+  - "Test your hardest requirement with a small experiment before building"
+remember:
+  - "Start from your customers and their devices, not from what is fashionable."
+  - "Pick one main language, and give each exception a reason you can measure."
+  - "Prove the hardest requirement on the real device before you build the product."
 story:
   title: Python for the product, Rust for the engine
   product: Bilingua
@@ -58,18 +66,18 @@ videos:
     creator: Fireship
     why: How one codebase can become iPhone and Android apps.
 links:
-  - title: Tauri
-    url: https://tauri.app
-    why: Official site for the small desktop app framework.
-  - title: React Native
-    url: https://reactnative.dev
-    why: Official docs for cross-platform mobile apps.
-  - title: Kotlin for Android
-    url: https://developer.android.com/kotlin
-    why: Google's page for native Android with Kotlin.
   - title: Astro
     url: https://astro.build
     why: A simple choice for content websites.
+  - title: React Native
+    url: https://reactnative.dev
+    why: Official docs for cross-platform mobile apps.
+  - title: Tauri
+    url: https://tauri.app
+    why: Official site for the small desktop app framework.
+  - title: Kotlin for Android
+    url: https://developer.android.com/kotlin
+    why: Google's page for native Android with Kotlin.
 ---
 
 ## The story: Python for the product, Rust for the engine
@@ -113,6 +121,16 @@ What is popular now? GitHub's [2026 Octoverse report](https://blog.github.com/ne
 
 If your backend mostly saves records and calls outside services, using TypeScript there too can keep the project simpler. If the product depends on Python libraries for data processing or AI, a Python backend may be a sensible exception. Calling an AI service alone does not require Python. Go can suit a small server program; Rust can suit performance-sensitive work. Neither is a requirement for an ordinary first web app.
 
+<QuickCheck answer={2}>
+
+Your web app mostly saves records and calls an outside AI service. Do you need Python for the backend?
+
+- Yes, because AI work always needs Python :: Calling an AI service alone does not require Python.
+- No, TypeScript can do it, and one language keeps the project simpler :: Right. Python is a sensible exception only when you depend on Python libraries.
+- Yes, plus Go and Rust to be safe :: Extra languages need a specific reason. None is needed for an ordinary first web app.
+
+</QuickCheck>
+
 ## Desktop apps bring extra responsibilities
 
 A desktop app is installed on a computer. It can make sense for substantial local files, offline work or deeper access to the operating system. First ask whether a website would solve the same customer problem with less installation work.
@@ -120,6 +138,16 @@ A desktop app is installed on a computer. It can make sense for substantial loca
 [Electron](https://www.electronjs.org/) packages web technology with Chromium, a browser engine, and Node.js, a way to run JavaScript outside the browser. This can let a team reuse web skills, but the bundled engine contributes to download size and memory use.
 
 [Tauri](https://tauri.app/) uses the operating system's web view to display the interface and a Rust core for native work. It can keep packages smaller, but introduces Rust tooling and differences between system web views. Choose it because those tradeoffs fit, not because small downloads are the only measure of quality.
+
+<QuickCheck answer={3}>
+
+You are excited about building a desktop app. What should you ask first?
+
+- Which framework has the smallest download :: Size is only one tradeoff, and not the first question.
+- Which agent can write it fastest :: Speed of writing doesn't tell you whether people need an installed app.
+- Would a website solve the same customer problem with less installation work? :: Right. Installers, updates and testing are extra work, so be sure you need them.
+
+</QuickCheck>
 
 <Video id="-X8evddpu7M" title="Tauri in 100 Seconds" creator="Fireship" why="What Tauri is and why it makes small desktop apps." />
 
@@ -147,9 +175,25 @@ Google provides [Kotlin guidance for Android](https://developer.android.com/kotl
 
 Kotlin and Swift are natural starting points for different platforms. Cross-platform tools do not remove the need to test on both kinds of phone. Check the hardest feature, such as recording while the screen is locked, before committing to a framework.
 
+<QuickCheck answer={1}>
+
+You are choosing a mobile framework. When should you test your hardest feature, like recording while the screen is locked?
+
+- Before you commit to the framework, on a real phone :: Right. It is much cheaper to find a blocker now than after building the app.
+- After the whole app is built :: By then, a blocker could mean starting over.
+- Never, because a shared framework handles every feature :: Shared code still meets different permissions and device behavior on each phone.
+
+</QuickCheck>
+
 ## Keep one main language and record exceptions
 
-Each extra language adds tools to install, dependencies to update and errors to understand. A **dependency** is outside code your project relies on. Fewer moving parts make it easier to reproduce a problem and ask another agent for help.
+<Guess q="Each extra language in a project has a cost. What do you think it is?">
+
+More tools to install, more outside code to keep updated, and more kinds of errors to understand. Fewer moving parts make it easier to reproduce a problem and ask another agent for help.
+
+</Guess>
+
+A **dependency** is outside code your project relies on.
 
 "One main language" is a maintenance rule, not a ban on HTML, stylesheets or database queries. It means avoiding several competing ways to implement the same product logic. Keep the important calculation in one place rather than translating it into every interface.
 
@@ -172,5 +216,23 @@ Write the decision in `DECISIONS.md`: what you chose, why it fits, what you reje
 - Record what worked, what remains uncertain and the stack decision in `DECISIONS.md`.
 
 </Checklist>
+
+<Callout type="done">
+
+`DECISIONS.md` names your stack, the two alternatives you rejected and why, and what a small experiment showed on the real device.
+
+</Callout>
+
+<Stuck title="The agent lists many tools and I can't tell which to choose">
+
+Ask: "Give me one simple default and two alternatives, and tell me the one requirement that would make me pick an alternative." Take the default unless that requirement applies to you.
+
+</Stuck>
+
+<Stuck title="My experiment didn't work on the device">
+
+That is a useful result, and it is why you test first. Paste what happened to your agent and ask whether another option avoids the problem, before you build more.
+
+</Stuck>
 
 You are done when you can explain the choice without reciting a list of fashionable tools. Keep that explanation short enough to read again before the next big architectural change.

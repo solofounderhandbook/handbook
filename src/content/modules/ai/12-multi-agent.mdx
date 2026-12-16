@@ -20,6 +20,14 @@ outline:
   - "In the real world"
   - "How to decide: start with one, add agents only when an eval says so"
   - "Try it: run the same task with one agent and with three in parallel, and compare"
+goals:
+  - "Tell one agent, parallel agents and a true multi-agent system apart"
+  - "Decide when splitting work across agents is worth the extra cost"
+  - "Compare one agent against three on the same task and keep the winner"
+remember:
+  - "One agent with good tools usually beats a team, and costs far less."
+  - "Many agents help most when the pieces are independent, like wide research."
+  - "Add agents only when an eval on the same tasks shows they win."
 agentPrompt: |
   I want to find out whether splitting work across several agents actually helps in my project. Please:
   1. Ask me for one real task I do often, and help me split it into 3 parts that do not depend on each other (for example: three separate pages to write, three separate bugs, three separate questions to research). If the task cannot be split cleanly, tell me so and suggest a different task.
@@ -52,12 +60,12 @@ links:
   - title: "Cognition: Don't Build Multi-Agents"
     url: https://cognition.com/blog/dont-build-multi-agents
     why: The case for one agent with shared context, from the makers of a well-known coding agent.
-  - title: "Why Do Multi-Agent LLM Systems Fail? (paper)"
-    url: https://arxiv.org/abs/2503.13657
-    why: A study of over 1,600 runs of multi-agent frameworks and the 14 ways they failed.
   - title: Building effective agents (Anthropic)
     url: https://www.anthropic.com/engineering/building-effective-agents
     why: Start simple, add complexity only when it pays. Includes the orchestrator and workers pattern.
+  - title: "Why Do Multi-Agent LLM Systems Fail? (paper)"
+    url: https://arxiv.org/abs/2503.13657
+    why: A study of over 1,600 runs of multi-agent frameworks and the 14 ways they failed.
   - title: "Claude Code: subagents"
     url: https://code.claude.com/docs/en/sub-agents
     why: How a coding agent hands a side job to a helper with its own context and gets back a summary.
@@ -104,18 +112,35 @@ People use "multi-agent" for very different things. It helps to name three shape
 
 </Cards>
 
-The difference matters because the cost and the risk live in the coordination. 
+The difference matters because the cost and the risk live in the coordination.
+
 <Callout type="key" title="The cost lives in the coordination">
 
 Parallel single agents are easy to reason about. Agents that talk to each other are where things get expensive and strange.
 
 </Callout>
 
+<QuickCheck answer={2}>
+
+A lead agent makes a plan, sends three workers off to each handle a piece, then merges what they report. What is the lead agent called?
+
+- A subagent :: Subagents are the workers. The lead is the one coordinating them.
+- An orchestrator :: Right. It plans, splits the work and merges the results.
+- A parallel agent :: Parallel agents never coordinate. This lead agent does.
+
+</QuickCheck>
+
 <Video id="sWH0T4Zez6I" title="Multi Agent Systems Explained: How AI Agents & LLMs Work Together" creator="IBM Technology" minutes={8} why="A short, clear picture of agents handing work to each other." />
 
 ## Why one agent with good tools usually does the job better
 
-For most tasks, and especially for a solo founder, **one capable agent with the right tools** beats a team of agents. Four reasons:
+<Guess q="Why might one agent with good tools beat a team of five agents on the same job?">
+
+Every handoff between agents is a summary that drops detail, and every extra agent costs more tokens. One agent keeps the whole picture in view.
+
+</Guess>
+
+For most tasks, and especially for a solo founder, **one capable agent with the right tools** beats a team of agents. In more detail:
 
 - **Shared context.** One agent sees everything it has read and decided. Split the job, and each agent sees only its slice, so it guesses about the rest.
 - **Fewer handoffs.** Every handoff is a summary, and every summary drops detail. One agent hands nothing off.
@@ -123,6 +148,16 @@ For most tasks, and especially for a solo founder, **one capable agent with the 
 - **Easier to debug.** One agent leaves one trace (see *Traces*). When something goes wrong, you read one story in order, not five interleaved ones.
 
 Most "we need more agents" problems are really "this agent needs a better tool, a clearer prompt or better context." Fix those first.
+
+<QuickCheck answer={3}>
+
+Your single agent keeps getting a task wrong. A friend says to add more agents. What is a smarter first step?
+
+- Add two more agents and see :: That adds cost and coordination before you know the cause.
+- Switch to a bigger model :: It may help, but check the simpler causes first.
+- Check whether it needs a better tool, a clearer prompt or better context :: Right. Most "more agents" problems are really one of these.
+
+</QuickCheck>
 
 <Video id="uhJJgc-0iTQ" title="Building more effective AI agents" creator="Anthropic" minutes={19} why="Anthropic's engineers on starting simple and adding complexity only when it pays." />
 
@@ -148,6 +183,16 @@ There are real cases where more than one agent wins:
 - **A second agent reviewing the first.** A fresh agent, given only the finished work and a checklist, catches mistakes the author missed because it doesn't share the author's assumptions. Keep the reviewer's job narrow: report problems, don't rewrite.
 
 What these have in common: the pieces are independent, or the second agent's job is small and clearly defined. Work where every step depends on the last, like most coding, splits badly.
+
+<QuickCheck answer={1}>
+
+Which job is the best fit for running several agents at once?
+
+- Writing five unrelated help articles, one per agent, then collecting them :: Right. The pieces are independent, so they can run in parallel and be merged.
+- Fixing one bug that touches six connected files :: Each step depends on the last, so splitting loses context.
+- Writing one short email :: One agent does this fast and cheaply.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -182,3 +227,15 @@ If you do keep it, give one agent clear ownership of "done," set limits on the w
 - Write the winner and the numbers in `DECISIONS.md`. Next time someone tells you "you need a multi-agent system," you'll have your own evidence.
 
 </Checklist>
+
+<Callout type="done">
+
+You have both results side by side, scored against your checklist, with time and usage for each, and a line in `DECISIONS.md` naming the winner.
+
+</Callout>
+
+<Stuck title="The agent says the task can't be split, or usage looks much higher than expected">
+
+If it can't be split, pick a different task with three independent parts. If usage is high, stop the run and ask: "Which part used the most, and can the parallel run use a smaller scope?" Your plan's limits matter more than finishing the test.
+
+</Stuck>

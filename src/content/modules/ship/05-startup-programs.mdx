@@ -20,6 +20,14 @@ outline:
   - "What gets you a \"no\""
   - "In the real world"
   - "Try it: apply to one program this week"
+goals:
+  - "Pick the credit program that fits your company's stage"
+  - "Gather what an application needs before you apply"
+  - "Track when your credits expire"
+remember:
+  - "Credits are a discount on things you'd use anyway, not a reason to choose a service."
+  - "Expect some no's; check each requirement and try again later."
+  - "Keep every answer true, because programs verify them."
 agentPrompt: |
   Help me find and apply to startup credit programs. Ask me before creating any account, submitting any application, or accepting any terms; I will submit and click "accept" myself.
   1. Ask me about my company: legal form and state, date formed, funding (bootstrapped or which investors), website, company email, and which cloud, AI and speech services I use or plan to use.
@@ -41,18 +49,18 @@ links:
   - title: AWS Activate credits
     url: https://aws.amazon.com/startups/credits
     why: "Official credits and eligibility. (checked 2026-12-15)"
-  - title: Google for Startups Cloud Program
-    url: https://cloud.google.com/startup
-    why: "Google Cloud credits for startups. (checked 2026-12-15)"
   - title: Cloudflare for Startups
     url: https://www.cloudflare.com/forstartups/
     why: "Cloudflare credits program. (checked 2026-12-15)"
-  - title: Microsoft for Startups Founders Hub
-    url: https://startups.microsoft.com
-    why: Microsoft's credits program for startups. Open it in a browser for the current tiers.
   - title: Deepgram startup program
     url: https://deepgram.com/startup-program
     why: Voice API credits for startups.
+  - title: Google for Startups Cloud Program
+    url: https://cloud.google.com/startup
+    why: "Google Cloud credits for startups. (checked 2026-12-15)"
+  - title: Microsoft for Startups Founders Hub
+    url: https://startups.microsoft.com
+    why: Microsoft's credits program for startups. Open it in a browser for the current tiers.
   - title: ElevenLabs startup grants
     url: https://elevenlabs.io/startup-grants
     why: ElevenLabs' program for startups.
@@ -91,7 +99,13 @@ The lesson: apply widely, apply to the services you already use, and expect some
 
 ## What startup credits are, and the catch
 
-Cloud, AI and speech companies give young companies **credits**: money you can spend only on their services. They do it because if you build on them early, you'll likely stay and pay later.
+<Guess q="Why would a cloud company give a young company free credits?">
+
+Because if you build on their service early, you will probably stay and pay later. That is why credits only work on their own services.
+
+</Guess>
+
+Cloud, AI and speech companies give young companies **credits**: money you can spend only on their services.
 
 <Video id="or7Phc2y5R0" title="Build with AWS for Startups | AWS Activate Credits, Tools and Expert Support" creator="Amazon Web Services" why="Official overview of AWS Activate." />
 
@@ -107,6 +121,16 @@ That's also the catch:
 Treat credits as a discount on things you'd use anyway, not a reason to choose a service.
 
 </Callout>
+
+<QuickCheck answer={3}>
+
+You are offered credits for a service you have never tried, and it would mean rebuilding your app. What should you do?
+
+- Accept and rebuild, since free is free :: The credits expire, and you could end up with a bill you can't afford.
+- Accept, then ask for more credits when they run out :: Programs rarely refill, so don't count on it.
+- Skip it, and apply for credits for services you already use :: Right. Credits are a discount on things you'd use anyway.
+
+</QuickCheck>
 
 ## Cloud: AWS, Google, Microsoft, Cloudflare
 
@@ -124,6 +148,16 @@ Amounts and rules change often. These were checked on each official page on 2026
 <Video id="m7D0KuoGaqg" title="Introducing AWS Activate" creator="Amazon Web Services" why="A short intro to what Activate offers." />
 
 Notice the pattern: the biggest amounts go to startups with **investors who partner with the program**. Bootstrapped founders get smaller, but real, tiers.
+
+<QuickCheck answer={1}>
+
+You are self-funded with no investors. Which program is the better first try?
+
+- One with a tier for self-funded companies, for a service you use :: Right. You qualify, and the credits save you real money.
+- One that needs a known investor behind you :: You'd probably be declined, which wastes your time.
+- Whichever shows the biggest dollar amount :: The biggest amounts usually go to funded startups.
+
+</QuickCheck>
 
 ## AI labs and voice providers
 
@@ -149,6 +183,16 @@ Applications go quickly if you have these ready:
 </Checklist>
 
 Keep every answer true. Programs verify what you tell them, and a made-up investor or user count can cost you the credits and your reputation.
+
+<QuickCheck answer={2}>
+
+You applied and got a generic decline. What do you do next?
+
+- Apply again the same day, many times :: Repeat applications won't change the answer and may look careless.
+- Check every listed requirement, fix what you can, and try again later :: Right. A no is often a missed requirement or a full cohort.
+- Add an investor to the form to look stronger :: Never invent facts. Programs verify, and it can cost you the credits.
+
+</QuickCheck>
 
 ## What gets you a "no"
 
@@ -179,3 +223,21 @@ A no today can be a yes in six months, after you have a live product, users or f
 - Write the date, the result and the credits' expiry date in your table. Set a reminder a month before they expire.
 
 </Checklist>
+
+<Callout type="done">
+
+You have submitted one application, and your table shows the program, the date, the result and the credit expiry date.
+
+</Callout>
+
+<Stuck title="The application asks for something I don't have">
+
+Don't guess or make something up. Ask your agent: "This form asks for X and I don't have it. Is there a tier or program that doesn't need it?" Often a live website or a company email is the missing piece.
+
+</Stuck>
+
+<Stuck title="I got a no with no reason">
+
+Check each requirement on the program's page against your answers, fix any gap, and try again later or apply elsewhere. A no today can be a yes in six months.
+
+</Stuck>

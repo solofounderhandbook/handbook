@@ -21,6 +21,14 @@ outline:
   - "Trust, but verify"
   - "In the real world"
   - "Try it: meet the worked example"
+goals:
+  - "Say what you will build and what you do not need to learn first"
+  - "Save your answers on the Choose your path page"
+  - "Hand your coding agent the handbook so it can interview you"
+remember:
+  - "You describe, check and decide; the agent writes the code."
+  - "Tell the path page what you already know, and it hides the rest."
+  - "When your agent says done, ask it to show you."
 agentPrompt: |
   I'm starting The Solo Founder Handbook (solofounderhandbook.com). Please:
   1. Read https://solofounderhandbook.com/llms.txt and tell me, in three sentences, what the handbook will help me do.
@@ -93,6 +101,16 @@ You do not need to learn to program first. You need to learn to:
 
 If you already write code, you can still use this. The path filter (below) hides what you already know.
 
+<QuickCheck answer={3}>
+
+Which of these do you need to do yourself in this handbook?
+
+- Write every line of code by hand :: You do not. The agent writes the code.
+- Learn to program before you start :: You do not need to. The lessons assume you have never shipped software.
+- Decide what to build, what to spend and what to publish :: Right. Those decisions are yours, and no one can make them for you.
+
+</QuickCheck>
+
 ## What you will build
 
 By the end you will have taken one product idea from a blank folder to something real people can use:
@@ -122,6 +140,12 @@ Every lesson also shows when its facts were last checked. AI tools and prices ch
 
 ## Pick your path
 
+<Guess q="If you could skip lessons you already know, what would the handbook need to ask you first?">
+
+Three things: what you are building, what you already know, and which computer you use. With those answers it can hide the lessons that do not apply.
+
+</Guess>
+
 You do not need every lesson. On the **Choose your path** page you tell the handbook three things:
 
 <Cards title="Three questions">
@@ -133,6 +157,16 @@ You do not need every lesson. On the **Choose your path** page you tell the hand
 </Cards>
 
 It then hides lessons you don't need. Your answers stay in your browser: no account, nothing sent anywhere. You can still open any hidden lesson, and "Show me everything" brings them all back.
+
+<QuickCheck answer={1}>
+
+You hid a lesson, then changed your mind. What can you do?
+
+- Open it anyway, or pick "Show me everything" :: Right. Nothing is locked, and your answers stay in your browser.
+- Nothing, hidden lessons are gone for good :: They are only hidden. You can open any of them.
+- Start over with a new account :: There is no account. Your answers live in your browser.
+
+</QuickCheck>
 
 ## Connect your coding agent
 
@@ -158,6 +192,16 @@ When your agent says "done", ask it to **show you**.
 
 The *Trust, but verify* lesson covers this in detail.
 
+<QuickCheck answer={2}>
+
+Your agent says it finished a feature. What is the best next move?
+
+- Believe it and move on to the next feature :: Agents are sometimes confidently wrong, so a claim alone is not proof.
+- Ask it to show you: run the app or open the page :: Right. Seeing it work beats hearing that it works.
+- Read every line of code it wrote :: Nobody does that anymore. Checks do the reading for you.
+
+</QuickCheck>
+
 <Video id="BJjsfNO5JTo" title="How To Get The Most Out Of Vibe Coding" creator="Y Combinator" why="Practical habits for building a product by directing an AI agent." />
 
 ## In the real world
@@ -179,3 +223,21 @@ We picked it because it touches almost everything a modern AI product needs, at 
 - Keep the `FOUNDER-BRIEF.md` it writes. Every later lesson builds on it.
 
 </Checklist>
+
+<Callout type="done">
+
+Your path page shows your saved answers, and your agent has written a `FOUNDER-BRIEF.md` file and named five lessons to read first.
+
+</Callout>
+
+<Stuck title="You don't have a coding agent yet">
+
+That is fine. Skip the agent steps, save your path answers, and go to the next lesson, *Your first hour*. Come back to this prompt afterward.
+
+</Stuck>
+
+<Stuck title="The agent can't open the handbook link">
+
+Paste this into your agent: "Fetch https://solofounderhandbook.com/llms.txt and tell me what it says. If you can't reach it, tell me why."
+
+</Stuck>

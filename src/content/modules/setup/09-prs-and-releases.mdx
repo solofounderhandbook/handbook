@@ -17,6 +17,14 @@ outline:
   - A simple release pipeline
   - In the real world
   - "Try it: prove a gate blocks a bad change"
+goals:
+  - Review a proposed change before accepting it
+  - Make sure a failing check stops a change from going live
+  - Write down how you release and how you undo a bad release
+remember:
+  - Review what customers will experience.
+  - Passing checks do not grant permission to publish.
+  - Release the version you checked and approved.
 story:
   title: A passing run and Brent's go
   product: Patois Labs
@@ -45,6 +53,16 @@ quiz:
     options: [Whatever is newest without checks, Any version with the same branch name, Yesterday's untested build, A version checked and approved after the change]
     answer: 3
     explain: Approval and test evidence belong to specific changes. A branch name can point to different code later.
+links:
+  - title: Google's code review guide
+    url: https://google.github.io/eng-practices/review/
+    why: What to look for when reviewing a change.
+  - title: GitHub protected branches
+    url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+    why: Check which shared repository controls are available.
+  - title: GitLab's database outage postmortem
+    url: https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/
+    why: Why a recovery plan needs a tested backup.
 videos:
   - title: "How pull requests actually work (visualized)"
     url: https://www.youtube.com/watch?v=24bJBqjjvBs
@@ -87,6 +105,16 @@ A draft PR can show work in progress. The draft label is a communication aid, no
 
 <Video id="24bJBqjjvBs" title="How pull requests actually work (visualized)" creator="The Modern Coder" minutes={3} why="A three-minute animation of what a pull request is." />
 
+<QuickCheck answer={2}>
+
+A PR description says only All done. What would make it useful to review?
+
+- A longer list of files without explaining their purpose :: File names alone do not explain the result for users.
+- The user-visible change, checks run and remaining gaps :: Right, this gives you a concrete result and its limits to review.
+- A promise that the agent is confident :: Confidence does not show what changed or how it was checked.
+
+</QuickCheck>
+
 ## Put gates between editing and going live
 
 A **release gate** is a condition that must be met before software moves closer to customers. There are several boundaries to protect: merging into main, building a release, and publishing it to **production**, the version real customers use. They are related actions, but one does not have to trigger all the others.
@@ -107,7 +135,11 @@ A protection that excludes the administrator may not stop an agent acting throug
 
 ## Review behavior as well as code
 
-You do not have to understand every line to review a small change. Ask the agent to explain the user-visible result, show the relevant screen, and identify changes to access, billing, data or outside services. Open the preview and try the main task yourself.
+<Guess q="How can you review a change if you cannot read every line of code?">
+
+Ask for the user-visible result and try the main task in a preview. Pay extra attention to changes involving access, payments, data or outside services.
+
+</Guess>
 
 A **preview** is a temporary version for checking a change before release. Keep it separate from real customer data. A preview URL may be accessible to others, so verify access controls before putting private information there.
 
@@ -124,6 +156,16 @@ Build a small list of important journeys: sign in, create something, save it, re
 Check the proposed combined version, not only a branch from before other work merged. If code changes after a passing run, the old result does not cover the new edit. Keep the tested commit identifier with the PR and release record.
 
 Tests can miss things. A test saying "the button exists" does not prove it saves data. Review what the test actually checks and pair automated results with a short human walk through the important flow.
+
+<QuickCheck answer={1}>
+
+A save test only checks that the button appears. What should you ask it to check?
+
+- Whether saved work can be reopened :: Right, this checks the outcome the customer needs.
+- Whether the button appears in more screenshots :: More pictures of the button still do not prove saving works.
+- Whether the test has a reassuring name :: A test name does not change the behavior it checks.
+
+</QuickCheck>
 
 ## A simple release pipeline
 
@@ -160,3 +202,21 @@ A rollback returns to a known working version. Keep its build available and unde
 </Checklist>
 
 Do not test the gate by sending a broken release to customers. The exercise succeeds when you see both the refusal and the passing path, and know which controls still require configuration on the host.
+
+<Callout type="done">
+
+The disposable test shows a failed check refusing the intended action and a passing path after restoration. Your notes name any host controls still to configure.
+
+</Callout>
+
+<Stuck title="The action succeeds even though the check fails">
+
+Ask: "Show which control was supposed to block this action and why it did not; fix and repeat the disposable local test without deploying."
+
+</Stuck>
+
+<Stuck title="My account does not offer the proposed control">
+
+Ask: "Document the missing control and a manual release path with production credentials kept outside the agent's environment."
+
+</Stuck>

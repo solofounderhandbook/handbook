@@ -11,6 +11,14 @@ productTypes: []
 story:
   title: "The model that spent most of its words thinking"
   product: "The Strix Halo"
+goals:
+  - "Explain what a token is and why you pay for them"
+  - "Say why a model can sound sure and still be wrong"
+  - "Tell what a model knows, and what you must put in front of it"
+remember:
+  - "A model writes one token at a time, and cost, speed and limits are all counted in tokens."
+  - "A model only knows what is in its context window right now; it has no memory between sessions."
+  - "Check answers that matter, and give the model the facts it needs instead of hoping it knows them."
 agentPrompt: |
   I'm learning how LLMs work. Using the model you run on, please:
   1. Count roughly how many tokens this message is, and explain what a token is in one sentence.
@@ -48,15 +56,15 @@ links:
   - title: "Transformer Explainer"
     url: "https://poloclub.github.io/transformer-explainer/"
     why: "An interactive GPT-2 running in your browser. Type text and watch every step."
-  - title: "LLM Visualization"
-    url: "https://bbycroft.net/llm"
-    why: "A 3D walk through every calculation inside a small model."
-  - title: "The Illustrated Transformer"
-    url: "https://jalammar.github.io/illustrated-transformer/"
-    why: "The classic picture-by-picture explanation."
   - title: "Tiktokenizer"
     url: "https://tiktokenizer.vercel.app/"
     why: "Compare how different models' tokenizers split the same text."
+  - title: "The Illustrated Transformer"
+    url: "https://jalammar.github.io/illustrated-transformer/"
+    why: "The classic picture-by-picture explanation."
+  - title: "LLM Visualization"
+    url: "https://bbycroft.net/llm"
+    why: "A 3D walk through every calculation inside a small model."
   - title: "Hugging Face LLM Course"
     url: "https://huggingface.co/learn/llm-course"
     why: "A free hands-on course when you want to start writing code."
@@ -109,6 +117,16 @@ Why you care:
 
 <Tokenizer client:visible />
 
+<QuickCheck answer={1}>
+
+Your app sends a 20-page document with every question, but only one page matters. You pay per token. What is the best fix?
+
+- Send only the page that matters :: Right. Fewer tokens in means a lower bill, a faster answer and more room left in the window.
+- Ask the model more politely :: Politeness does not change how many tokens you send.
+- Use rarer words so the text is shorter :: Rare words usually split into more tokens, not fewer.
+
+</QuickCheck>
+
 ## One token at a time
 
 An LLM (large language model) does one thing, over and over: given all the text so far, it scores every possible next token, picks one, adds it to the text, and repeats. A three-paragraph answer is a few hundred of these steps.
@@ -133,6 +151,16 @@ Two settings control the pick:
 
 <NextToken client:visible />
 
+<QuickCheck answer={3}>
+
+You want ten different, surprising tagline ideas for your product. What should you do with temperature?
+
+- Set it as low as possible :: Low temperature gives the same safe answer nearly every time.
+- Leave it alone, because it never matters :: It matters a lot: it controls how much variety you get.
+- Raise it, so less likely words get a real chance :: Right. Higher temperature gives more variety, which is what you want for ideas.
+
+</QuickCheck>
+
 This is also why models **hallucinate**: they produce the most plausible next token, and a plausible-sounding wrong answer can outscore "I don't know."
 
 ## Embeddings: meaning as position
@@ -145,11 +173,17 @@ That makes meaning searchable: to find the paragraphs in your documents that ans
 
 ## Attention and the context window
 
+<Guess q="A model can only look at so much text at once. What do you think a coding tool does when a long chat fills that space?">
+
+It summarizes the older parts of the conversation to make room. That is why very long sessions can start to forget early details.
+
+</Guess>
+
 The breakthrough behind modern LLMs is **attention**: for every token, the model looks back at all the earlier tokens and decides which ones matter for what comes next. In "the bank of the river," attention is how "bank" picks up "river" and not "money."
 
 <Video id="wjZofJX0v4M" title="Transformers, the tech behind LLMs" creator="3Blue1Brown" minutes={27} why="Tokens, embeddings and next-word prediction, beautifully animated." />
 
-Everything the model can look at in one go is its **context window**: your instructions, the conversation so far, any files or search results the tool added, and its own answer so far. When it fills up, something has to go. Coding agents summarize old parts of the conversation, which is why very long sessions can start to "forget" early details.
+Everything the model can look at in one go is its **context window**: your instructions, the conversation so far, any files or search results the tool added, and its own answer so far. When it fills up, something has to go.
 
 ## What a model knows, and what it can't
 
@@ -167,6 +201,36 @@ Its knowledge is frozen at the cutoff, it has no memory between sessions, and it
 </Callout>
 
 None of this makes LLMs less useful. It tells you where to put the work: give the model the right context, check the answers that matter, and measure quality with evals.
+
+<QuickCheck answer={2}>
+
+You want the model to answer questions about your own refund policy. What should you do?
+
+- Wait for the next model release to learn it :: A model never learns your private documents on its own.
+- Put the policy text in front of it, or give it a tool that can search your documents :: Right. It only knows what is in its context right now.
+- Ask it to try harder to remember :: There is nothing to remember: it has never seen your policy.
+
+</QuickCheck>
+
+To see this yourself, paste the **Tell your agent** prompt below into your coding agent and read the four short answers.
+
+<Callout type="done">
+
+You get four short answers: a rough token count for your message, the model's knowledge cutoff date, what happens to this chat in a new session, and one thing you should double-check.
+
+</Callout>
+
+<Stuck title="The token count looks like a guess">
+
+That is expected: the model cannot count exactly. Paste your message into the Tokenizer above for a real count, then ask the agent why its guess was off.
+
+</Stuck>
+
+<Stuck title="The agent says it has no knowledge cutoff or isn't sure">
+
+Ask: "What is the most recent event you know about, and how sure are you?" Models often know their cutoff only roughly, which is a good reason to check anything recent.
+
+</Stuck>
 
 ## In the real world
 

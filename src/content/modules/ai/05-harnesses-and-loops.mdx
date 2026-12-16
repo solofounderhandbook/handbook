@@ -20,6 +20,14 @@ outline:
   - "Permissions: why agents ask before acting"
   - In the real world
   - "Try it: build a tiny loop yourself"
+goals:
+  - "Explain the difference between a model and a harness"
+  - "Follow one agent loop turn by turn"
+  - "Choose how much your coding agent may do without asking"
+remember:
+  - "The model only reads and writes text; the harness runs the tools and keeps the loop going."
+  - "Every trip around the loop adds to the context, so long tasks fill the window."
+  - "Permissions live in the harness: keep asking on anything that deletes, deploys, spends money or leaves your computer."
 agentPrompt: |
   I want to see an agent loop with my own eyes. In a new folder called tiny-agent, please:
   1. Write a short script (Python or TypeScript, whichever this project uses) that runs an agent loop: send a message and a list of tools to a model, and if the model asks for a tool, run it, send the result back, and repeat until the model gives a final answer. Stop after at most 5 rounds.
@@ -41,12 +49,12 @@ videos:
     creator: AI Engineer
     why: "An Anthropic engineer on keeping agents simple: a model, tools and a loop."
 links:
-  - title: Building effective agents (Anthropic)
-    url: https://www.anthropic.com/engineering/building-effective-agents
-    why: The standard read on simple agent designs and when to use them.
   - title: How Claude Code works
     url: https://code.claude.com/docs/en/how-claude-code-works
     why: Official explanation of the loop, tools and context in a real harness.
+  - title: Building effective agents (Anthropic)
+    url: https://www.anthropic.com/engineering/building-effective-agents
+    why: The standard read on simple agent designs and when to use them.
   - title: "Claude: how tool use works"
     url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works
     why: The same loop from the API side, for when you build one into your product.
@@ -123,7 +131,23 @@ That's it. Every "agentic" product, from coding agents to research agents, is a 
 
 Claude Code's docs describe the same loop in three phases that blend together: gather context, take action, verify results.
 
+<QuickCheck answer={2}>
+
+How does one run of the loop end?
+
+- After exactly six trips, every time :: The number of trips changes with the job. Some take two, some take fifty.
+- When the model replies with a final answer instead of a tool call :: Right. As long as it keeps asking for tools, the loop keeps going.
+- When the harness runs out of tools :: Tools do not run out. The model decides it is done, or you stop it.
+
+</QuickCheck>
+
 ## Watch one loop run, step by step
+
+<Guess q="Every trip around the loop adds something to the conversation. Why do you think long agent tasks fill the window so fast?">
+
+Because every file the agent reads and every test log it gets back stays in the conversation, turn after turn.
+
+</Guess>
 
 Say you type: "The signup test is failing. Fix it." Here is what typically happens:
 
@@ -136,7 +160,7 @@ Say you type: "The signup test is failing. Fix it." Here is what typically happe
 | 5 | Run the tests again | All tests pass |
 | 6 | (no tool) Final answer | Shown to you |
 
-Six trips around the loop, and every result was added to the context. That is why long tasks fill the window: each file read and each test log stays in the conversation.
+Six trips around the loop, and every result was added to the context.
 
 You can watch this in any coding agent. Each tool call is shown as it happens, usually with a short label like "Read," "Edit" or "Bash."
 
@@ -150,6 +174,16 @@ Every turn of the loop adds tokens, so the harness has to manage the window (see
 - **Loading on demand**: keep only tool names in context and load full tool details when they are used.
 
 Good harnesses also notice when they are stuck. Claude Code's docs describe stopping auto-compaction after a few failed attempts instead of looping forever. If you see repeated summaries with no progress, stop the run yourself and restart with a smaller task.
+
+<QuickCheck answer={3}>
+
+A huge test log from 20 turns ago is still taking up space, and it no longer matters. Which technique helps?
+
+- Subagents :: Those send a side job to a helper. They do not clear what is already there.
+- Loading tools on demand :: That keeps tool details out of the context. It does not remove an old log.
+- Clearing old tool results :: Right. Old output that no longer matters can be dropped to make room.
+
+</QuickCheck>
 
 ## Permissions: why agents ask before acting
 
@@ -165,6 +199,16 @@ Because the harness, not the model, runs every action, the harness is where safe
 </Cards>
 
 You can also allow specific safe commands (like running tests) so it stops asking about those. A good default for beginners: let it edit files and run tests freely, and keep it asking for anything that deletes, deploys, spends money or reaches outside your computer. *Guardrails* goes deeper.
+
+<QuickCheck answer={1}>
+
+You are new to coding agents. Which of these should you still want it to ask about first?
+
+- Deploying your changes to the live website :: Right. Deploying affects real people, so keep a human in the loop.
+- Running your tests :: Tests are safe and repeated, so it is fine to let it run them freely.
+- Editing a file in your project :: Edits can be undone, so letting it edit freely is a reasonable default.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -184,3 +228,21 @@ Seeing twenty lines of loop code removes a lot of mystery.
 - Now look at your coding agent with fresh eyes. It's the same loop, with more tools, better instructions and a lot of care around context and permissions.
 
 </Checklist>
+
+<Callout type="done">
+
+You run the script once and see printed steps: the model asks for a tool, the tool returns something, and a final answer says today's date and how many files are in the folder.
+
+</Callout>
+
+<Stuck title="The script fails or can't find a model">
+
+Paste the whole error back to the agent and say: "Use the free mock model instead, so nothing needs to be installed or paid for." The loop works the same.
+
+</Stuck>
+
+<Stuck title="It keeps looping and never gives a final answer">
+
+That is why the loop is capped at 5 rounds. Ask the agent: "Why did the model keep asking for tools? Show me each step it printed."
+
+</Stuck>

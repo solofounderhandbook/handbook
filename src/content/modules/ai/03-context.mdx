@@ -22,6 +22,14 @@ outline:
   - "Measure it: evals tell you if your context is working"
   - In the real world
   - "Try it: watch the context meter while your agent works"
+goals:
+  - "Check what is in your agent's context and how full it is"
+  - "Keep context small by starting fresh sessions and pointing instead of pasting"
+  - "Move rules that must always hold into a rules file"
+remember:
+  - "If it is not in the context, the model does not know it."
+  - "Smaller, focused context beats a big pile, even when the window is huge."
+  - "Summaries lose detail, so lasting rules belong in a file and big tasks in fresh sessions."
 agentPrompt: |
   I want to understand and improve the context you work with in this project. Please:
   1. Tell me how to see how full your context window is right now in this tool (for example `/context` in Claude Code), and what is taking up the most space.
@@ -46,18 +54,18 @@ videos:
     minutes: 10
     why: "Why choosing what goes into the context beats stuffing everything in."
 links:
-  - title: "Anthropic: effective context engineering for AI agents"
-    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
-    why: How a model lab thinks about keeping context small and useful, including compaction and notes.
   - title: "Claude Code: explore the context window"
     url: https://code.claude.com/docs/en/context-window
     why: An interactive look at what loads into a coding agent's context, and when.
-  - title: "Claude Code: how it works (context section)"
-    url: https://code.claude.com/docs/en/how-claude-code-works
-    why: Official explanation of auto-compaction, /context and /compact.
   - title: "Claude Code: reduce token usage"
     url: https://code.claude.com/docs/en/costs
     why: Practical habits that keep context, and your bill, small.
+  - title: "Anthropic: effective context engineering for AI agents"
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    why: How a model lab thinks about keeping context small and useful, including compaction and notes.
+  - title: "Claude Code: how it works (context section)"
+    url: https://code.claude.com/docs/en/how-claude-code-works
+    why: Official explanation of auto-compaction, /context and /compact.
 quiz:
   - q: "Your agent keeps using the old company name, even though you renamed the product last week. What is the most likely reason?"
     options: ["The model is broken", "The old name is still in a file it reads at the start, or the new one was never put in its context", "It needs a higher temperature", "Renames take a week to reach the model"]
@@ -108,6 +116,16 @@ What was in its context? Most "the AI is dumb" moments are "the AI was never tol
 
 This is the most useful idea in this whole part of the handbook.
 
+<QuickCheck answer={3}>
+
+You edit a file in another program, then ask your agent about it. Its answer ignores your change. Why?
+
+- The model is broken :: Nothing is broken. It is working from what it already has.
+- It needs a higher temperature :: Temperature controls variety, not what the model knows.
+- It is still working from the old copy it read earlier, so it needs to read the file again :: Right. Anything not in the context right now does not exist for it.
+
+</QuickCheck>
+
 <ContextFill client:visible />
 
 <Video id="-QVoIxEpFkM" title="What is a Context Window? Unlocking LLM Secrets" creator="IBM Technology" minutes={11} why="The simplest explanation of the context window." />
@@ -139,7 +157,23 @@ Good context is usually a page or two, not a book. A few habits keep it that way
 - **Short rules files.** The rules your agent loads every session (see *Rules for your agent*) cost tokens every single time. Claude Code's own docs suggest keeping each CLAUDE.md under about 200 lines.
 - **Hand off big side jobs.** Many agents can send a sub-task to a **subagent**, a helper with its own fresh context, which returns only a short report.
 
+<QuickCheck answer={2}>
+
+You want your agent to fix a bug in one file. What is the best way to give it context?
+
+- Paste your whole project into the chat first :: That buries the part that matters and costs far more tokens.
+- Tell it which file and what is going wrong, and let it read what it needs :: Right. Pointing keeps the context small and focused.
+- Say nothing about where the bug is, so it stays unbiased :: With no pointer it has to guess where to look, which wastes time and space.
+
+</QuickCheck>
+
 ## Compaction: what happens when the window fills up
+
+<Guess q="When an agent summarizes a long session to make room, what do you think gets lost?">
+
+The small, exact things: instructions you gave early on, exact error messages and file names, and the reasons behind decisions. Compaction is useful, but every summary loses detail.
+
+</Guess>
 
 When a long session nears the limit, coding agents **compact**: they ask the model to summarize the conversation so far, then continue from the summary. Claude Code does this automatically, and you can also run `/compact` yourself, optionally with a focus such as "keep the API changes."
 
@@ -151,17 +185,21 @@ When a long session nears the limit, coding agents **compact**: they ask the mod
 
 </Flow>
 
-Compaction is useful, but every summary loses detail. Things that tend to vanish:
-
-- Instructions you gave early on.
-- Exact error messages and file names.
-- Why a decision was made.
-
 What to do about it:
 
 - **Put lasting rules in a rules file**, which the tool reloads every time, not in chat.
 - **Write progress to a file** (a short plan or notes file) so the next session or summary can pick it up.
 - **Start a fresh session** when a task is done, instead of letting one session compact over and over. If you see it compacting again and again with little progress, stop it: that is the story above.
+
+<QuickCheck answer={1}>
+
+You finished the login feature and want to start on payments. What is the best move?
+
+- Start a fresh session for payments, after noting progress in a file :: Right. A clean window means no old clutter and no pile of summaries.
+- Keep going in the same session so it remembers everything :: It will remember less and less, because old parts get summarized.
+- Run the summarize command over and over to stay tidy :: Each summary loses detail. Fresh sessions are cleaner.
+
+</QuickCheck>
 
 ## Small models, small windows: give them small jobs
 
@@ -195,3 +233,21 @@ An **eval** is a repeatable test for AI output: a small set of inputs with what 
 - Next time a session runs long, watch for compaction. Afterward, check whether it still follows the rules you gave it early on. If not, move those rules into the rules file.
 
 </Checklist>
+
+<Callout type="done">
+
+You have seen your agent's context breakdown, you know which files load before you type, and you have a shorter setup (or a clear reason to keep it as is).
+
+</Callout>
+
+<Stuck title="My agent has no context command, or does not know how full it is">
+
+Ask it in plain words: "How full is your context window, and what is using the most space?" Not every tool shows a meter, but most can estimate.
+
+</Stuck>
+
+<Stuck title="The agent wants to change or delete my rules files">
+
+That is fine as a proposal. Tell it: "Show me the exact changes first and don't touch anything until I say yes."
+
+</Stuck>

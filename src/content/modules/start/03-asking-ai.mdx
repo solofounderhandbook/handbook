@@ -21,6 +21,14 @@ outline:
   - "Approvals are a feature"
   - "In the real world"
   - "Try it: one question, asked three ways"
+goals:
+  - "Write a question with context, a goal and limits"
+  - "Tell whether an AI answered from memory or from the web"
+  - "Keep the click for anything that spends money or can't be undone"
+remember:
+  - "Give context, a goal and limits, then ask it to question you first."
+  - "For prices, laws and anything new, ask it to search and give links."
+  - "Keep the click for money, agreements, access and anything permanent."
 agentPrompt: |
   I want to practice asking you good questions. Here is a real question about my product: [write your question here].
   1. First, before answering, ask me up to five questions that would help you give a better answer. Ask them one at a time.
@@ -92,6 +100,12 @@ The answer is often excellent. It is also sometimes **wrong with total confidenc
 
 ## How to ask
 
+<Guess q="You ask an AI one short question and the answer is vague. What did it probably lack?">
+
+It lacked your details: who you are, what you need and what limits you have. The AI can't see your situation, so it guesses.
+
+</Guess>
+
 Good questions have three parts:
 
 <Cards title="Three parts of a good question">
@@ -111,6 +125,16 @@ Let the AI interview you, one question at a time, before it answers.
 </Callout>
 
 You often don't know which details matter. When you let the AI interview you, one question at a time, it pulls out the missing pieces before it answers. The handbook's own intake interview works exactly this way.
+
+<QuickCheck answer={2}>
+
+Which question will get the most useful answer?
+
+- "What's the best database?" :: Too bare. The AI has to guess what you need.
+- "I'm a non-technical founder with a weekend and $0. I need a database I won't have to change later. What would you pick?" :: Right. It has context, a goal and limits.
+- "Tell me everything about databases." :: Too wide. You'd get a long answer that doesn't fit your situation.
+
+</QuickCheck>
 
 <Video id="P-8sCH6syag" title="How to Ask ChatGPT Better Questions | OpenAI Academy" creator="OpenAI" minutes={2} why="A two-minute lesson on asking clearer questions." />
 
@@ -146,6 +170,16 @@ Modern AI doesn't just answer. It can **do things**. There are four main ways:
 
 Prefer them roughly in this order: an MCP connection or API first, the browser second, screen control last. The more direct the door, the fewer the mistakes.
 
+<QuickCheck answer={3}>
+
+A service you use offers an API, and your agent could also click through its website. Which should it use first?
+
+- The website, because that's what people use :: Clicking is slower and breaks more easily.
+- Screen control, because it works on anything :: It works almost anywhere, but it is the last resort because it makes the most mistakes.
+- The API, because it is the most direct door :: Right. Direct doors are faster and more reliable.
+
+</QuickCheck>
+
 ## Do it yourself, or let the agent do it?
 
 There is a real trade-off here:
@@ -172,6 +206,16 @@ Keep the click for yourself whenever an action:
 
 The agent can fill in the form, compare the options and get everything ready. You read the last screen and press the button. If an agent ever offers to skip these stops "to save time", say no.
 
+<QuickCheck answer={1}>
+
+Your agent says it can send an email to all your customers for you, ready to go. What should you do?
+
+- Read the email first and press send yourself :: Right. Messages to real people can't be undone, so the last click is yours.
+- Let it send, then check afterward :: Once sent, you can't take it back.
+- Ask it to send without asking you again :: Skipping the stop removes your safety brake.
+
+</QuickCheck>
+
 <Video id="b8SV4U6fEIc" title="How auto mode works with Claude Code" creator="Claude" minutes={6} why="How an agent asks before it acts, and how approvals keep you in control." />
 
 ## In the real world
@@ -192,5 +236,23 @@ Pick a real question about your product: a tool choice, a price, a competitor.
 - Click one link and check one fact yourself.
 
 </Checklist>
+
+<Callout type="done">
+
+You have three saved answers side by side, you can say which one you would act on, and you have checked one fact from a link yourself.
+
+</Callout>
+
+<Stuck title="The agent answered right away and didn't ask me any questions">
+
+Paste this back: "Please stop and ask me up to five questions, one at a time, before you answer."
+
+</Stuck>
+
+<Stuck title="The answer has no links, so I can't tell if it searched">
+
+Ask: "Did you search the web for this or answer from memory? Search now and give me the links."
+
+</Stuck>
 
 Most people find the third answer is the one they'd use, and that it took about two minutes longer.

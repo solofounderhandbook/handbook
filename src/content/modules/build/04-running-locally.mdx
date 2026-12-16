@@ -18,6 +18,14 @@ outline:
   - Keep secrets out of Git and the browser
   - In the real world
   - "Try it: make local startup repeatable"
+goals:
+  - "Start, stop and restart your local app"
+  - "Find the address for the running app"
+  - "Keep secrets like API keys out of your code and web pages"
+remember:
+  - "Use the address printed by the current start command."
+  - "Local apps can still contact outside services."
+  - "Keep secret values out of code, chat and browser output."
 story:
   title: A product on a laptop first
   product: Patois Labs
@@ -60,15 +68,15 @@ videos:
     creator: corbin
     why: Shows what a .env file is and how apps read it.
 links:
-  - title: "GitHub: about secret scanning"
-    url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
-    why: How GitHub catches leaked keys, and why you should not rely on it.
   - title: "Vite: env variables and modes"
     url: https://vite.dev/guide/env-and-mode
     why: A real example of how a web tool handles .env files.
   - title: "The Twelve-Factor App: config"
     url: https://12factor.net/config
     why: Why settings and secrets live outside the code.
+  - title: "GitHub: about secret scanning"
+    url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
+    why: How GitHub catches leaked keys, and why you should not rely on it.
 ---
 
 ## The story: a product on a laptop first
@@ -91,6 +99,16 @@ Local does not mean completely offline. Your local app may still contact a hoste
 
 <Video id="ojObljINkY0" title="Localhost, Port, Host &amp; Server Explained for Beginners | Web Basics" creator="Duo Blocks Edx" why="Plain explanation of localhost and ports." />
 
+<QuickCheck answer={3}>
+
+Your app runs on your laptop and uses a hosted AI service. What should you check before trying a document?
+
+- Only whether the page opens :: An opening page does not tell you where document text goes.
+- Nothing because local means offline :: A local app can still call outside services.
+- Which data leaves the computer and which service receives it :: Correct: local startup does not settle how outside calls handle the data.
+
+</QuickCheck>
+
 ## Ports tell requests where to go
 
 A **port** is a numbered endpoint that helps a computer direct network traffic to the right program. Several local services can run together because they listen on different ports. Your frontend, backend and database may each have their own endpoint.
@@ -103,11 +121,17 @@ Do not approve a command that kills every process of a language just to solve on
 
 ## Start and stop the local server
 
+<Guess q="If you close the browser tab, has the local server stopped?">
+
+Usually not: the server is a separate running program. Stop a terminal-based server using its documented method, often Ctrl+C in that terminal.
+
+</Guess>
+
 Start from the project's README and scripts. A script is a named command that performs a repeatable task. Many JavaScript projects use `npm run dev`, but that is a convention, not a universal instruction. A Python project may use a different command entirely.
 
 Ask the agent to explain what the command starts and how success looks. Keep its terminal visible so you can read startup failures. A page that cannot connect often means the process stopped, a dependency is missing, or the address is wrong. Read the first useful error before reinstalling everything.
 
-A terminal-based server usually runs until you stop it, often with Ctrl+C in that terminal. Closing the browser tab does not normally stop the server. If the agent starts a background process, it should record how to find and stop that specific process.
+If the agent starts a background process, it should record how to find and stop that specific process.
 
 Try a restart after the first successful run. A setup that only works because an old process or hidden setting is still present is hard to reproduce. Record the start command, stop method and any required supporting service in the README.
 
@@ -130,6 +154,16 @@ These are illustrative names, not settings guaranteed to exist in your project. 
 Commit a `.env.example` with empty values or obvious placeholders so another setup knows what is needed. Keep real values in an ignored local file or the tool's supported secret settings. After changing configuration, restart the server if your framework requires it. Some public settings are read during a build and need a rebuild instead.
 
 <Video id="ADh_OFBfdEE" title="What are Environment Variables, and how do I use them? (get,set)" creator="Jacob Sorber" why="A calm intro to environment variables." />
+
+<QuickCheck answer={1}>
+
+You copied USE_MOCK_AI from this example. What must you confirm before relying on fake responses?
+
+- That your app actually reads and uses that setting :: Correct: an illustrative variable name does not control every project.
+- That the name looks clear enough :: A readable name has no effect unless the app uses it.
+- That the file is called .env :: The filename alone does not make the program load or use the value.
+
+</QuickCheck>
 
 ## Keep secrets out of Git and the browser
 
@@ -166,5 +200,23 @@ Also avoid logging credentials in error reports. Secret-scanning tools can catch
 - Save the routine in the README, including which outside services the test uses.
 
 </Checklist>
+
+<Callout type="done">
+
+From a fresh terminal, you can follow the README to start the app, complete a harmless flow, stop it and start it again.
+
+</Callout>
+
+<Stuck title="The browser cannot connect">
+
+Give the agent the startup error with secret values removed and ask it to check whether the server is running and whether you opened its current address.
+
+</Stuck>
+
+<Stuck title="The app ignores my new setting">
+
+Tell the agent the setting name without its value and ask whether this app loads it and requires a restart or rebuild.
+
+</Stuck>
 
 You are done when you can repeat the routine from a fresh terminal. Publishing the app is a later step with its own access, configuration and release decisions.

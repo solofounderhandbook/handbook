@@ -22,6 +22,14 @@ outline:
   - "How to decide: four questions"
   - "In the real world"
   - "Optional: try three side by side"
+goals:
+  - "Explain what a coding agent does that a chat window does not"
+  - "Choose one agent to start with by answering four questions"
+  - "Try more than one agent on the same task and compare them"
+remember:
+  - "A coding agent works inside your folder, edits files and runs commands, and asks before risky steps."
+  - "Answer the four questions in order and start with the first match."
+  - "Your project is plain files, so switching agents later is cheap."
 agentPrompt: |
   Help me choose my main AI coding agent. Ask me these questions one at a time:
   1. Do I already pay for Claude, ChatGPT or Google's AI plan?
@@ -125,6 +133,16 @@ That is different from a chat window, where you copy code back and forth by hand
 
 <Video id="6eBSHbLKuN0" title="Mastering Claude Code in 30 minutes" creator="Anthropic" minutes={30} why="A guided first tour straight from the makers." />
 
+<QuickCheck answer={2}>
+
+What is the main difference between a chat window and a coding agent?
+
+- The agent is always a smarter model :: Not necessarily. The difference is what it can do, not how smart it is.
+- The agent works inside your folder, edits files and runs commands, asking before risky steps :: Right. In a chat window you copy code back and forth by hand.
+- A chat window can also edit your files directly :: It can't. You paste its answers into your files yourself.
+
+</QuickCheck>
+
 ## The main choices
 
 <Cards title="The four main agents">
@@ -140,12 +158,18 @@ Plan details checked 2026-12-15 on each company's pricing page (see *Subscriptio
 
 ## Terminal or editor app?
 
+<Guess q="If you pick the wrong agent today, what do you lose?">
+
+Very little. Your project is plain files in a folder, and any agent can open it. That is why trying several is cheap.
+
+</Guess>
+
 Agents come in two main shapes:
 
 - **Terminal agents** (Claude Code, Codex, OpenCode, Aider): you type into a text window. It looks bare, but it's simple: one conversation, one folder. Many builders end up preferring it.
 - **Editor apps** (Cursor (Grok Build), Antigravity, or VS Code with an agent extension): the agent sits next to your files, with buttons and a file tree. Easier to see what's going on.
 
-The line is blurring: Claude Code and Codex also have desktop apps and editor extensions. **Pick whichever makes you less nervous.** You can switch later; your project is just files in a folder, and any agent can open it.
+The line is blurring: Claude Code and Codex also have desktop apps and editor extensions. **Pick whichever makes you less nervous.**
 
 ## Open-source agents
 
@@ -157,6 +181,16 @@ Open-source agents are free to use; you bring the model, either with an **API ke
 - **Goose**: an agent from Block that runs as a desktop app or in the terminal.
 
 They fit when you want **full control** over which model runs, when you want to use a **local model**, or when you're on a **$0 budget**. The trade-off: more setup, and the quality depends on the model you plug in.
+
+<QuickCheck answer={1}>
+
+You pick an open-source agent like Cline. What do you have to bring yourself?
+
+- The model it will use, through an API key or a local model :: Right. The agent is free, but it needs a model to think with.
+- A paid plan from the agent's makers :: Open-source agents don't have a plan to buy. You choose and pay for the model separately.
+- Nothing, it comes with its own model :: It doesn't. Without a model plugged in, it can't do anything.
+
+</QuickCheck>
 
 ## Local models: free, private, slower
 
@@ -181,6 +215,16 @@ This is the same decision tree the handbook gives your agent, in order. Take the
 
 </Flow>
 
+<QuickCheck answer={3}>
+
+You pay for Claude, and your private notes must never leave your computer. Which agent do the four questions point to?
+
+- Claude Code, because you already pay for it :: That is question 2, and question 1 matches first, so it wins.
+- Codex on a free plan :: Free plans still send your work to a company, which breaks the first rule.
+- An open-source agent with a local model :: Right. Question 1 matches first, and a local model keeps everything at home.
+
+</QuickCheck>
+
 Whatever you pick, write the choice and the reason in `DECISIONS.md` in your project. Future you will want to know why.
 
 ## In the real world
@@ -202,6 +246,24 @@ If the four questions above already gave you an answer, start with that one agen
 - Keep the one that fits you as your main agent. Keep a second one around for reviews: a different agent is a great second pair of eyes.
 
 </Checklist>
+
+<Callout type="done">
+
+You have three folders, each with a small task-list page the agent built, and a few notes on which agent worked first time and felt best.
+
+</Callout>
+
+<Stuck title="An agent asks for a paid plan or an account I don't have">
+
+Skip that one and try another with a free tier. You only need two or three to compare, and you don't have to pay to learn which feels right.
+
+</Stuck>
+
+<Stuck title="The three results look different and I can't tell which is better">
+
+Don't judge the code. Judge your four notes: did it work, did it explain itself, how often did it ask you things, how did it feel. If you're unsure, ask the agent: "Explain what you built in plain words."
+
+</Stuck>
 
 Then paste the **Tell your agent** prompt below into your chosen agent to record the decision.
 

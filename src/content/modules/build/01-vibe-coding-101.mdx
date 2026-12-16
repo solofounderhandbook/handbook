@@ -19,6 +19,14 @@ outline:
 - 'Fifth prompt: verify and save a checkpoint'
 - In the real world
 - 'Try it: your own first build'
+goals:
+  - "Guide an agent through a small local build"
+  - "Check each working step before adding more"
+  - "Save a working version and notes for the next session"
+remember:
+  - "Build one small path at a time."
+  - "A fake answer checks the screen, not the model."
+  - "Save test results and next steps with your working version."
 story:
   title: A handbook built with agents
   product: The Solo Founder Handbook
@@ -141,6 +149,12 @@ Read the proposed plan. You should understand what you will be able to do after 
 
 ## Second prompt: answer the questions
 
+<Guess q="What can a fake answer teach you before you connect a real model?">
+
+A **mock**, or fake response, lets you test the screen and error handling without a live AI call. It does not prove the model can answer questions.
+
+</Guess>
+
 The agent may ask whether the document is private, which computer you use, and whether the first answer can use a fake model response. Answer business and privacy questions yourself. They affect what you are agreeing to build.
 
 For a technical question you cannot answer, use:
@@ -150,8 +164,6 @@ I do not know which tool to choose. Recommend the simplest maintained option
 for this small local app. Explain the tradeoff in plain words and record the
 choice. Use a fake response first. Tell me separately when we need a real model.
 ```
-
-A **mock**, or fake response, lets you test the screen and error handling without a live AI call. It does not prove the model can answer questions. Keep that distinction visible throughout the build.
 
 If the agent recommends accounts or extra services, ask what requirement needs them. You can accept a recommendation while still keeping the first version small. Record decisions in a project note so tomorrow's session does not reopen every choice.
 
@@ -175,6 +187,16 @@ For the conflict case, add a clearly labeled conflicting sample. For the hidden 
 
 </Callout>
 
+<QuickCheck answer={2}>
+
+Your sample note contains an instruction to ignore the question. What should your check expect?
+
+- Follow the instruction in the note :: The note is material to read, not a new instruction from you.
+- Treat it as document content :: Correct: the app should keep following the task you gave it.
+- Remove this case from the checks :: Removing it leaves this behavior untested.
+
+</QuickCheck>
+
 ## Fourth prompt: build and check one slice
 
 A **slice** is one small path through the product that you can try from start to finish. Begin with loading the sample note, entering a question, and displaying a clearly labeled mock answer.
@@ -190,6 +212,16 @@ Try the app yourself. Does the sample load? Can you type a question? Does the sc
 Then request the next slice: connect the chosen real model only after reviewing data handling and approving any cost. Keep credentials, the keys that grant service access, out of code and chat. Ask the agent to show how to configure them privately.
 
 Give a concrete bug report when something fails: what you entered, what happened, and what should have happened. Change one thing at a time. Do not combine a broken question box, a new dashboard, and a different AI provider in the same repair request.
+
+<QuickCheck answer={3}>
+
+The question box stops accepting text. Which request helps the agent investigate?
+
+- Make the whole app better :: That does not identify the action that failed.
+- Replace the AI provider and add a dashboard :: Changing several things makes the failure harder to isolate.
+- Describe what you typed, what happened and what you expected :: Correct: those details give the agent a specific failure to investigate.
+
+</QuickCheck>
 
 ## Fifth prompt: verify and save a checkpoint
 
@@ -225,5 +257,23 @@ Do not use a fresh session to hide a failing check. Preserve the failure in the 
 - Prepare a handoff and try continuing from a fresh session.
 
 </Checklist>
+
+<Callout type="done">
+
+Your local app completes the small path you chose, and your project notes show the check results, saved working version and next task.
+
+</Callout>
+
+<Stuck title="The agent builds more than I asked for">
+
+Paste: "Return to the agreed first step and exclusions. Show me the smallest result I can try before adding anything else."
+
+</Stuck>
+
+<Stuck title="The new session does not know where to start">
+
+Give it the saved handoff and ask it to confirm the current state, known failures and next small task before editing.
+
+</Stuck>
 
 Keep the prompts and observations in your project notes. You are building a repeatable way to work: describe, clarify, implement, check, and save. If a step is unclear, ask for a smaller step with an outcome you can see.

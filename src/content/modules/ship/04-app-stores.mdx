@@ -18,6 +18,14 @@ outline:
   - The phones, tablets and Mac you need
   - "In the real world"
   - "Try it: get your accounts started this week"
+goals:
+  - "Say what you need before a store will list your company"
+  - "Start the D-U-N-S request and the account paperwork early"
+  - "List the devices and testers you need before you submit"
+remember:
+  - "The paperwork takes longer than the code, so start it first."
+  - "Organization accounts need a D-U-N-S number, a website and a company email."
+  - "Line up testers and a real phone before you submit."
 agentPrompt: |
   Help me get my app ready for the app stores. Ask me before creating any account, paying any fee, or accepting any agreement; I will do those myself.
   1. Ask whether I have a company (like an LLC) with its own website and email on its domain. If not, explain the trade-offs of a personal account vs waiting for the company.
@@ -40,18 +48,18 @@ videos:
     creator: Bitrig
     why: What TestFlight is and why you use it.
 links:
-  - title: Apple Developer Program
-    url: https://developer.apple.com/programs/
-    why: "Membership fee and what it includes. (checked 2026-12-15)"
-  - title: Apple Developer Program enrollment
-    url: https://developer.apple.com/programs/enroll/
-    why: "What an organization needs to enroll. (checked 2026-12-15)"
   - title: Apple D-U-N-S number help
     url: https://developer.apple.com/support/D-U-N-S/
     why: "How to look up or request your number for free, and how long it takes. (checked 2026-12-15)"
   - title: Google Play Console registration
     url: https://support.google.com/googleplay/android-developer/answer/6112435
     why: "How to sign up, and the registration fee. (checked 2026-12-15)"
+  - title: Apple Developer Program
+    url: https://developer.apple.com/programs/
+    why: "Membership fee and what it includes. (checked 2026-12-15)"
+  - title: Apple Developer Program enrollment
+    url: https://developer.apple.com/programs/enroll/
+    why: "What an organization needs to enroll. (checked 2026-12-15)"
   - title: Google Play Console account requirements
     url: https://support.google.com/googleplay/android-developer/answer/13628312
     why: "What an organization account needs. (checked 2026-12-15)"
@@ -100,9 +108,15 @@ If your product is a website, you may not need a store at all. A web app works o
 
 ## Company or personal account, and the D-U-N-S number
 
+<Guess q="Why would both stores ask a company for an ID number before listing it?">
+
+To check that the company is real. The number is called a **D-U-N-S number**, and it is how the stores confirm who is behind an app.
+
+</Guess>
+
 Both stores let you sign up as an **individual** or as an **organization** (a company). The difference shows on your store listing: your personal name, or your company name.
 
-If you have a company (see *Forming a company*), sign up as the organization. For that you'll need a **D-U-N-S number**: a free nine-digit ID that Dun & Bradstreet (D&B), a business data company, gives to companies. Both stores use it to check that your company is real.
+If you have a company (see *Forming a company*), sign up as the organization. For that you'll need a D-U-N-S number: a free nine-digit ID that Dun & Bradstreet (D&B), a business data company, gives to companies.
 
 - **Check first**: D&B may have already given your company one. Look it up before requesting.
 - **It's free**: you can request one at no cost through Apple's lookup tool or D&B ([source](https://developer.apple.com/support/D-U-N-S/), checked 2026-12-15). Ignore paid offers to speed it up.
@@ -121,6 +135,16 @@ If you have a company (see *Forming a company*), sign up as the organization. Fo
 
 This isn't legal advice: whether to publish as yourself or as a company is a business decision worth a quick talk with your accountant or lawyer.
 
+<QuickCheck answer={2}>
+
+Your company's D-U-N-S request is processing and your app is nearly done. What is the smart move?
+
+- Wait for the number before doing anything else :: The wait can take days, and you can use it to keep building and testing.
+- Keep building and testing on your own devices while it processes :: Right. The paperwork can't be rushed, so work in parallel.
+- Pay a site that promises to speed it up :: Paying doesn't shorten Apple's wait, and the number is free.
+
+</QuickCheck>
+
 ## Google Play: organization account and testing rules
 
 <Video id="ZrSYYM8Cmqs" title="How to Create and Verify a Google Play Developer Account for Your Organization: A Detailed Guide" creator="Choicely" why="Step by step for a company Play account." />
@@ -130,6 +154,16 @@ This isn't legal advice: whether to publish as yourself or as a company is a bus
 - **Testing rule for new personal accounts**: personal accounts created after November 13, 2023 must run a closed test with at least 12 testers who stay opted in for at least 14 days in a row before releasing to everyone ([source](https://support.google.com/googleplay/android-developer/answer/14151465), checked 2026-12-15).
 
 Even if the rule doesn't apply to you, a **closed test** (a private release to a list of people you invite) is a good idea. Line up your testers before you need them: friends, early customers, a small community.
+
+<QuickCheck answer={3}>
+
+You plan to release on Google Play with a new personal account. When should you start finding testers?
+
+- After your app is approved :: The closed test comes before release, so you'd be stuck waiting for people.
+- Never; the stores supply testers :: You invite the testers yourself: friends, early customers or a community.
+- Now, before you need them :: Right. The test takes days, and finding people takes time too.
+
+</QuickCheck>
 
 ## Apple: the Developer Program
 
@@ -163,6 +197,16 @@ The Apple Developer Program fee is $99 a year ([source](https://developer.apple.
 
 Read the **App Store Review Guidelines** once, and ask your agent to check your app against them before each submission. A rejection isn't a disaster: you fix the issue and resubmit.
 
+<QuickCheck answer={1}>
+
+Your app has a login but no way to delete the account inside the app. What is likely to happen at review?
+
+- It may be rejected, so fix it before you submit :: Right. A login with no account deletion is a common reason, and fixing it first saves a round trip.
+- Nothing, because reviewers only check crashes :: They also check rules, such as account deletion and privacy policies.
+- It will pass if the website has a delete button :: The rule asks for deletion inside the app itself.
+
+</QuickCheck>
+
 ## The phones, tablets and Mac you need
 
 - **A Mac** for iPhone apps. Apple's build tool, Xcode, runs only on macOS. Cloud build services (like Expo's) can build for you, but a Mac makes life much easier.
@@ -186,3 +230,21 @@ Read the **App Store Review Guidelines** once, and ask your agent to check your 
 - Write down 12 or more people who would test your app, before you need them.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a written checklist for both stores, your company's D-U-N-S number is looked up or requested, and you have a list of 12 or more possible testers.
+
+</Callout>
+
+<Stuck title="The D-U-N-S lookup says my company isn't found">
+
+Ask your agent: "Compare my company name and address with my legal documents, character by character, and help me request a free number." A small mismatch is the most common cause, and the number can take several business days to appear.
+
+</Stuck>
+
+<Stuck title="A store says my website or email doesn't qualify">
+
+Both stores want a real website and an email on your company's domain, not a social page or a free mail address. Paste the message to your agent and ask: "What do I need to change to meet this?"
+
+</Stuck>

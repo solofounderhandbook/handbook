@@ -22,6 +22,14 @@ outline:
   - "Speech, image generation and knowledge graphs"
   - In the real world
   - "Try it: pick the cheapest tool that works"
+goals:
+  - "Sort any smart feature into the right kind of tool: plain code, classical machine learning, an LLM, or a specialist model"
+  - "Explain why an LLM is not always the best choice"
+  - "Write down the cheapest tool that works for each smart part of your product"
+remember:
+  - "Use plain code when you can write the rule, a specialist model when one exists, and an LLM only for open-ended language."
+  - "Almost every modern AI is a neural network; what differs is what it was trained on and what it produces."
+  - "Exact facts belong in a database or knowledge graph, not inside a model."
 agentPrompt: |
   I want to choose the right kind of AI for each job in my product. Please:
   1. Read my project notes (FOUNDER-BRIEF.md, README or similar) and list every place my product needs "smart" behavior: understanding text, reading images, listening to speech, predicting numbers, looking up facts.
@@ -47,18 +55,18 @@ videos:
     creator: DeepBean
     why: Shows how a vision model finds and labels objects in a picture.
 links:
-  - title: Ultralytics YOLO docs
-    url: https://docs.ultralytics.com/
-    why: Official docs for YOLO vision models, with quickstarts you can run.
-  - title: "scikit-learn: choosing the right estimator"
-    url: https://scikit-learn.org/stable/machine_learning_map.html
-    why: A one-page flowchart for picking a classical ML method.
   - title: "Hugging Face: tasks"
     url: https://huggingface.co/tasks
     why: A catalog of AI jobs (speech, vision, text, tables) with example models for each.
   - title: DeepLearning.AI short courses
     url: https://www.deeplearning.ai/short-courses/
     why: Free short courses on many kinds of AI.
+  - title: "scikit-learn: choosing the right estimator"
+    url: https://scikit-learn.org/stable/machine_learning_map.html
+    why: A one-page flowchart for picking a classical ML method.
+  - title: Ultralytics YOLO docs
+    url: https://docs.ultralytics.com/
+    why: Official docs for YOLO vision models, with quickstarts you can run.
 quiz:
   - q: "You want to predict which customers will cancel next month, from a spreadsheet of their usage. What do you try first?"
     options: ["A large language model", "Classical machine learning on the table of numbers", "An image generator", "A knowledge graph"]
@@ -108,6 +116,16 @@ Use plain code when you can write the rule, a specialist model when one exists, 
 
 </Callout>
 
+<QuickCheck answer={3}>
+
+A friend says: "Just use an LLM for every smart feature. It can do anything." What is the best reply?
+
+- Agreed, one tool keeps things simple :: Simple to start, but you would pay more and wait longer than you need to.
+- LLMs are only good for chatting :: They do far more than chat. The point is that they are not always the cheapest fit.
+- LLMs are great generalists, but slow, costly and sometimes confidently wrong, so use a cheaper tool where one fits :: Right. Match the tool to the job.
+
+</QuickCheck>
+
 ## Classical machine learning: patterns in tables of numbers
 
 **Classical machine learning** means the older, simpler methods (decision trees, regressions and their cousins) that learn from tables: rows of customers, orders or sensor readings, with columns of numbers and categories.
@@ -119,6 +137,16 @@ It is the right tool when you want to:
 - **Find groups**: which customers behave alike.
 
 Why founders overlook it: it is not flashy. Why it is great: it trains in seconds on a laptop, costs nothing to run, and you can often see *why* it made a choice. The standard free library is scikit-learn, and its flowchart (linked below) helps pick a method. You need real past data with known answers, usually at least hundreds of rows.
+
+<QuickCheck answer={2}>
+
+Which job is classical machine learning a good fit for?
+
+- Writing a friendly reply to an upset customer :: That needs flexible language, which is LLM territory.
+- Grouping customers who behave alike, from a table of their usage numbers :: Right. Finding groups in rows and columns is what it does well, cheaply.
+- Reading the text on a photo of a receipt :: Reading text in images is a vision job (OCR), not a table job.
+
+</QuickCheck>
 
 ## Neural networks in one picture
 
@@ -147,6 +175,16 @@ Almost every modern AI is a neural network: LLMs, vision models, speech models a
 
 When people say a model has "27 billion parameters," they mean 27 billion of those adjustable weights. More parameters can hold more knowledge, but need more memory and run slower.
 
+<QuickCheck answer={1}>
+
+You want your app to turn a recorded voice memo into text. Which kind of model fits?
+
+- A speech-to-text model :: Right. It is trained on audio with transcripts, which is exactly this job.
+- An image generator :: Image generators turn descriptions into pictures, not audio into words.
+- An embedding model :: Embeddings turn meaning into numbers for search. They do not transcribe sound.
+
+</QuickCheck>
+
 ## Language models: the one you already know
 
 LLMs read and write text, one token at a time. *How LLMs work* covers what happens inside. What matters here is what they are good and bad at:
@@ -158,7 +196,13 @@ Many "AI features" are an LLM plus a few tools: a search, a database, a calculat
 
 ## Vision models: how YOLO finds things in images
 
-**YOLO** ("You Only Look Once") is a well-known family of **object detection** models. You give it an image and it returns boxes around each thing it recognizes, a label ("person," "car," "dog") and a confidence score. It looks at the whole image in one pass, which makes it fast enough for live video, even on small devices.
+**YOLO** ("You Only Look Once") is a well-known family of **object detection** models. You give it an image and it returns boxes around each thing it recognizes, a label ("person," "car," "dog") and a confidence score.
+
+<Guess q="Why can YOLO keep up with live video, even on a small device?">
+
+It looks at the whole image in one pass instead of studying it piece by piece, so each picture takes very little time.
+
+</Guess>
 
 <Video id="svn9-xV7wjk" title="How YOLO Object Detection Works" creator="DeepBean" why="Shows how a vision model finds and labels objects in a picture." />
 
@@ -194,3 +238,21 @@ Newer LLMs can also look at images and describe them, which is handy for one-off
 - Save the choices and the reasons in `DECISIONS.md`, so you (and your agent) remember why later.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a short list in `DECISIONS.md`: each smart part of your product, the kind of tool you picked, and one sentence of why.
+
+</Callout>
+
+<Stuck title="Everything on my list ended up as an LLM">
+
+That is common at first. Paste your list back to the agent and ask: "For each item, tell me if plain code or a specialist model would do it cheaper, and why."
+
+</Stuck>
+
+<Stuck title="I don't know what my product needs to do yet">
+
+Ask your agent to interview you first: "Ask me one question at a time about what my product should do, then list the smart parts."
+
+</Stuck>

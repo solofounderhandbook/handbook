@@ -20,6 +20,14 @@ outline:
   - "Your base monthly cost to be live"
   - "In the real world"
   - "Try it: point a domain at your site"
+goals:
+  - "Check a domain's renewal price before you buy it"
+  - "Point your domain at your site and set up free email forwarding"
+  - "Add up what it costs each month to be live"
+remember:
+  - "Check the renewal price, not just the first-year price."
+  - "Start with free email forwarding; pay for a mailbox when you need to send."
+  - "Add SPF, DKIM and DMARC so your mail reaches inboxes."
 agentPrompt: |
   Help me get a domain and email for my product. Ask me before buying anything, creating accounts or changing DNS; I will click "buy" and enter payment details myself.
   1. Ask me for my product name and three or four name ideas. Check which .com (and one or two other endings) are available, and flag any that look like an existing company's trademark.
@@ -100,11 +108,27 @@ What to look for:
 - **Free privacy.** Your name and address shouldn't be public in domain records. Most good registrars hide them for free.
 - **Skip the extras.** You don't need the add-on website builder, "premium" email or SEO package at checkout.
 
+<QuickCheck answer={2}>
+
+Registrar A charges $2 for year one and a high price to renew. Registrar B charges a bit more now and the same price every year. Which should you lean toward?
+
+- A, because the first year is cheapest :: You'll pay the renewal price every year after, so the first year misleads.
+- B, because the renewal price is the number you'll live with :: Right. Compare renewal prices, not just the first year.
+- Whichever has the nicest website :: Looks don't change what you'll pay each year.
+
+</QuickCheck>
+
 Choosing a name: short, easy to spell when heard out loud, and a `.com` if you can get it. Search the name first to make sure it isn't someone's brand. This isn't legal advice: if your name is close to an existing company's, talk to a trademark lawyer before you build on it.
 
 ## DNS in plain words
 
-**DNS** (the Domain Name System) is the internet's address book. When someone types your domain, DNS tells their browser which computer to ask. It also says where email for your domain should go.
+<Guess q="Someone types your domain into their browser. How does the browser know which computer to ask for your site?">
+
+It looks your name up in **DNS** (the Domain Name System), the internet's address book. DNS gives back the address of the computer that serves your site.
+
+</Guess>
+
+DNS also says where email for your domain should go.
 
 <Video id="UVR9lhUGAyU" title="DNS Explained in 100 Seconds" creator="Fireship" why="The fastest DNS explanation." />
 
@@ -119,6 +143,16 @@ You change DNS by adding **records**, one line each. The ones you'll meet:
 
 Your host and email provider tell you exactly which records to add. If your domain is at Cloudflare, many hosts can add them for you. Changes can take minutes, sometimes longer, to spread.
 
+<QuickCheck answer={3}>
+
+You bought a domain, but emails to hello@ your domain go nowhere. Which kind of DNS record says where email should go?
+
+- A :: An A record points your domain at a server for your site, not for email.
+- CNAME :: A CNAME points one name at another name, such as www at your host.
+- MX :: Right. MX records name the service that receives your email.
+
+</QuickCheck>
+
 ## Free email forwarding to start
 
 You want `hello@yourproduct.com` on your website, but you don't need a full mailbox yet. **Email forwarding** sends mail for your domain to the inbox you already use.
@@ -126,6 +160,16 @@ You want `hello@yourproduct.com` on your website, but you don't need a full mail
 **Cloudflare Email Routing** does this and is available on Cloudflare's free and paid plans ([source](https://developers.cloudflare.com/email-routing/), checked 2026-12-15). It only receives and forwards; it doesn't give you a mailbox to send from. Many registrars include forwarding too.
 
 Forwarding is enough until you need to **send** a lot of mail from your domain, or add a second person.
+
+<QuickCheck answer={1}>
+
+You are pre-launch, alone, and want a professional address on your site. What is a sensible start?
+
+- Free forwarding from hello@ your domain to your existing inbox :: Right. It costs nothing and looks professional. Upgrade when you need to send a lot or add people.
+- A paid mailbox for every future hire :: You'd pay for people who don't exist yet.
+- Your personal email address on the site :: It works, but it looks less professional and exposes your private inbox.
+
+</QuickCheck>
 
 ## Business email: Google Workspace and alternatives
 
@@ -180,3 +224,21 @@ Your real costs will come from usage: AI calls, servers that run all the time, s
 - Write your base monthly cost in your project notes.
 
 </Checklist>
+
+<Callout type="done">
+
+Your domain opens your site on your phone with a padlock, and a test email sent to hello@ your domain arrives in your own inbox.
+
+</Callout>
+
+<Stuck title="The domain still shows an error or the old page">
+
+Changes can take minutes, sometimes longer, to spread. Wait a little, then tell your agent: "The domain still doesn't open my site. Check the DNS records and tell me what's missing."
+
+</Stuck>
+
+<Stuck title="My test email never arrived">
+
+Check your spam folder first. Then ask your agent: "Check my MX records and the forwarding rule, and tell me what's wrong." Some forwarding services ask you to confirm your inbox by clicking a link in an email.
+
+</Stuck>

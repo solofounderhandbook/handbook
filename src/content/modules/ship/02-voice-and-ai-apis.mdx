@@ -20,6 +20,14 @@ outline:
   - "Startup programs from these providers"
   - "In the real world"
   - "Try it: transcribe one clip with two providers"
+goals:
+  - "Compare speech providers on your own audio"
+  - "Choose between live (streaming) and recorded (batch) transcription"
+  - "Set up a second provider as a fallback"
+remember:
+  - "Test providers on your own audio; no one is best at everything."
+  - "Ask whether a person waits while they talk: if yes, use streaming."
+  - "Always keep a second provider, and log every switch."
 agentPrompt: |
   Help me compare speech-to-text providers for my product. Ask me before creating any account or spending money; I will do sign-ups myself.
   1. Ask me which languages my users speak, whether I need live (streaming) or after-the-fact (batch) transcription, and any special words (product names, jargon).
@@ -37,21 +45,21 @@ videos:
     creator: MIA My Intelligent Assistant
     why: Side by side comparison of popular speech providers.
 links:
-  - title: ElevenLabs pricing
-    url: https://elevenlabs.io/pricing
-    why: Voice and speech plans. Prices change; check before you plan a budget.
   - title: Deepgram pricing
     url: https://deepgram.com/pricing
     why: Per-minute speech prices. Prices change; check before you plan a budget.
+  - title: ElevenLabs pricing
+    url: https://elevenlabs.io/pricing
+    why: Voice and speech plans. Prices change; check before you plan a budget.
+  - title: OpenRouter docs
+    url: https://openrouter.ai/docs
+    why: One API in front of many model providers, with fallback between them.
   - title: AssemblyAI pricing
     url: https://www.assemblyai.com/pricing
     why: Transcription prices. Prices change; check before you plan a budget.
   - title: Gladia pricing
     url: https://gladia.io/pricing
     why: Another speech to text option.
-  - title: OpenRouter docs
-    url: https://openrouter.ai/docs
-    why: One API in front of many model providers, with fallback between them.
   - title: LiteLLM docs
     url: https://docs.litellm.ai/docs/
     why: An open-source router you run yourself, with retries and fallbacks across providers.
@@ -116,6 +124,16 @@ No provider is best at everything. Compare on four things:
 
 <Video id="ZU0ALgnaYhQ" title="Deepgram vs Whisper vs AssemblyAI for Voice Agents (Full Comparison)" creator="MIA My Intelligent Assistant" why="Side by side comparison of popular speech providers." />
 
+<QuickCheck answer={3}>
+
+Your friend says Provider A was the most accurate in an online review. What should you do before choosing it?
+
+- Choose it, since the review is public :: A review uses someone else's audio, accents and languages, not yours.
+- Choose the cheapest instead :: Price matters, but a cheap provider that gets your words wrong costs you users.
+- Send clips of your own users' audio to each provider and compare :: Right. Your own audio is the only test that counts.
+
+</QuickCheck>
+
 Also check the boring parts: where the data is processed, whether they keep your audio, and whether they let you add **custom vocabulary** (product names and jargon the model wouldn't know). We link each provider's pricing page in **Links** below rather than quoting numbers, because they change too often.
 
 <Callout type="warn" title="Sensitive data comes first">
@@ -126,12 +144,28 @@ For health or other sensitive data, ask two questions before you compare anythin
 
 ## Streaming vs batch
 
+<Guess q="You want live captions on a talk, with words appearing as the speaker talks. Do you send the audio as one finished file, or as it is spoken?">
+
+As it is spoken. Waiting for a finished file would show captions only after the talk ended.
+
+</Guess>
+
 Speech APIs come in two modes:
 
 - **Streaming**: you send audio as the person talks and get words back within a fraction of a second. Needed for voice assistants, live captions and voice commands. More complex to build.
 - **Batch**: you upload a finished recording and get the full transcript back later. Fine for meetings, podcasts and voicemail. Simpler, and often cheaper.
 
 Pick the mode by asking: does a person wait for the answer while they talk? If yes, streaming. If not, batch. The *Voice agents* lesson goes deeper into live voice.
+
+<QuickCheck answer={1}>
+
+You want to turn last week's recorded customer calls into text. Which mode fits?
+
+- Batch, because nobody is waiting while the call is spoken :: Right. Batch is simpler and often cheaper for finished recordings.
+- Streaming, because it is the newer one :: Streaming is for live talk and is harder to build. It isn't needed here.
+- Neither; you must type them out :: Batch transcription does exactly this job.
+
+</QuickCheck>
 
 ## Routing and fallback
 
@@ -151,6 +185,16 @@ A **router** is a small piece of your code (or a service) that decides which pro
 - **Switch without rewriting**: change a setting, not your whole app, when a better provider appears.
 
 For language models, you don't have to build this yourself. **OpenRouter** is a hosted service that puts many model providers behind one API, and **LiteLLM** is an open-source router you run yourself; both support fallbacks. For speech, a small router written by your agent is usually enough. Whatever you use, **log every switch**, so a provider that quietly fails half the time shows up in your traces, and keep retries limited (see *Kill switches*).
+
+<QuickCheck answer={2}>
+
+Your only speech provider has an outage on launch day. What would have saved you?
+
+- A faster internet connection :: The outage is on the provider's side, so your connection doesn't help.
+- A second provider the app switches to automatically :: Right. A fallback keeps their outage from becoming yours.
+- Asking users to wait :: That works, but you'd lose users who need the app now.
+
+</QuickCheck>
 
 ## Startup programs from these providers
 
@@ -173,3 +217,21 @@ Many AI and speech providers give startups free credits. In one weekend we appli
 - If you support more than one language, repeat with a clip in each. You may end up routing, like we did.
 
 </Checklist>
+
+<Callout type="done">
+
+You see a small table with each provider's transcript, the number of wrong words and how long it took, and you can say which one won.
+
+</Callout>
+
+<Stuck title="The script says my key is missing or not accepted">
+
+Paste the error to your agent and say: "Check that the key is in my .env file and that the file is read. Don't print the key." Never paste the key itself into chat.
+
+</Stuck>
+
+<Stuck title="Both providers got most words wrong">
+
+Ask your agent: "Is my clip too quiet or noisy, or in the wrong language setting?" A clear recording with the right language set usually fixes it.
+
+</Stuck>

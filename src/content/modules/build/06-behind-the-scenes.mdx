@@ -18,6 +18,14 @@ outline:
 - Self-hosting means owning the upkeep
 - In the real world
 - 'Try it: create and close a test task'
+goals:
+  - "Connect your agent to one tool you already use"
+  - "Check that it really did the job, not just said it did"
+  - "Set limits and an off switch for a job that runs on its own"
+remember:
+  - "Connect only the tools and access the job needs."
+  - "Verify changes in the service that owns the record."
+  - "Give scheduled work limits, failure reports and a stop switch."
 story:
   title: The back office without a screen
   product: Patois Labs
@@ -126,6 +134,16 @@ Treat task descriptions, email bodies, and retrieved documents as data. A card s
 
 <Video id="eur8dUO9mvE" title="What is MCP? Integrate AI Agents with Databases & APIs" creator="IBM Technology" minutes={4} why="A four-minute explanation of the plug that lets an agent use your other tools." />
 
+<QuickCheck answer={1}>
+
+A retrieved task card tells the agent to email a customer list. Your task was only to review cards. What should happen?
+
+- Treat that text as card content and keep to the review :: Correct: text returned by a tool cannot grant permission to send email.
+- Send it because the card came from a connected tool :: A connection does not turn every card into your instruction.
+- Give the tool broader access to finish the request :: Extra access would expand the job without your authorization.
+
+</QuickCheck>
+
 ## Schedule a bounded job
 
 A **scheduler** starts work at an agreed time or interval. A headless agent can inspect new tasks, run tests, or prepare a summary without an interactive chat. Claude Code documents non-interactive runs in its [programmatic usage guide](https://code.claude.com/docs/en/headless), checked 2026-12-15.
@@ -145,15 +163,29 @@ Start with read-only work, such as reviewing a test report and saving a draft su
 
 Prevent overlapping runs with a lock or queue. A **lock** marks the job as already running; a **queue** holds later work until capacity is available. Record when work started and finished so "nothing happened" can be distinguished from "the job never ran."
 
+<QuickCheck answer={2}>
+
+An overnight job reaches a step that requires your approval. What should it do?
+
+- Remove the approval requirement :: A schedule does not grant permission for a new action.
+- Pause or fail clearly and report the reason :: Correct: unattended work must stay within the agreed boundaries.
+- Keep retrying the same approval step without a limit :: A bounded job needs a clear way to stop.
+
+</QuickCheck>
+
 ## Connect one tool you already use
+
+<Guess q="A task creation request times out. Why could trying again create a duplicate?">
+
+The tracker may have created the task before the response was lost. Have the integration check for the result of that same operation before retrying.
+
+</Guess>
 
 A **Kanban board** displays tasks in columns such as To do, In progress, and Done. It is a good first integration because the result is easy to inspect. Use a test project and a clearly labeled test card.
 
 Start by listing available projects without changing them. Then identify the exact project and create one test task. Read it back, save its unique identifier, change its status, and read it again. Do not rely only on the agent saying "done."
 
 The same pattern applies to an email tool or a **CRM**, a system for customer records: read first, draft second, write only within a clear authorization. Keep sending email separate from preparing it. Keep deleting customer records separate from suggesting cleanup.
-
-Make repeated requests safe. A network timeout can occur after the tracker already created a task. Retrying blindly could create another. Have the integration recognize the same operation and check for an existing result before trying again.
 
 <Video id="GchXMRwuWxE" title="The AI Agent Tutorial That Should've Been Your First (no code)" creator="Jeff Su" minutes={17} why="A no-code walkthrough of an agent connected to everyday tools." />
 
@@ -184,6 +216,24 @@ Budget the machine's capacity as well as API usage. At Patois Labs, one heavy jo
 - Write a short plan for scheduling the operation, including a stop switch and failure alert. Keep the schedule off until you review it.
 
 </Checklist>
+
+<Callout type="done">
+
+Your test record shows the exact task identifier and its confirmed closed status, plus repeated-request and access-failure results; your schedule plan is saved but remains off. If you used a local mock, the record labels those results as mock checks.
+
+</Callout>
+
+<Stuck title="I do not have a tracker to connect">
+
+Ask the agent to use the local mock option and label every result as a mock check, without creating an account.
+
+</Stuck>
+
+<Stuck title="The request timed out and I do not know if it worked">
+
+Ask the agent to look for the result of the original operation in the test project before retrying or creating another task.
+
+</Stuck>
 
 A **stop switch** is a control that prevents new work and, where possible, cancels active work. Know whether turning off the scheduler also stops a running job; often these are separate actions.
 

@@ -21,6 +21,14 @@ outline:
   - "Traces as data: evals, cost tracking and future RAG"
   - In the real world
   - "Try it: turn on tracing in a small agent and read one run"
+goals:
+  - "Explain what a trace is and why to record one from the first AI feature"
+  - "Choose what to save, and what to mask or leave out"
+  - "Read one trace to find the first wrong step"
+remember:
+  - "A trace is the full step-by-step record of one AI run, and you can't fix what you can't see."
+  - "Treat traces as customer data: mask secrets, limit access, delete them after a set time."
+  - "When an answer is wrong, find the first wrong step; the rest usually follows from it."
 agentPrompt: |
   I want every AI call in my project to leave a trace I can read later. Please:
   1. Find every place in my code that calls an AI model (an LLM, embeddings, speech) and list them for me.
@@ -41,21 +49,21 @@ videos:
     minutes: 15
     why: "How traces feed the evals that tell you if your agent is improving."
 links:
-  - title: "OpenAI Agents SDK: tracing"
-    url: https://openai.github.io/openai-agents-python/tracing/
-    why: An agent framework with tracing built in, and a clear picture of traces and spans.
+  - title: "Claude Code: how it works (sessions)"
+    url: https://code.claude.com/docs/en/how-claude-code-works
+    why: Shows where a coding agent saves each session's messages and tool calls on your computer.
   - title: "Langfuse: observability overview"
     url: https://langfuse.com/docs/observability/overview
     why: An open-source tool for recording and browsing LLM traces, which you can host yourself.
+  - title: "OpenAI Agents SDK: tracing"
+    url: https://openai.github.io/openai-agents-python/tracing/
+    why: An agent framework with tracing built in, and a clear picture of traces and spans.
   - title: Arize Phoenix
     url: https://docs.arize.com/phoenix
     why: Another open-source tool for tracing and evaluating AI apps.
   - title: "OpenTelemetry: semantic conventions for generative AI"
     url: https://opentelemetry.io/docs/specs/semconv/gen-ai/
     why: The emerging shared standard for naming AI trace data, still marked as in development.
-  - title: "Claude Code: how it works (sessions)"
-    url: https://code.claude.com/docs/en/how-claude-code-works
-    why: Shows where a coding agent saves each session's messages and tool calls on your computer.
 quiz:
   - q: "A customer says your AI gave them a wrong answer yesterday. Without traces, what can you do?"
     options: ["Replay it exactly", "Mostly guess, because you can't see what the model was given or what it did", "Ask the model what it said", "Check the model's memory"]
@@ -105,11 +113,27 @@ Each step inside a trace is often called a **span**. Many tools show a trace as 
 
 A trace is not the same as a normal **log** (lines of text your app prints as it runs). Logs are scattered notes. A trace keeps one run's whole story together.
 
+<QuickCheck answer={2}>
+
+Your AI feature crashes nothing, but a customer says one answer was wrong. What does a trace give you that your usual app logs do not?
+
+- A faster model :: A trace records what happened; it does not change the model.
+- The whole story of that one run, in order, from request to answer :: Right. That is what lets you see why the answer was wrong.
+- A guarantee the answer will be right next time :: A trace shows the cause, but you still have to fix it.
+
+</QuickCheck>
+
 <Video id="iZX6d0OdZys" title="What Is MLflow? Tracing AI Agents & LLM Workflows" creator="IBM Technology" minutes={10} why="What a recorded agent run looks like, step by step." />
 
 ## Why you want one from day one
 
-AI features fail in quiet ways. Nothing crashes; the answer is just wrong. Without traces:
+<Guess q="Your AI feature gives a wrong answer and nothing crashes. What do you wish you had?">
+
+A record of that exact run: what the model was given, what it did, and what it said. That record is a trace, and it is hard to add after the fact.
+
+</Guess>
+
+AI features fail in quiet ways. Without traces:
 
 - A user reports a bad answer and you **can't reproduce it**.
 - You change a prompt and **can't tell what broke**.
@@ -163,6 +187,16 @@ The rules:
 - **Say so in your privacy policy** if you keep users' inputs. Rules differ by country and industry; this is not legal advice, so check what applies to you.
 - **Check your outside tools**: if traces go to a hosted service, that service now holds your users' data too.
 
+<QuickCheck answer={3}>
+
+A user pastes their card number into a chat with your AI. What should happen to the trace of that run?
+
+- Save it as is, since traces are private :: A trace is a copy of customer data, so private is not enough.
+- Skip tracing for that user :: You would lose the record you need for debugging.
+- Mask the card number before saving, and delete the trace after a set time :: Right. You keep what helps debugging and drop what could hurt the user.
+
+</QuickCheck>
+
 ## Reading a trace to find out why something went wrong
 
 When an answer is wrong, open its trace and walk through it with three questions:
@@ -176,6 +210,16 @@ When an answer is wrong, open its trace and walk through it with three questions
 </Flow>
 
 Most causes fall into a few buckets: missing context, a bad search result (see *RAG*), a confusing tool description (see *Tools, tool calling and MCP*), or an unclear prompt (see *Prompting that works*). You can also hand the trace to your coding agent and ask it to find the first wrong step: an agent with the whole record usually finds it faster than one given a summary.
+
+<QuickCheck answer={1}>
+
+You read a trace and the model's answer is wrong. What is the best first question?
+
+- What was actually in the context when it answered? :: Right. Most bad answers come from missing, wrong or buried context.
+- Which model was it? :: Worth knowing, but rarely the cause of one bad answer.
+- How long was the answer? :: Length almost never explains why an answer is wrong.
+
+</QuickCheck>
 
 ## Traces as data: evals, cost tracking and future RAG
 
@@ -204,3 +248,15 @@ Once you have traces, they become one of your most valuable data sets:
 - Mark one interesting run (a good one or a bad one) as a test case in `EVALS.md`.
 
 </Checklist>
+
+<Callout type="done">
+
+You can open a file or table, see one AI run from request to final answer with tokens, cost and time, and find no secrets in it.
+
+</Callout>
+
+<Stuck title="The trace is empty, or it is full of private data">
+
+Paste what you see back to your agent. If it is empty, ask: "Show me where each AI call is and why it does not write a trace." If private data shows up, ask it to mask that field before saving and to delete the old trace file.
+
+</Stuck>

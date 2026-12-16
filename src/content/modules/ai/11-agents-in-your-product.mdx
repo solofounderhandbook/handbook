@@ -17,6 +17,14 @@ outline:
   - Agents talking to agents need one owner
   - In the real world
   - "Try it: choose one design and measure it"
+goals:
+  - "Choose between a single call, a fixed workflow and an agent for one feature"
+  - "Name what a framework would do for you, and what stays your job"
+  - "Test a simple design and keep it unless an agent clearly does better"
+remember:
+  - "Start with a single call or a fixed workflow; add an agent only when the next step depends on what it finds."
+  - "Keep limits on steps, time and spending in code, for the whole job."
+  - "Test every design on the same inputs, and keep the simplest one that passes."
 videos:
   - title: Building more effective AI agents
     url: https://www.youtube.com/watch?v=uhJJgc-0iTQ
@@ -109,6 +117,16 @@ Write down the uncertainty you expect the agent to handle. "AI makes it smarter"
 
 </Callout>
 
+<QuickCheck answer={3}>
+
+Your feature turns a customer email into a short summary. Which design fits best?
+
+- A team of agents that debate the summary :: That is a lot of moving parts for one simple task.
+- A general agent with access to the whole computer :: It adds risk and cost, and the task does not need it.
+- A single call to the model :: Right. One request and one answer is enough, and easiest to test.
+
+</QuickCheck>
+
 ## What frameworks give you
 
 A **framework** or **SDK** (software development kit) is a ready-made library that handles the plumbing of an agent: the loop, the tool calls, saving progress, recording what happened. You still write the parts that make it your product.
@@ -141,7 +159,23 @@ Each option takes a different share of the work:
 
 Ask your agent to build one small example, show where errors go, and demonstrate how it stops. Don't choose from a feature list alone.
 
+<QuickCheck answer={1}>
+
+Your feature lets customers ask questions about their own documents. Does it need a tool that runs commands on your server?
+
+- No, because it only needs to read and search their documents :: Right. Give an agent only the tools the job needs.
+- Yes, so the agent can fix any problem it meets :: More power means more that can go wrong, and the job does not call for it.
+- Yes, but only if the prompt asks it to be careful :: A prompt is a request. Limits belong in the tools themselves.
+
+</QuickCheck>
+
 ## A small custom loop is a real option
+
+<Guess q="Your prompt says do not loop forever. Why might the agent loop forever anyway?">
+
+A prompt is a suggestion the model can miss. A counter in your code that ends the loop is a rule, so keep the checks in code.
+
+</Guess>
 
 A **loop** is code that repeats until something tells it to stop. You can write a small agent loop without any framework:
 
@@ -154,8 +188,6 @@ A **loop** is code that repeats until something tells it to stop. You can write 
 
 </Flow>
 
-Keep those checks in code. A prompt that says "don't loop forever" is a suggestion. A counter that ends the loop is a rule.
-
 The trade-off: a custom loop has no unfamiliar machinery, but you own everything it's missing, like timeouts, repeated calls, saved progress, logging and failures. When those pieces start to outweigh the loop itself, a framework may save you work. Let a real need trigger that switch.
 
 ## Agents talking to agents need one owner
@@ -167,6 +199,16 @@ Some designs split a task across several agents: one researches, one drafts, one
 - **Stop on repeats.** If the same task and result come around again with no progress, stop and report what's blocking it.
 - **No double actions.** Give each job an ID so the same email or order can't be sent or created twice.
 - **People still approve consequential actions.** Several agents agreeing is not the user's permission.
+
+<QuickCheck answer={2}>
+
+A writer agent and a reviewer agent keep sending a draft back and forth. What is the best fix?
+
+- Give each agent a longer memory :: More memory does not tell them when to stop.
+- Add one controller that decides when the job is done, plus a limit on the whole job :: Right. Someone must own "done," and the limit belongs in code.
+- Add a third agent to referee :: Another agent adds more back and forth, not an end.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -185,6 +227,18 @@ Some designs split a task across several agents: one researches, one drafts, one
 - Record answer quality, tool calls, time and any real paid usage. Label results from fake tools clearly.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a small local version that passes your five tests, and a short note saying which design you kept and why.
+
+</Callout>
+
+<Stuck title="The agent version is slower and no better than the simple one">
+
+That is a real result. Ask your coding agent: "Run the same test inputs on the fixed workflow and compare quality, time and tool calls." If the workflow passes, keep it.
+
+</Stuck>
 
 Use the same test inputs for every design. If a fixed workflow passes and an agent only adds delay, keep the workflow.
 

@@ -17,6 +17,14 @@ outline:
   - Test on the devices your customers use
   - In the real world
   - "Try it: write an upgrade trigger"
+goals:
+  - Time the task that keeps you waiting
+  - Try running slow jobs overnight before buying hardware
+  - Decide what would make new hardware worth buying
+remember:
+  - Start with the computer you own.
+  - Choose hardware for a measured problem.
+  - Test on the devices your customers use.
 story:
   title: Moving the long test sweep
   product: The Strix Halo
@@ -59,12 +67,12 @@ videos:
     creator: NetworkChuck
     why: A beginner-friendly look at running a model on your own computer.
 links:
-  - title: Ollama
-    url: https://ollama.com
-    why: Free tool to run models on your own machine.
   - title: LM Studio
     url: https://lmstudio.ai
     why: A friendly app for downloading and chatting with local models.
+  - title: Ollama
+    url: https://ollama.com
+    why: Free tool to run models on your own machine.
   - title: "Tailscale: what is it"
     url: https://tailscale.com/kb/1151/what-is-tailscale
     why: Reach a home server from anywhere.
@@ -80,7 +88,11 @@ That desktop was a **bottleneck**: the one part of a job that limits how fast th
 
 ## Start with the computer you have
 
-You can begin with a laptop that runs your editor, browser and the tools your project needs. A coding agent using a hosted model sends its AI work to an outside service. Your computer still runs commands, builds and tests, but it does not need to run that model itself.
+<Guess q="Does using a hosted coding agent mean your laptop must run the AI model?">
+
+No. The outside service runs the model, while your computer still runs project commands, builds and tests. Start by checking whether your current computer handles those tasks comfortably.
+
+</Guess>
 
 That distinction matters. Buying AI hardware is a different decision from buying a development computer. The [Local AI lesson](/learn/local-ai) covers model memory, graphics cards and other AI-specific choices. Here, the question is what lets you build and check your product comfortably.
 
@@ -125,6 +137,16 @@ A mini PC describes a size, not a performance class. Some are suitable for light
 
 Choose the operating system your tools and target platform need. Linux is a useful home for unattended services. Windows may be the right daily environment for a Windows desktop app. Apple-platform builds need access to Apple's supported tooling. Check the exact build and testing requirements before buying anything.
 
+<QuickCheck answer={2}>
+
+You like the size of a mini PC. What should decide whether it suits your project?
+
+- Its size alone :: Small boxes can have very different capabilities.
+- The task, software support and maintenance it needs :: Right, choose the machine for the work it must do.
+- Whether another founder owns one :: Their workloads may differ from yours.
+
+</QuickCheck>
+
 ## Give overnight work a safe home
 
 **CI**, continuous integration, runs repeatable checks on changes. You can run those checks on your own hardware through a scheduled command or a self-hosted automation runner. GitHub describes the runner approach in its [self-hosted runner documentation](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners).
@@ -147,6 +169,16 @@ Set a timeout so a stuck job cannot run indefinitely. Use test data and separate
 Your laptop can do overnight work too, but it must stay awake and have appropriate power and ventilation. A dedicated server avoids taking background jobs with you when you close your laptop. It still needs updates, backups and a plan for power or network failures.
 
 Local execution does not remove outside charges. An overnight suite that repeatedly calls a paid AI API can still spend money. Prefer mock responses, which stand in for real service responses, for routine checks. Reserve paid calls for approved tests that need the real service.
+
+<QuickCheck answer={3}>
+
+Your overnight tests run at home but call a paid AI service. How should routine checks avoid unnecessary charges?
+
+- Assume owning the computer makes every call free :: Local execution does not remove outside service charges.
+- Give every test production credentials :: Those credentials add risk and do not reduce charges.
+- Use mock responses and reserve real calls for approved tests :: Right, stand-in responses keep routine checks from making paid calls.
+
+</QuickCheck>
 
 ## Test on the devices your customers use
 
@@ -174,3 +206,21 @@ Choose devices from customer needs. You do not need a drawer full of flagship ph
 </Checklist>
 
 If overnight tests are the real need, run one safe overnight trial before shopping. A clear result from the computer you own is a better starting point than a speculative equipment list.
+
+<Callout type="done">
+
+Your note shows the measured task before and after a software or scheduling change, plus a specific condition that would justify an upgrade.
+
+</Callout>
+
+<Stuck title="The resource readings do not make sense to me">
+
+Ask: "Explain what the processor, memory and storage readings show during this task in plain words, and what remains uncertain."
+
+</Stuck>
+
+<Stuck title="The agent recommends buying before measuring">
+
+Ask: "Measure the slow task on my current machine and try a scheduling change before recommending hardware."
+
+</Stuck>

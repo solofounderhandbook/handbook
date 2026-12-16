@@ -11,6 +11,23 @@ productTypes: []
 story:
   title: "One small box, a whole back office"
   product: "The Strix Halo"
+outline:
+  - "The story: one small box, a whole back office"
+  - Do you even need one?
+  - The hardware options
+  - Windows, Linux or dual boot?
+  - What one box can run
+  - Context on a home machine
+  - Setting one up
+  - In the real world
+goals:
+  - Decide which work to try on a local model
+  - Choose a model that fits your available memory
+  - Ask your agent to help you run a model locally
+remember:
+  - Try a model on hardware you own before buying.
+  - Loaded models and their context share memory.
+  - Queue heavy jobs and compare results on real tasks.
 agentPrompt: |
   I'm thinking about running AI models on my own hardware. Ask me one question at a time:
   1. What I want to run locally (chat, coding help, embeddings, speech, tests) and why (cost, privacy, unlimited use).
@@ -28,6 +45,15 @@ videos:
     creator: "Level1Techs"
     why: "A hands-on look at AMD's Strix Halo developer workstation and how it compares with NVIDIA's DGX Spark."
 links:
+  - title: "LM Studio"
+    url: "https://lmstudio.ai/"
+    why: "A friendly desktop app for finding and chatting with local models."
+  - title: "Ollama"
+    url: "https://ollama.com/"
+    why: "The easiest way to download and run open models."
+  - title: "Tailscale"
+    url: "https://tailscale.com/"
+    why: "A private network so you can reach your server from anywhere, free for personal use."
   - title: "AMD Strix Halo vs Nvidia DGX Spark (The Register)"
     url: "https://www.theregister.com/2025/12/25/amd_strix_halo_nvidia_spark/"
     why: "A readable head-to-head of the two 128 GB mini machines."
@@ -37,18 +63,9 @@ links:
   - title: "Mac Studio tech specs (Apple)"
     url: "https://support.apple.com/128107"
     why: "Memory and bandwidth for the M5 Max and M5 Ultra models (checked 2026-12-15)."
-  - title: "Ollama"
-    url: "https://ollama.com/"
-    why: "The easiest way to download and run open models."
-  - title: "LM Studio"
-    url: "https://lmstudio.ai/"
-    why: "A friendly desktop app for finding and chatting with local models."
   - title: "llama.cpp"
     url: "https://github.com/ggml-org/llama.cpp"
     why: "The engine under many local tools; what we run on our server."
-  - title: "Tailscale"
-    url: "https://tailscale.com/"
-    why: "A private network so you can reach your server from anywhere, free for personal use."
 quiz:
   - q: "What mostly decides whether a model will run on your machine at all?"
     options: ["The processor's speed", "How much memory is available for the model", "Your internet connection", "The operating system"]
@@ -127,6 +144,12 @@ Prices for all of these have climbed; check current listings before you plan a b
 
 ## What one box can run
 
+<Guess q="What might happen if you start two heavy jobs on the same graphics card?">
+
+Both jobs can slow down or crash. Queue heavy work so the jobs do not compete for the same card.
+
+</Guess>
+
 A single 128 GB machine can comfortably run several of these at once:
 
 - **Chat and coding models** through llama.cpp, Ollama or LM Studio, often with an OpenAI-compatible address so your apps and agents can use them like a cloud API.
@@ -138,8 +161,17 @@ A single 128 GB machine can comfortably run several of these at once:
 The honest limits we hit:
 
 - **Big dense models are slow.** Our 27-billion-parameter coding model writes about 7 tokens per second. A mixture-of-experts model with 4 billion active parameters writes about 72. That gap shapes what you run interactively and what you leave for overnight.
-- **One heavy job per graphics card.** Two big jobs sharing one card both get slow, or crash. We queue them.
 - **Memory is shared.** Every model you keep loaded takes memory away from the others.
+
+<QuickCheck answer={1}>
+
+A model fits when it runs alone. What should you consider before keeping other models loaded too?
+
+- The memory already used by the other models :: Right, every loaded model takes memory away from the others.
+- Only how many model files are downloaded :: Downloaded files are not the same as models loaded in memory.
+- Whether the server has a screen attached :: A screen does not resolve competition for model memory.
+
+</QuickCheck>
 
 ## Context on a home machine
 
@@ -155,6 +187,16 @@ Small models and small windows change how you use them:
 
 - **The agent compacts more often.** When the window fills, the tool summarizes and starts over, and each summary loses detail. A small window means more summaries and a weaker working memory.
 - **Test it, don't guess.** Run the same task with your local model and a cloud model, and compare with an eval (see *Evals from day one*). The numbers tell you which jobs can stay local.
+
+<QuickCheck answer={2}>
+
+You want to move a summary task to your local model. How should you decide whether it is good enough?
+
+- Judge only how quickly words appear :: Speed alone does not show whether the summary is useful.
+- Compare local and cloud results on the same task :: Right, a comparison gives you evidence for this job.
+- Assume a shorter prompt guarantees a correct answer :: A smaller task still needs its results checked.
+
+</QuickCheck>
 
 ## Setting one up
 
@@ -173,6 +215,24 @@ The path we followed, in plain steps (your agent can walk you through each one):
 </Flow>
 
 <Video id="Wjrdr0NU4Sk" title="host ALL your AI locally" creator="NetworkChuck" minutes={25} why="An energetic, beginner-friendly walkthrough of running models and a chat interface at home. Some steps have changed since it was made; the ideas haven't." />
+
+<Callout type="done">
+
+Your chosen model answers a local chat prompt, and your notes record what you tested and which setup steps remain.
+
+</Callout>
+
+<Stuck title="The model will not load">
+
+Paste the error back and ask: "Check available memory and help me choose a smaller model that fits this machine."
+
+</Stuck>
+
+<Stuck title="My laptop cannot reach the model on the server">
+
+Ask: "Check that the model service is running and that my laptop has authorized private access; keep the service off the public internet."
+
+</Stuck>
 
 ## In the real world
 

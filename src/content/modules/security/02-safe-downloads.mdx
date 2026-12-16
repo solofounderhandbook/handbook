@@ -16,6 +16,14 @@ outline:
   - "Packages too: typos, new names and install scripts"
   - In the real world
   - "Try it: have your agent review one repo"
+goals:
+  - "Spot the warning signs of a fake repo or package"
+  - "Find a tool's official link instead of trusting a search result"
+  - "Ask your agent to read a repo and give a verdict before anything is installed"
+remember:
+  - "Anyone can publish code under any name, so check who published it."
+  - "Have the agent read a repo, never run it, before you trust it."
+  - "Ask before any new package is added, and check its spelling."
 agentPrompt: |
   I want to use this repo or package: <paste the link or name>. Before installing or running anything, please review it. Do not run any of its code or install scripts during the review.
   1. Confirm it is the official project: compare the owner, name and link with the project's own website or documentation, and look for look-alike copies.
@@ -86,6 +94,12 @@ What they want is usually what's on your computer: API keys in `.env` files, clo
 
 ## Quick checks before you trust a repo
 
+<Guess q="A repo has thousands of stars. Does that prove it is safe?">
+
+No. Stars can be faked, and attackers do fake them. Look for years of history and real people fixing real problems.
+
+</Guess>
+
 Five things you can check in two minutes on the repo's page:
 
 | Check | Healthy sign | Warning sign |
@@ -99,6 +113,16 @@ Five things you can check in two minutes on the repo's page:
 Then the most important check: **find the link from the official source**. Go to the tool's own website or documentation and follow its GitHub link, rather than trusting a search result or a link in a video comment.
 
 For a deeper check, **OpenSSF Scorecard** (a free tool from the Open Source Security Foundation) scores a project's security habits, like whether it reviews changes and pins its dependencies.
+
+<QuickCheck answer={1}>
+
+A repo was created two weeks ago. It has 5,000 stars, but almost no issues and no forks. What should you think?
+
+- It looks suspicious, because real popularity brings issues and forks :: Right. Fake stars are cheap, and real use leaves other traces.
+- It must be great, because 5,000 people starred it :: Stars alone prove nothing.
+- It is safe, because it is new and fresh :: New means no track record, not safety.
+
+</QuickCheck>
 
 ## Let your agent inspect it first
 
@@ -120,6 +144,16 @@ The agent should **read** the code, never run it. Installing or running it to "s
 
 </Callout>
 
+<QuickCheck answer={2}>
+
+To save time, your agent offers to install an unknown tool in a scratch folder and "see what it does." What do you say?
+
+- Yes, a scratch folder makes it safe :: Install scripts can still read keys and files elsewhere on your computer.
+- No: read the code first, and only run it once the verdict says it's safe :: Right. Reading is safe, and running is the risky step.
+- Yes, but only on weekends :: The day doesn't matter. Running unknown code is the risk.
+
+</QuickCheck>
+
 ## Packages too: typos, new names and install scripts
 
 Your agent adds packages all the time, often without asking. Three habits keep that safe:
@@ -129,6 +163,16 @@ Your agent adds packages all the time, often without asking. Three habits keep t
 - **Know about install scripts.** In npm, packages can run scripts on install. Your agent can tell you which packages do, and you can ask it to install with scripts turned off where the project allows.
 
 On GitHub, turn on **Dependabot** alerts and **dependency review**, which flag new and outdated packages with known problems. Add a line to your agent's rules file: *"Ask me before adding any new dependency, and tell me why it's needed."*
+
+<QuickCheck answer={3}>
+
+Your agent "found" a package with 40 downloads that solves a very narrow problem. What do you do?
+
+- Let it install, since the agent chose it :: Agents sometimes suggest packages that are new, wrongly spelled or made up.
+- Install it, but turn off your internet first :: That doesn't help once your keys are on the machine.
+- Ask why it's needed, check the package page, and prefer a well-known option :: Right. A tiny, new package deserves a look before it gets in.
+
+</QuickCheck>
 
 ## In the real world
 
@@ -147,3 +191,21 @@ On GitHub, turn on **Dependabot** alerts and **dependency review**, which flag n
 - Add the "ask before adding any dependency" line to your rules file, so every future package gets the same check.
 
 </Checklist>
+
+<Callout type="done">
+
+Your agent gave a written verdict (safe, use with care, or don't use) with reasons, and nothing from the repo has been installed or run yet.
+
+</Callout>
+
+<Stuck title="The agent says it can't open the repo or read its files">
+
+Paste back: "Look at the repo's page and file list online without cloning or installing it, and tell me what you can and can't see."
+
+</Stuck>
+
+<Stuck title="The verdict is 'use with care' and I don't know what to do">
+
+Ask: "What exact thing worries you, in one sentence, and is there a well-known alternative that avoids it?" If you can't get a clear answer, pick the alternative.
+
+</Stuck>

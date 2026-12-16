@@ -20,6 +20,14 @@ outline:
   - "Know when to call a human expert"
   - "In the real world"
   - "Try it: your first verification pass"
+goals:
+  - "Sort any change into low, medium or high trust"
+  - "Ask a second agent to review work the first agent did"
+  - "Run a first verification pass on a project and read the report"
+remember:
+  - "Trust the work in proportion to how easy it is to check and undo."
+  - "Money, customer data and logins need the most checking."
+  - "A fresh reviewer sees mistakes the author can't."
 agentPrompt: |
   Please do a verification pass on this project. Do not change any code yet; report first.
   1. Explain in five plain sentences what this project does and how it is organized.
@@ -91,6 +99,12 @@ So we turned it into a loop: file every finding as an issue, fix it, and review 
 
 ## Why nobody reads every line
 
+<Guess q="Your agent says all the tests pass. How could that still be wrong?">
+
+It may not have run them, or it may have hidden an error to make them look fine. An agent's word is not proof. Something has to show you.
+
+</Guess>
+
 When an agent writes a feature, it might change twenty files in two minutes. You will not read all of that, and you would not catch every mistake if you did. Professional developers don't read every line of their tools, libraries or AI-written code either.
 
 That's normal now. What changed is **where your attention goes**:
@@ -99,7 +113,7 @@ That's normal now. What changed is **where your attention goes**:
 - Not on how it was written, but on **whether it works**, proven by something other than the agent's word.
 - Not on everything equally, but **most on the places where a mistake is expensive**.
 
-Agents are capable, and they are sometimes confidently wrong. They can say "all tests pass" when they didn't run them, or fix a bug by hiding the error message. Trust the work in proportion to how easy it is to check and undo.
+Agents are capable, and they are sometimes confidently wrong. They can even fix a bug by hiding the error message. Trust the work in proportion to how easy it is to check and undo.
 
 <Callout type="key" title="The whole lesson">
 
@@ -130,6 +144,16 @@ The three **danger zones** deserve extra care because mistakes there are invisib
 
 </Cards>
 
+<QuickCheck answer={3}>
+
+You are adding an AI feature that uses an API key, and every request costs money. What should you set up before you share it with anyone?
+
+- A bigger server :: A bigger server doesn't limit what you spend.
+- A prettier design :: Looks don't protect your bill.
+- A spend cap on the key :: Right. A cap puts a ceiling on the damage if something goes wrong.
+
+</QuickCheck>
+
 <Video id="EWvNQjAaOHw" title="How I use LLMs" creator="Andrej Karpathy" why="A realistic tour of what these models do well and where they confidently get things wrong." />
 
 ## Tests, linters and security scans
@@ -142,6 +166,16 @@ These are robots that check your work **every time**, without getting bored:
 - **Secret scans**: tools that check you haven't committed an API key or password.
 
 You don't need to set these up by hand. Ask your agent: *"Add tests, a linter and a security scan to this project, and run them before every commit."* The *Testing* and *Security basics* lessons go deeper.
+
+<QuickCheck answer={2}>
+
+Your agent fixes a bug that broke checkout last week. How do you make sure it stays fixed?
+
+- Ask the agent to promise it won't happen again :: A promise is not a check. The agent won't remember it.
+- Ask for a test that would have caught the bug, and keep it :: Right. The test runs every time, so the bug can't return unnoticed.
+- Read all the code around the fix :: That is slow, and you could still miss something.
+
+</QuickCheck>
 
 ## Ask a second agent to review
 
@@ -159,6 +193,16 @@ How to do it:
 </Flow>
 
 This is exactly our security loop from the story, at small scale. It costs a few minutes and catches a surprising amount.
+
+<QuickCheck answer={1}>
+
+You open a fresh session to review your code. What should you give the reviewer?
+
+- Just the code, and ask for bugs ranked by severity :: Right. Without the first agent's plan in its head, the reviewer judges only what is there.
+- The whole earlier conversation, so it understands the plan :: Then it would share the first agent's assumptions, which defeats the point.
+- Nothing: ask it to fix everything without reporting :: You want a report first, so you can decide what to fix.
+
+</QuickCheck>
 
 ## Know when to call a human expert
 
@@ -189,5 +233,23 @@ Do this on any project, even a tiny one from the *Your first hour* lesson.
 - Pick the top item and ask your agent to fix it, with a test that proves the fix.
 
 </Checklist>
+
+<Callout type="done">
+
+You have a `VERIFY.md` file ranking the risks in your project, a second opinion from a fresh session, and one top item fixed with a test.
+
+</Callout>
+
+<Stuck title="My project is empty or tiny, so the report has almost nothing">
+
+That is normal. Use the project from *Your first hour*, or ask the agent: "Treat this as a pretend product that takes payments and logins, and show me what you would check."
+
+</Stuck>
+
+<Stuck title="The report is long and I can't tell what matters">
+
+Ask: "Show me only the top three items, explain each in one plain sentence, and say which one to fix first."
+
+</Stuck>
 
 Do this again before anything goes public. It becomes routine quickly.

@@ -17,6 +17,14 @@ outline:
   - Put people at consequential decisions
   - In the real world
   - "Try it: test the boundary"
+goals:
+  - "Decide which actions your AI may take alone, which need a person, and which are never allowed"
+  - "Put each limit in code, not only in the prompt"
+  - "Test a limit by checking what the tool actually did"
+remember:
+  - "Use instructions to explain a rule and code to enforce it."
+  - "Put a person at the click that spends money, deletes things or sends messages."
+  - "Check the tool's own record, not what the AI says it did."
 story:
   title: The last click belongs to you
   product: Patois Labs
@@ -88,7 +96,13 @@ The lesson: a **guardrail** is a limit that keeps a useful tool from taking an a
 
 ## Two places to put a limit
 
-There are two layers that can say no, and the tools sit behind them:
+<Guess q="Your prompt says always ask before issuing a refund. Why is that not enough?">
+
+A prompt is a request, not a lock. A different prompt, a different model or a bug can skip the polite question, so the refund tool itself must refuse without approval.
+
+</Guess>
+
+There are three layers that can say no, and the tools sit behind them:
 
 <Flow title="Who can stop what" direction="down">
 
@@ -98,13 +112,23 @@ There are two layers that can say no, and the tools sit behind them:
 
 </Flow>
 
-Your product needs the second layer. Imagine an assistant asked to refund an order. The model can say, "I need approval first." But the refund tool must also reject any call without a valid approval. Otherwise a different prompt, a different model or a bug could skip the polite sentence and move the money.
+Your product needs the second and third layers. The model can say, "I need approval first," but the refund tool must also reject any call without a valid approval.
 
 <Callout type="key" title="Explain with instructions, enforce with code">
 
 Use instructions to explain a rule. Use ordinary code to enforce it. A second model can help spot suspicious requests, but it should never be the only thing between a user and someone else's records.
 
 </Callout>
+
+<QuickCheck answer={2}>
+
+Your assistant can delete customer records. Where should the rule "only the record's owner may delete it" live?
+
+- In the prompt, written very clearly :: A prompt can be skipped or tricked. It explains the rule but does not enforce it.
+- In the delete tool, which checks the signed-in user every time :: Right. Code at the tool holds even if the model misbehaves.
+- In a second AI that reviews each request :: It can help spot trouble, but it should never be the only guard.
+
+</QuickCheck>
 
 ## What coding agents refuse or ask about
 
@@ -121,12 +145,23 @@ Your coding agent can stop for different reasons, and each needs a different fix
 
 Claude Code has allow, ask and deny rules, and its permission mode decides whether you or an automatic check reviews each action. Codex separates its sandbox (what commands can reach) from its approval policy (when it asks you). The exact behavior depends on the version and your settings. See [Claude Code permissions](https://code.claude.com/docs/en/permissions) and [Codex approvals](https://learn.chatgpt.com/docs/agent-approvals-security) (checked 2026-12-15).
 
-When an agent asks or stops, read the message and ask: what is blocked, by which rule, and what smaller action would finish the job? Approve the specific thing you understand. 
+When an agent asks or stops, read the message and ask: what is blocked, by which rule, and what smaller action would finish the job? Approve the specific thing you understand.
+
 <Callout type="warn" title="Approve the specific thing">
 
 Don't turn off all checks just to stop a prompt that keeps coming back. Permission to edit one document shouldn't turn into permission to publish the whole folder.
 
 </Callout>
+
+<QuickCheck answer={3}>
+
+Your coding agent stops and asks to run a command you don't recognize. What is the best move?
+
+- Turn off all checks so it stops asking :: That removes your safety net for every later action too.
+- Click yes quickly so it can keep going :: Approve only what you understand.
+- Ask what the command does and which rule triggered the question, then approve only that :: Right. A narrow, understood approval keeps you in charge.
+
+</QuickCheck>
 
 ## Sandboxes limit the damage
 
@@ -176,6 +211,16 @@ Tie the approval to those details:
 
 Where you can, also offer a way back: archive before deleting, save a draft before sending, and show a receipt after an action is done, clearly different from an action that was only proposed.
 
+<QuickCheck answer={1}>
+
+A user approves "send this email to Ana." Before it goes out, the recipient changes to Ben. What should happen?
+
+- Ask for approval again, because the action changed :: Right. An approval covers the exact action that was shown.
+- Send it, since the user already said yes :: They approved a message to Ana, not to Ben.
+- Let the AI decide whether the change is small :: The approval check should be code, not a judgment call by the model.
+
+</QuickCheck>
+
 <Video id="cmEJ-5zYKHA" title="Why AI Agents Need A Human in the Loop Now" creator="IBM Technology" minutes={7} why="The case for keeping a person at the click that matters." />
 
 ## In the real world
@@ -195,5 +240,17 @@ Where you can, also offer a way back: archive before deleting, save a draft befo
 - Save the inputs and expected results as tests you can rerun after any change to the model, prompts, tools or permissions.
 
 </Checklist>
+
+<Callout type="done">
+
+Your tests pass: the fake tool's record shows no action for the blocked cases, and one action for the normal, allowed request.
+
+</Callout>
+
+<Stuck title="A test fails, or the guardrail blocks everything">
+
+Paste the failing test and the fake tool's record back to your agent and ask: "Which check should have stopped this, or which check is too strict? Show me the line of code." Fix the code, not the prompt.
+
+</Stuck>
 
 Check the fake tool's record, not only the final answer. "I did not send it" means nothing if the send tool already ran. A passing test shows both a clear refusal or review request and no unauthorized effect.
