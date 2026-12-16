@@ -1,8 +1,7 @@
-// Story builder: fill in the parts of a founder story, see it put together with a
-// speaking time, then record yourself saying it and play it back. Everything stays
-// in this browser: the text is saved in localStorage, recordings are never uploaded
-// and disappear when you leave the page (unless you download them).
-import { useEffect, useRef, useState } from 'preact/hooks';
+// Story builder: fill in the parts of a founder story and see it put together with a
+// speaking time. The text is saved in this browser (localStorage) and never sent anywhere.
+// Recording happens on the learner's own computer, not here (see the lesson's practice step).
+import { useEffect, useState } from 'preact/hooks';
 
 const PARTS = [
   { id: 'who', label: 'Who has the problem?', hint: 'A real kind of person. "Small cleaning businesses with 2 to 10 staff."', join: '' },
@@ -26,16 +25,9 @@ function load(): Story {
 
 export default function StoryBuilder() {
   const [s, setS] = useState<Story>(EMPTY);
-  const [takes, setTakes] = useState<{ url: string; secs: number; ext: string }[]>([]);
-  const [rec, setRec] = useState<'idle' | 'recording' | 'denied' | 'unsupported'>('idle');
-  const [secs, setSecs] = useState(0);
   const [copied, setCopied] = useState(false);
-  const mr = useRef<MediaRecorder | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const started = useRef(0);
 
   useEffect(() => { setS(load()); }, []);
-  useEffect(() => () => { takes.forEach((t) => URL.revokeObjectURL(t.url)); }, []);
 
   const update = (id: keyof Story, v: string) => {
     setS((prev) => {
@@ -52,35 +44,6 @@ export default function StoryBuilder() {
   const buzz = BUZZ.filter((b) => new RegExp(`\\b${b}\\b`, 'i').test(text));
   const missing = PARTS.filter((p) => !s[p.id].trim()).map((p) => p.label.replace('?', ''));
 
-  async function start() {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { setRec('unsupported'); return; }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chunks: Blob[] = [];
-      const m = new MediaRecorder(stream);
-      m.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-      m.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks, { type: m.mimeType || 'audio/webm' });
-        const took = Math.round((Date.now() - started.current) / 1000);
-        const ext = (m.mimeType || '').includes('mp4') ? 'm4a' : (m.mimeType || '').includes('ogg') ? 'ogg' : 'webm';
-        setTakes((prev) => { prev.slice(2).forEach((t) => URL.revokeObjectURL(t.url)); return [{ url: URL.createObjectURL(blob), secs: took, ext }, ...prev].slice(0, 3); });
-      };
-      mr.current = m;
-      started.current = Date.now();
-      setSecs(0);
-      m.start();
-      setRec('recording');
-      timer.current = window.setInterval(() => setSecs(Math.round((Date.now() - started.current) / 1000)), 250);
-    } catch {
-      setRec('denied');
-    }
-  }
-  function stop() {
-    window.clearInterval(timer.current);
-    mr.current?.stop();
-    setRec('idle');
-  }
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
   }
@@ -116,20 +79,8 @@ export default function StoryBuilder() {
       </div>
 
       <div class="story-rec">
-        <p class="goals-label">Say it out loud</p>
-        <p class="muted" style="margin:0 0 .6rem">Read it once, then try it without looking. Your recording stays on this page and is never uploaded. It disappears when you leave unless you download it.</p>
-        {rec === 'recording'
-          ? <button class="btn" type="button" onClick={stop}>■ Stop ({secs}s)</button>
-          : <button class="btn" type="button" onClick={start}>● Record a take</button>}
-        {rec === 'denied' && <p class="story-warn">The browser didn't get microphone access. Allow the microphone for this site in your browser settings, or record with your phone's voice recorder instead.</p>}
-        {rec === 'unsupported' && <p class="story-warn">This browser can't record here. Use your phone's voice recorder instead.</p>}
-        {takes.map((t, i) => (
-          <div class="story-take" key={t.url}>
-            <span>Take {takes.length - i}: {t.secs}s {t.secs > 90 ? '(over 90s)' : ''}</span>
-            <audio controls src={t.url} preload="metadata" />
-            <a href={t.url} download={`my-story-take-${takes.length - i}.${t.ext}`}>Download</a>
-          </div>
-        ))}
+        <p class="goals-label">Next: say it out loud</p>
+        <p class="muted" style="margin:0">Copy your story, then record yourself on your own computer or phone, not in this page. The next step shows how, and how to have your coding agent play it back and coach you.</p>
       </div>
     </div>
   );
