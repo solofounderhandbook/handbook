@@ -59,7 +59,8 @@ const modules = defineCollection({
 
 const newsItem = z.object({
   title: z.string(),
-  url: z.string(),
+  // Links come from the weekly research task, so only plain https links are allowed.
+  url: z.string().url().refine((u) => u.startsWith('https://'), 'news links must start with https://'),
   kind: z.enum(['model', 'tool', 'eval', 'company', 'research', 'other']),
   why: z.string(),
   lessons: z.array(z.string()).default([]),
@@ -71,7 +72,8 @@ const news = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
-    draft: z.boolean().default(false),
+    // An issue is only published when it says draft: false on purpose.
+    draft: z.boolean().default(true),
     items: z.array(newsItem).default([]),
   }),
 });

@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 const ROOTS = ['src/content', 'src/pages', 'agent', 'README.md'];
 const RULES = [
   { re: /—/g, msg: 'em dash (use a colon, comma, period or two sentences)' },
-  // Apple chips (M5, M5 Pro, M5 Max, M5 Ultra) are fine; the bare nickname is not.
+  // Apple chip names with Pro, Max or Ultra are fine.
   { re: /\bM5\b(?! (Pro|Max|Ultra)\b)(?<!Apple M5)/g, msg: 'private server nickname (say "the Strix Halo")' },
 ];
 

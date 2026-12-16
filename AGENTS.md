@@ -30,7 +30,7 @@ Start at `agent/README.md`. Run the intake interview in `agent/intake/`, then us
 
 ## Repo rules
 
-- Brent is the only author. No `Co-Authored-By` lines on commits. Commit with `git commit --trailer "Signed-off-by: Brent <brent@patoislabs.com>"`.
+- Maintainer commits (Brent's own sessions only): Brent is the only author, no `Co-Authored-By` lines, and commit with `git commit --trailer "Signed-off-by: Brent <brent@patoislabs.com>"`. Anyone else sending a pull request signs with their own name.
 - Commit locally; Brent pushes once a day unless he says otherwise.
 - Licenses (decided 2026-12-15): lessons in `src/content/` are CC BY 4.0 (`LICENSE-CONTENT.md`); code, `agent/` and templates are Apache 2.0 (`LICENSE`, `NOTICE`); names and logo are reserved (`TRADEMARKS.md`). Do not change them. Never copy outside text or video content into lessons: link only, since we cannot relicense it.
 - Private working notes (stories list, facts sheet, writing guide, deploy steps, status) live in `docs/internal/`, which git ignores. Read them there if they exist; never commit them.

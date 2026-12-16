@@ -69,7 +69,7 @@ const deeper = [
 
         <section class="stepper" aria-label="Lesson steps">
           <div class="stepper-top no-js-hide">
-            <span class="stepper-count" data-step-count></span>
+            <button class="stepper-count" type="button" data-step-count aria-expanded="false" aria-controls="step-menu"></button>
             <div class="stepper-bar" aria-hidden="true"><span data-step-bar></span></div>
             <button class="link-btn" type="button" data-show-all>Read as one page</button>
           </div>
@@ -164,12 +164,37 @@ const deeper = [
         li.appendChild(b); list.appendChild(li);
         return b;
       });
+      // Phones and tablets: "Step 3 of 8" opens a list of every step.
+      const stepTop = document.querySelector('.stepper-top');
+      const menu = document.createElement('ol');
+      menu.className = 'step-menu'; menu.id = 'step-menu'; menu.hidden = true;
+      stepTop.after(menu);
+      const menuButtons = steps.map((s, k) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = s.dataset.title;
+        b.addEventListener('click', () => { toggleMenu(false); go(k); keepInView(); });
+        li.appendChild(b); menu.appendChild(li);
+        return b;
+      });
+      function toggleMenu(open) { menu.hidden = !open; count.setAttribute('aria-expanded', String(open)); }
+      count.addEventListener('click', () => { if (!root.classList.contains('show-all')) toggleMenu(menu.hidden); });
+      // On a phone a long step can leave you far down the page. After Back or Next,
+      // if the top of the lesson box has scrolled off the screen, bring it back so
+      // the new step starts at its beginning. On larger screens nothing moves.
+      const stepper = document.querySelector('.stepper');
+      const phone = window.matchMedia('(max-width: 640px)');
+      function keepInView() {
+        if (!phone.matches) return;
+        const top = stepper.getBoundingClientRect().top;
+        if (top < 0) window.scrollTo({ top: window.scrollY + top - 8, behavior: 'instant' });
+      }
       function go(k) {
         i = Math.max(0, Math.min(steps.length - 1, k));
         seen.add(i);
         const pos = store('sfh-step'); pos[slug] = i; store('sfh-step', pos);
         steps.forEach((s, n) => s.classList.toggle('active', n === i));
-        buttons.forEach((b, n) => { b.toggleAttribute('aria-current', n === i); if (n === i) b.setAttribute('aria-current', 'step'); b.classList.toggle('done', seen.has(n) && n !== i); });
+        [buttons, menuButtons].forEach((set) => set.forEach((b, n) => { b.toggleAttribute('aria-current', n === i); if (n === i) b.setAttribute('aria-current', 'step'); b.classList.toggle('done', seen.has(n) && n !== i); }));
         count.textContent = `Step ${i + 1} of ${steps.length}`;
         bar.style.width = `${((i + 1) / steps.length) * 100}%`;
         prevBtn.disabled = i === 0;
@@ -177,9 +202,9 @@ const deeper = [
         nextBtn.hidden = last; endNote.hidden = !last; if (recap) recap.hidden = !last && !root.classList.contains('show-all');
         if (!last) nextBtn.textContent = `Next: ${steps[i + 1].dataset.title} →`;
       }
-      // Changing steps never scrolls the page: the step swaps in place.
-      nextBtn.addEventListener('click', () => go(i + 1));
-      prevBtn.addEventListener('click', () => go(i - 1));
+      // On larger screens changing steps never scrolls the page: the step swaps in place.
+      nextBtn.addEventListener('click', () => { go(i + 1); keepInView(); });
+      prevBtn.addEventListener('click', () => { go(i - 1); keepInView(); });
       document.addEventListener('keydown', (e) => {
         if (root.classList.contains('show-all') || e.target.closest('input, textarea, select, [contenteditable]')) return;
         if (e.key === 'ArrowRight' && i < steps.length - 1) go(i + 1);
@@ -187,6 +212,7 @@ const deeper = [
       });
       allBtn.addEventListener('click', () => {
         const on = root.classList.toggle('show-all');
+        toggleMenu(false);
         allBtn.textContent = on ? 'One step at a time' : 'Read as one page';
       });
       const resume = store('sfh-step')[slug];
