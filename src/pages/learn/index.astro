@@ -98,7 +98,7 @@ const routeData = JSON.stringify({ rules: FIRST_WEEK, lessons: lessonInfo });
       if (next) { cont.href = `/learn/${next.slug}/`; cont.textContent = doneCount ? `Continue: ${lessons[next.slug].title} →` : 'Start the first lesson →'; }
       else { cont.href = '#map'; cont.textContent = 'Route done: pick from the map ↓'; }
       document.querySelector('[data-route-title]').textContent = path ? 'Your route for the first week' : 'A good place to start';
-      document.querySelector('[data-route-sub]').textContent = `${route.length} lessons: about ${Math.round(total / 5) * 5} minutes of reading${doTotal ? ` and ${Math.round(doTotal / 5) * 5} of doing` : ''}${doneCount ? `, ${doneCount} done` : ''}.${path ? '' : ' Choose your path to tailor it.'}`;
+      document.querySelector('[data-route-sub]').textContent = `${route.length} lessons: about ${Math.round(total / 5) * 5} minutes of reading${doTotal ? `, and ${doTotal >= 90 ? `about ${Math.round(doTotal / 30) / 2} hours` : `${Math.round(doTotal / 5) * 5} minutes`} of hands-on work` : ''}${doneCount ? `, ${doneCount} done` : ''}.${path ? '' : ' Choose your path to tailor it.'}`;
 
       if (path) {
         const note = document.querySelector('[data-path-note]');
