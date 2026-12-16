@@ -184,7 +184,7 @@ A **router** is a small piece of your code (or a service) that decides which pro
 - **Fall back**: if a provider errors, times out or runs out of credits, try the next one automatically.
 - **Switch without rewriting**: change a setting, not your whole app, when a better provider appears.
 
-For language models, you don't have to build this yourself. **OpenRouter** is a hosted service that puts many model providers behind one API, and **LiteLLM** is an open-source router you run yourself; both support fallbacks. For speech, a small router written by your agent is usually enough. Whatever you use, **log every switch**, so a provider that quietly fails half the time shows up in your traces, and keep retries limited (see *Kill switches*).
+For language models, you don't have to build this yourself. **OpenRouter** is a hosted service that puts many model providers behind one API, and **LiteLLM** is an open-source router you run yourself; both support fallbacks. For speech, a small router written by your agent is usually enough. Whatever you use, **log every switch**, so a provider that quietly fails half the time shows up in your traces, and keep retries limited (see [Kill switches](/learn/kill-switches/)).
 
 <QuickCheck answer={2}>
 

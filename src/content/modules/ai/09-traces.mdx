@@ -97,7 +97,7 @@ The lesson: you can't fix what you can't see. Build the record in from the first
 
 ## What a trace is: every step, tool call and result, in order
 
-A **trace** is the full record of one AI run, step by step, in order. For a simple feature, it's one call: what went in, what came out. For an agent, it's the whole loop (see *Harnesses and agentic loops*):
+A **trace** is the full record of one AI run, step by step, in order. For a simple feature, it's one call: what went in, what came out. For an agent, it's the whole loop (see [Harnesses and agentic loops](/learn/harnesses-and-loops/)):
 
 <Flow title="One agent run as a trace" direction="down">
 
@@ -209,7 +209,7 @@ When an answer is wrong, open its trace and walk through it with three questions
 
 </Flow>
 
-Most causes fall into a few buckets: missing context, a bad search result (see *RAG*), a confusing tool description (see *Tools, tool calling and MCP*), or an unclear prompt (see *Prompting that works*). You can also hand the trace to your coding agent and ask it to find the first wrong step: an agent with the whole record usually finds it faster than one given a summary.
+Most causes fall into a few buckets: missing context, a bad search result (see [RAG](/learn/rag/)), a confusing tool description (see [Tools, tool calling and MCP](/learn/tools-and-mcp/)), or an unclear prompt (see [Prompting that works](/learn/prompting/)). You can also hand the trace to your coding agent and ask it to find the first wrong step: an agent with the whole record usually finds it faster than one given a summary.
 
 <QuickCheck answer={1}>
 
@@ -225,9 +225,9 @@ You read a trace and the model's answer is wrong. What is the best first questio
 
 Once you have traces, they become one of your most valuable data sets:
 
-- **Evals**: real user inputs make the best test cases. Every failure you fix becomes a test that keeps it fixed (see *Evals from day one*).
+- **Evals**: real user inputs make the best test cases. Every failure you fix becomes a test that keeps it fixed (see [Evals from day one](/learn/evals/)).
 - **Replays**: rerun old inputs with a new prompt or model and compare before switching.
-- **Cost tracking**: add up tokens and cost by feature, by customer, by day. Spot the one feature or loop that eats your budget (see *Protecting your API bill*).
+- **Cost tracking**: add up tokens and cost by feature, by customer, by day. Spot the one feature or loop that eats your budget (see [Protecting your API bill](/learn/protecting-your-api-bill/)).
 - **Future RAG**: past runs are searchable history. "How did we answer this kind of question before?" becomes a retrieval problem.
 
 <Video id="FDVdLrloFOw" title="Observability and Evals for AI Agents: A Simple Breakdown" creator="LangChain" minutes={15} why="How traces feed the evals that tell you if your agent is improving." />

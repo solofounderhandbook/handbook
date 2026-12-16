@@ -103,7 +103,7 @@ There are three ways to put AI into a feature, from simplest to most flexible:
 
 1. **Single call**: one request, one answer. Rewriting a paragraph or labeling an email often needs nothing more.
 2. **Workflow**: steps your code chooses, in an order you decide. Ask my docs could find passages, answer from them, then check citations.
-3. **Agent**: the model chooses some next steps (see *Harnesses and agentic loops*). Your code still decides its tools and when it must stop.
+3. **Agent**: the model chooses some next steps (see [Harnesses and agentic loops](/learn/harnesses-and-loops/)). Your code still decides its tools and when it must stop.
 
 </Flow>
 
@@ -152,7 +152,7 @@ Python and TypeScript are programming languages. Use the one your project alread
 
 Each option takes a different share of the work:
 
-- **OpenAI Agents SDK** runs the loop inside your app. Your app still owns the tools, storage, hosting and approval decisions. It has built-in **handoffs** (passing control from one agent to another) and **tracing** (a record of each step, see *Traces*).
+- **OpenAI Agents SDK** runs the loop inside your app. Your app still owns the tools, storage, hosting and approval decisions. It has built-in **handoffs** (passing control from one agent to another) and **tracing** (a record of each step, see [Traces](/learn/traces/)).
 - **Claude Agent SDK** brings Claude Code's loop, built-in tools, permissions and sessions into code you run. That suits jobs involving files and commands. It also means you must think hard about what those commands can reach. A customer asking a question about their documents doesn't need a general-purpose command line.
 - **LangGraph** lays the process out as connected steps with saved **state** (the information needed to continue a task). It's built for jobs that wait for a person's approval or must survive a restart partway through.
 - **Pydantic AI** and **Vercel AI SDK** are good choices when their language and style fit your app.

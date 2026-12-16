@@ -106,7 +106,7 @@ People use "multi-agent" for very different things. It helps to name three shape
 
 <Cards title="Three shapes of multi-agent">
 
-- **One agent**: a model in a loop with tools (see *Harnesses and agentic loops*). It reads, acts, checks and keeps everything in one context. This is Claude Code or Codex on a normal task. Nobody splits the work, and there is no one to talk to.
+- **One agent**: a model in a loop with tools (see [Harnesses and agentic loops](/learn/harnesses-and-loops/)). It reads, acts, checks and keeps everything in one context. This is Claude Code or Codex on a normal task. Nobody splits the work, and there is no one to talk to.
 - **Single agents in parallel**: several agents, each on its **own independent task** with **its own context**. They never message each other. You split the work before starting, and you or a script merge the results. Our handbook build and the coder comparison are this shape.
 - **A true multi-agent system**: agents that **coordinate**, handing work to each other and waiting for each other's results. The most common form is an **orchestrator** (a lead agent that plans and splits the work) with **subagents** (workers that each take a piece and report back). The orchestrator merges. Some designs go further, with agents that debate, review each other or pass a task down a chain.
 
@@ -145,7 +145,7 @@ For most tasks, and especially for a solo founder, **one capable agent with the 
 - **Shared context.** One agent sees everything it has read and decided. Split the job, and each agent sees only its slice, so it guesses about the rest.
 - **Fewer handoffs.** Every handoff is a summary, and every summary drops detail. One agent hands nothing off.
 - **Lower cost.** Each extra agent re-reads instructions and rebuilds its own picture of the task. You pay for all of it in tokens.
-- **Easier to debug.** One agent leaves one trace (see *Traces*). When something goes wrong, you read one story in order, not five interleaved ones.
+- **Easier to debug.** One agent leaves one trace (see [Traces](/learn/traces/)). When something goes wrong, you read one story in order, not five interleaved ones.
 
 Most "we need more agents" problems are really "this agent needs a better tool, a clearer prompt or better context." Fix those first.
 
@@ -207,7 +207,7 @@ Treat extra agents like any other change to your product: something to measure, 
 <Flow title="Adding agents, one measured step at a time" direction="down">
 
 1. **Start with one agent**: give it good instructions, the right tools and a clean context.
-2. **Build a small eval**: 10 to 20 real tasks and a way to score them (see *Evals from day one*).
+2. **Build a small eval**: 10 to 20 real tasks and a way to score them (see [Evals from day one](/learn/evals/)).
 3. **Find the real bottleneck**: running out of context on wide research? A pile of independent pieces? Or a bad tool or unclear prompt that more agents won't fix?
 4. **Try the smallest split**: usually parallel single agents or one reviewer, not a full team.
 5. **Compare on the same eval**: quality, cost and time. Keep multi-agent only if it wins by enough to pay for the extra tokens and complexity.

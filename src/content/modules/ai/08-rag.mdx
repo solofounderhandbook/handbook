@@ -110,7 +110,7 @@ That is the idea behind RAG. The model doesn't need to know your history; it nee
 
 <Video id="T-D1OfcDW1M" title="What is Retrieval-Augmented Generation (RAG)?" creator="IBM Technology" why="The shortest clear explanation of why and how RAG works." />
 
-Nothing about the model changes. You're managing its context (see *Context*), automatically, for each question.
+Nothing about the model changes. You're managing its context (see [Context](/learn/context/)), automatically, for each question.
 
 <Callout type="tip" title="First, check if you need it">
 
@@ -124,7 +124,7 @@ Your whole product manual is short and rarely changes. What is the best first mo
 
 - Build a search index so it feels professional :: That is extra work you may not need. Test the simple way first.
 - Fine-tune a model on the manual :: Fine-tuning is heavy and not the same thing as giving the model your text.
-- Put the whole manual in the prompt and see if the answers are good :: Right. If it fits, including everything is the simplest version of RAG.
+- Put the whole manual in the prompt and see if the answers are good :: Right. If it fits, including everything is simpler than RAG. You only need retrieval when it doesn't fit.
 
 </QuickCheck>
 
@@ -184,7 +184,7 @@ Common ways it goes wrong, and fixes:
 
 The basic recipe searches **once**, before the model sees anything. If that search misses, the answer is wrong.
 
-Modern systems give the model **search as a tool** (see *Tools, tool calling and MCP*) and let it run the loop (see *Harnesses and agentic loops*):
+Modern systems give the model **search as a tool** (see [Tools, tool calling and MCP](/learn/tools-and-mcp/)) and let it run the loop (see [Harnesses and agentic loops](/learn/harnesses-and-loops/)):
 
 <Flow title="The agentic search loop" direction="across">
 
@@ -207,10 +207,10 @@ You chose the snippets before knowing what matters, so the real clue may be in w
 
 A tempting design is to pick exactly which few snippets the model may see. Often it works better, and is easier to build, to give the agent **access to the whole record** and let it look:
 
-- Debugging a failed order? Let it read the full trace (see *Traces*), the order record and the logs, not three lines you chose.
+- Debugging a failed order? Let it read the full trace (see [Traces](/learn/traces/)), the order record and the logs, not three lines you chose.
 - Answering from your docs? Let it list the folder and open files, not only the top 5 chunks.
 
-"Access" doesn't mean "dump it all in the prompt." It means tools to list, search and read, so the agent pulls in what it needs. Two limits still apply: **privacy and permissions** (only data this user is allowed to see, see *Guardrails*), and **cost** (each extra read is tokens, so cap it).
+"Access" doesn't mean "dump it all in the prompt." It means tools to list, search and read, so the agent pulls in what it needs. Two limits still apply: **privacy and permissions** (only data this user is allowed to see, see [Guardrails](/learn/guardrails/)), and **cost** (each extra read is tokens, so cap it).
 
 ## Checking it works: retrieval evals
 
@@ -256,7 +256,7 @@ Answers got worse after you changed your chunk size. Where do you look first?
 
 <Callout type="done">
 
-You have a score such as "the right file showed up in the top 5 for 8 of 10 questions", saved in `EVALS.md`, and an answer that names its source file.
+You have a score saved in `EVALS.md` and an answer that names its source file. With search, the score looks like "the right file showed up in the top 5 for 8 of 10 questions". If everything fit in one prompt and you skipped search, it looks like "8 of 10 answers were right and named the right file".
 
 </Callout>
 

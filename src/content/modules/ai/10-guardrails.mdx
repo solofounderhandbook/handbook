@@ -107,7 +107,7 @@ There are three layers that can say no, and the tools sit behind them:
 <Flow title="Who can stop what" direction="down">
 
 1. **The model**: writes the answer or proposes an action. It may refuse because of its safety training, but a refusal is the AI's behavior, not proof your files and accounts are protected.
-2. **The harness**: the software around the model (see *Harnesses and agentic loops*). It supplies the tools, checks permissions, runs actions and decides whether another turn is allowed. It can block an action even when the model wants it.
+2. **The harness**: the software around the model (see [Harnesses and agentic loops](/learn/harnesses-and-loops/)). It supplies the tools, checks permissions, runs actions and decides whether another turn is allowed. It can block an action even when the model wants it.
 3. **The tools**: the refund, send or delete actions themselves. Each should check the signed-in user's access and approval again, right before acting.
 
 </Flow>

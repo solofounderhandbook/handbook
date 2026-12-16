@@ -26,7 +26,7 @@ import { KNOWS, LEVELS, PRODUCT_TYPES, NEEDS } from '../data/site';
       </fieldset>
       <fieldset style="border:0;padding:0;margin:0">
         <legend><h2 style="margin-top:0">Where are you starting from?</h2></legend>
-        <p class="muted">Pick one. If you're not sure, pick the first: nothing is hidden and every lesson explains its words.</p>
+        <p class="muted">Pick one. If you're not sure, pick the first: no lessons are hidden for what you know, and every lesson explains its words.</p>
         <div class="choices levels">
           {LEVELS.map((l, i) => <label><input type="radio" name="level" value={l.id} checked={i === 0} /> <span><strong>{l.label}</strong><br /><span class="muted">{l.hint}</span></span></label>)}
         </div>

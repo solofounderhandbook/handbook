@@ -13,7 +13,7 @@ import QuickCheck from '../../components/visual/QuickCheck.astro';
 import Guess from '../../components/visual/Guess.astro';
 import Stuck from '../../components/visual/Stuck.astro';
 import { getModules, slugOf, fmtDate } from '../../lib/content';
-import { PARTS } from '../../data/site';
+import { PARTS, FIRST_WEEK } from '../../data/site';
 
 export async function getStaticPaths() {
   const mods = await getModules();
@@ -24,6 +24,10 @@ export async function getStaticPaths() {
 }
 
 const { m, prev, next } = Astro.props;
+// For the first-week route: the reader's next lesson on their own route, worked out in the browser.
+const allMods = await getModules();
+const routeTitles = Object.fromEntries(allMods.map((x) => [slugOf(x), x.data.title]));
+const routeData = JSON.stringify({ rules: FIRST_WEEK, titles: routeTitles });
 const { Content } = await render(m);
 const d = m.data;
 const part = PARTS.find((p) => p.id === d.part)!;
@@ -123,8 +127,33 @@ const deeper = [
 
         <nav class="lesson-pager" aria-label="Other lessons">
           {prev ? <a class="pager prev" href={`/learn/${slugOf(prev)}/`}><small>← Previous lesson</small><span>{prev.data.title}</span></a> : <span />}
-          {next && <a class="pager next" href={`/learn/${slugOf(next)}/`}><small>Next lesson →</small><span>{next.data.title}</span></a>}
+          {next && <a class="pager next" href={`/learn/${slugOf(next)}/`} data-pager-next><small>Next lesson →</small><span>{next.data.title}</span></a>}
         </nav>
+        <script type="application/json" id="route-data" set:html={routeData} />
+        <script is:inline>
+          // If this lesson is on the reader's first-week route, "Next" follows the route.
+          (() => {
+            try {
+              const path = JSON.parse(localStorage.getItem('sfh-path') || 'null');
+              const { rules, titles } = JSON.parse(document.getElementById('route-data').textContent);
+              const here = location.pathname.split('/').filter(Boolean).pop();
+              const wants = [...((path && path.needs) || []), ...((path && path.products) || [])];
+              const knows = (path && path.knows) || [];
+              const route = rules.filter((r) => titles[r.slug] && (!r.when || r.when.some((w) => wants.includes(w))) && !(r.unlessKnows || []).some((k) => knows.includes(k))).map((r) => r.slug);
+              const at = route.indexOf(here);
+              if (at < 0) return;
+              const nav = document.querySelector('.lesson-pager');
+              let a = nav.querySelector('[data-pager-next]');
+              if (!a) { a = document.createElement('a'); a.className = 'pager next'; a.innerHTML = '<small></small><span></span>'; nav.appendChild(a); }
+              if (at === route.length - 1) {
+                a.href = '/learn/'; a.querySelector('small').textContent = 'You finished your first week →'; a.querySelector('span').textContent = 'Back to the learning map';
+              } else {
+                const nxt = route[at + 1];
+                a.href = `/learn/${nxt}/`; a.querySelector('small').textContent = `Next in your first week (${at + 2} of ${route.length}) →`; a.querySelector('span').textContent = titles[nxt];
+              }
+            } catch {}
+          })();
+        </script>
       </article>
     </div>
   </div>

@@ -166,7 +166,7 @@ You can watch this in any coding agent. Each tool call is shown as it happens, u
 
 ## Context: what fits and what gets summarized
 
-Every turn of the loop adds tokens, so the harness has to manage the window (see *Context*). Common techniques:
+Every turn of the loop adds tokens, so the harness has to manage the window (see [Context](/learn/context/)). Common techniques:
 
 - **Compaction**: summarize the conversation and continue from the summary. Claude Code does this automatically near the limit; `/compact` does it on demand.
 - **Clearing old tool results**: a long test log from 20 turns ago rarely matters now.
